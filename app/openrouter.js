@@ -24,6 +24,7 @@ class OpenRouter {
         this.status("Listening…");
       },
       (audio) => this.ask(null, audio),
+      this.prepare,
     );
   }
   async voiceReady() {
@@ -84,7 +85,9 @@ class OpenRouter {
                   },
                 },
               ],
-              parallel_tool_calls: false,
+              ...(this.model === "google/gemini-3.5-flash"
+                ? { reasoning: { effort: "low" } }
+                : {}),
             }),
           },
         );

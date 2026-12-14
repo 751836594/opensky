@@ -1,0 +1,82 @@
+// USD per million tokens. Pricing sources and workload assumptions: docs/costs.md.
+const rates = {
+  realtime: {
+    text: 4,
+    image: 5,
+    audio: 32,
+    output: 24,
+    cached: { text: 0.4, image: 0.5, audio: 0.4 },
+  },
+  router: { text: 1.5, image: 1.5, audio: 3, output: 9 },
+};
+const scenarios = [
+  { name: "Light", requests: 10, seconds: 4, rounds: 1, session: 1 },
+  { name: "Regular", requests: 30, seconds: 6, rounds: 2, session: 3 },
+  { name: "Heavy", requests: 60, seconds: 8, rounds: 3, session: 5 },
+];
+function hourly({ requests, seconds, rounds, session }, cache = 0.75) {
+  let realtime = 0,
+    router = 0;
+  // OpenAI accumulates conversation items until a session is stopped.
+  const history = { text: 0, image: 0, audio: 0 };
+  for (let n = 0; n < session; n++) {
+    for (let i = 0; i < rounds; i++) {
+      const added = {
+        text: (n === 0 && i === 0 ? 1000 : 0) + (i ? 80 : 20),
+        image: (i ? 1 : 2) * 1100,
+        audio: i ? 0 : Math.ceil((seconds + 0.6) * 10),
+      };
+      for (const k of Object.keys(history)) {
+        realtime +=
+          added[k] * rates.realtime[k] +
+          history[k] *
+            ((1 - cache) * rates.realtime[k] +
+              cache * rates.realtime.cached[k]);
+        history[k] += added[k];
+      }
+      realtime += 100 * rates.realtime.output;
+      history.text += 100;
+      // OpenRouter resends the audio and tool history but only the newest image.
+      router +=
+        (1000 + 20 + Math.min(n, 4) * 120 + i * 180) * rates.router.text +
+        1120 * rates.router.image +
+        Math.ceil((seconds + 0.6) * 32) * rates.router.audio +
+        100 * rates.router.output;
+    }
+  }
+  const scale = requests / session / 1e6;
+  return { realtime: realtime * scale, router: router * scale };
+}
+function table() {
+  const lines = [
+    "| Activity | Connection | 1 hour | 5 hours | 8 hours |",
+    "| --- | --- | ---: | ---: | ---: |",
+  ];
+  for (const s of scenarios) {
+    const { realtime, router } = hourly(s);
+    for (const [label, price] of [
+      ["OpenAI Realtime", realtime],
+      ["OpenRouter", router],
+    ]) {
+      lines.push(
+        "| " +
+          [
+            s.name,
+            label,
+            ...[1, 5, 8].map((h) => "$" + (price * h).toFixed(2)),
+          ].join(" | ") +
+          " |",
+      );
+    }
+  }
+  return lines.join("\n");
+}
+if (require.main === module) {
+  console.log(table());
+  console.log(
+    "\nRegular, no Realtime cache hits: $" +
+      hourly(scenarios[1], 0).realtime.toFixed(2) +
+      "/hour",
+  );
+}
+module.exports = { hourly, scenarios, table };

@@ -138,7 +138,6 @@ async function loadProvider(login = false, detect = false) {
       [
         { id: "gpt-realtime-2.1", audio: true },
         { id: "gpt-realtime", audio: true },
-        { id: "gpt-realtime-mini", audio: true },
       ],
       true,
     );
@@ -332,6 +331,7 @@ async function openSettings(saved, reconnect = false) {
   $("slow").checked = prefs.slow;
   $("autoListen").checked = prefs.autoListen;
   tabs("Connection");
+  sky.send("resize", document.querySelector("main").offsetHeight + 32);
   await loadProvider(false, first || reconnect);
 }
 $("back").onclick = closeSettings;

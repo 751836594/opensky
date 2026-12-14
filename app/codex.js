@@ -164,6 +164,7 @@ class Subscription {
         this.status("Listening…");
       },
       (url) => this.ask(null, url).catch((e) => this.fail(e.message)),
+      this.prepare,
     );
     this.ready = this.start();
     this.ready.catch((e) => this.fail(e.message));

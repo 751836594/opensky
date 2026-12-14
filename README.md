@@ -11,6 +11,8 @@
 
 <p align="center">
   <a href="#download">Download</a> ·
+  <a href="#inside-opensky">Screenshots</a> ·
+  <a href="#what-does-it-cost">Costs</a> ·
   <a href="#try-it-in-30-seconds">Quick start</a> ·
   <a href="#choose-a-connection">Connections</a> ·
   <a href="docs/linux.md">Linux guide</a> ·
@@ -34,6 +36,36 @@ Try **“Highlight the export button”** to get a pointer without clicking anyt
 The Mac build is ad hoc signed and unnotarized. The Windows build is unsigned. Your OS may block these downloads. You can also [build from source](#build-from-source).
 
 **On Omarchy?** The [Hyprland setup](docs/linux.md) includes floating window rules, a summon shortcut and a dedicated stop binding. Hyprland support is experimental and currently targets a single active display. X11 input uses xdotool.
+
+## Inside Opensky
+
+<table>
+<tr><td width="50%"><img src="docs/screenshots/command.png" alt="Light command bar with a typed calendar request and active ChatGPT model"></td><td width="50%"><img src="docs/screenshots/listening.png" alt="Dark listening bar with a calendar answer, waveform and stop control"></td></tr>
+<tr><td align="center">Type a request</td><td align="center">Speak and see the answer</td></tr>
+<tr><td><img src="docs/screenshots/connect.png" alt="ChatGPT sign-in detected and voice-capable model selected"></td><td><img src="docs/screenshots/permissions.png" alt="Permissions checklist for desktop control, screen capture and microphone"></td></tr>
+<tr><td align="center">Choose your connection and model</td><td align="center">Check permissions before listening</td></tr>
+</table>
+
+<details>
+<summary>See OpenRouter setup and custom instructions</summary>
+<p align="center">
+  <img width="48%" src="docs/screenshots/openrouter.png" alt="OpenRouter key entry with a Gemini vision and voice model">
+  <img width="48%" src="docs/screenshots/preferences.png" alt="Preferences for the shortcut, custom instructions and mouse speed">
+</p>
+</details>
+
+Captured from Opensky on macOS with sample account and calendar data. Permissions vary by desktop.
+
+## What does it cost?
+
+Built-in commands and local Ollama have **no hosted model fee**. ChatGPT uses your plan allowance. For API users, here is a typical voice workload of 30 six-second commands per hour, one action and one follow-up response per command, with breaks every three requests.
+
+| Connection | 1 hour | 5 hours | 8 hours |
+| --- | ---: | ---: | ---: |
+| OpenAI · GPT-Realtime-2.1 | $1.33 | $6.63 | $10.61 |
+| OpenRouter · Gemini 3.5 Flash | $0.30 | $1.52 | $2.43 |
+
+USD estimates, not fixed hourly rates. [See light and heavy use, pricing sources, cache assumptions and the calculator](docs/costs.md).
 
 ## Try it in 30 seconds
 

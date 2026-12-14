@@ -44,6 +44,7 @@ function release() {
   display?.getTracks().forEach((t) => t.stop());
   display = null;
   video.srcObject = null;
+  frameCanvas.width = 0;
   opening = null;
 }
 function reset() {
@@ -131,6 +132,7 @@ function capture() {
   })();
   return opening;
 }
+const frameCanvas = document.createElement("canvas");
 async function media(kind, arg) {
   await capture();
   if (kind === "record") {
@@ -149,11 +151,13 @@ async function media(kind, arg) {
     return blob.arrayBuffer();
   }
   const { videoWidth: w, videoHeight: h } = video;
-  const c = document.createElement("canvas");
+  const c = kind === "crop" ? document.createElement("canvas") : frameCanvas;
   const r = kind === "crop" ? arg : { x: 0, y: 0, w: 1000, h: 1000 };
   const scale = kind === "crop" ? 1 : Math.min(1, 1440 / Math.max(w, h));
-  c.width = Math.max(1, Math.round(((w * r.w) / 1000) * scale));
-  c.height = Math.max(1, Math.round(((h * r.h) / 1000) * scale));
+  const width = Math.max(1, Math.round(((w * r.w) / 1000) * scale));
+  const height = Math.max(1, Math.round(((h * r.h) / 1000) * scale));
+  if (c.width !== width) c.width = width;
+  if (c.height !== height) c.height = height;
   c.getContext("2d").drawImage(
     video,
     (w * r.x) / 1000,

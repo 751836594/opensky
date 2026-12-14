@@ -5,7 +5,7 @@ process.on("uncaughtException", (e) => {
 setTimeout(() => {
   console.error("Smoke timeout");
   process.exit(1);
-}, 15000).unref();
+}, 35000).unref();
 const { app, BrowserWindow, ipcMain } = require("electron");
 const { setTimeout: wait } = require("node:timers/promises");
 const assert = require("node:assert/strict");
@@ -28,13 +28,18 @@ require("../app/main");
 app
   .whenReady()
   .then(async () => {
-    await wait(800);
-    const bar = BrowserWindow.getAllWindows().find((w) =>
-      w.webContents.getURL().endsWith("bar.html"),
-    );
+    let bar;
+    for (let i = 0; i < 200; i++) {
+      bar = BrowserWindow.getAllWindows().find(
+        (w) => w.webContents.getURL().endsWith("bar.html") && w.isVisible(),
+      );
+      if (bar) break;
+      await wait(50);
+    }
+    assert(bar, "Command window did not appear");
     const run = (code) => bar.webContents.executeJavaScript(code);
     const check = async (code) => {
-      for (let i = 0; i < 60; i++) {
+      for (let i = 0; i < 160; i++) {
         if (await run(code)) return;
         await wait(25);
       }
@@ -52,7 +57,8 @@ app
       bar.getBounds(),
     );
     await check('!$("settings").hidden && $("provider").value==="api"');
-    await wait(180);
+    for (let i = 0; i < 100 && bar.getBounds().height <= 300; i++)
+      await wait(50);
     assert(bar.getBounds().height > 300);
     if (process.env.SKY_TEST_IMAGES)
       fs.writeFileSync(

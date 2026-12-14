@@ -16,7 +16,8 @@ function wave(data) {
   return "data:audio/wav;base64," + Buffer.concat([h, data]).toString("base64");
 }
 class Speech {
-  constructor(start, submit) {
+  constructor(start, submit, prepare) {
+    this.prepare = prepare;
     this.start = start;
     this.submit = submit;
     this.reset();
@@ -45,6 +46,9 @@ class Speech {
       }
     } else {
       this.quiet = loud ? 0 : this.quiet + 1;
+      // Hide the bar while waiting for the end of speech. The screenshot itself
+      // is still acquired at submission so a resumed sentence gets a fresh view.
+      if (this.quiet === 11) this.prepare?.();
       if (this.quiet >= 18 || this.parts.length >= 1500) {
         const audio = wave(Buffer.concat(this.parts));
         this.reset();

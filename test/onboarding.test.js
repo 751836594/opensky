@@ -205,3 +205,23 @@ test("OpenRouter voice, vision, action feedback and text use the selected model"
   assert.deepEqual(events, [[{ action: "scroll", dy: 50 }], "Finished"]);
   assert(!JSON.stringify(bot.history).includes("base64"));
 });
+test("voice preparation overlaps the pause without submitting partial speech", () => {
+  const { Speech } = require("../app/speech");
+  const events = [];
+  const speech = new Speech(
+    () => events.push("start"),
+    () => events.push("submit"),
+    () => events.push("prepare"),
+  );
+  const push = (count, level) => {
+    for (let i = 0; i < count; i++) speech.push(Buffer.alloc(960, level));
+  };
+  push(12, 40);
+  push(11, 0);
+  assert.deepEqual(events, ["start", "prepare"]);
+  push(5, 40);
+  push(17, 0);
+  assert(!events.includes("submit"));
+  push(1, 0);
+  assert.equal(events.at(-1), "submit");
+});

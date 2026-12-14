@@ -358,7 +358,7 @@ async function openProgram(name) {
   else await shell.openExternal(target);
 }
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-async function act(steps) {
+async function act(steps, localOnly = false) {
   disarm();
   const token = epoch;
   const bounds = driver.hypr ? await driver.monitor() : primary().bounds;
@@ -399,7 +399,7 @@ async function act(steps) {
     }
     if (a === "open") {
       await openProgram(s.text);
-      await delay(220);
+      if (!localOnly) await delay(220);
       continue;
     }
     if (a === "wait") {
@@ -458,7 +458,7 @@ async function act(steps) {
         await delay(12);
       }
     }
-    await delay(config.slow ? 250 : 55);
+    if (!localOnly) await delay(config.slow ? 250 : 55);
   }
   return result;
 }
@@ -491,7 +491,17 @@ function connect() {
     ollama: Ollama,
     openrouter: OpenRouter,
   }[mode];
+  let settled;
+  function prepare() {
+    if (visibility.park()) {
+      tray.setToolTip(
+        voice ? "Opensky · Listening and working" : "Opensky · Working",
+      );
+      settled = delay(55);
+    }
+  }
   return (live = new Client(key, {
+    prepare,
     model: modelSettings(config)[mode],
     selected: (model) => ui("model", model),
     audioEnabled: !!config.routerAudio,
@@ -517,12 +527,8 @@ function connect() {
     },
     frame: async () => {
       const token = epoch;
-      if (visibility.park()) {
-        tray.setToolTip(
-          voice ? "Opensky · Listening and working" : "Opensky · Working",
-        );
-        await delay(55);
-      }
+      prepare();
+      await settled;
       if (token !== epoch) return "";
       return media("frame");
     },
@@ -645,7 +651,7 @@ ipcMain.on("command", async (_, input) => {
       if (!["label", "open", "record", "copy_region"].includes(step.action))
         await delay(35);
       if (token !== epoch) return;
-      const result = await act([step]);
+      const result = await act([step], true);
       if (token === epoch) finish(result || "Done");
     } else {
       const client = connect();

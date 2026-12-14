@@ -15,7 +15,9 @@
     "check": "prettier --check app scripts test package.json && node --test",
     "dist:linux": "electron-builder --linux tar.gz --x64",
     "test:chatgpt": "node scripts/start.js scripts/check-chatgpt.js",
-    "assets": "node scripts/assets.js"
+    "assets": "node scripts/assets.js",
+    "screenshots": "node scripts/start.js scripts/screenshots.js",
+    "costs": "node scripts/costs.js"
   },
   "build": {
     "appId": "app.opensky.desktop",
@@ -73,11 +75,11 @@
     "compression": "normal"
   },
   "devDependencies": {
+    "@electron/asar": "3.4.1",
     "@resvg/resvg-js": "^2.6.2",
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
-    "prettier": "^3.10.3",
-    "@electron/asar": "3.4.1"
+    "prettier": "^3.10.3"
   },
   "dependencies": {
     "koffi": "^3.5.0",
