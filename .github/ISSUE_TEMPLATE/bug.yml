@@ -1,0 +1,30 @@
+name: Bug report
+description: Tell us which desktop, command, and connection were involved.
+body:
+  - type: markdown
+    attributes:
+      value: Please remove private screenshots, prompts, tokens, and personal data. Report security issues privately using SECURITY.md.
+  - type: input
+    id: environment
+    attributes:
+      label: Opensky version, OS, architecture, and desktop session
+      placeholder: v0.3.0, Omarchy, x64, Hyprland, one display at 125%
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection
+      options:
+        - Local command
+        - ChatGPT via Codex
+        - OpenAI Realtime
+        - Ollama
+        - Other or unknown
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps, expected result, and actual result
+      description: Use a safe sample command. Include any error text and whether Stop worked.
+    validations:
+      required: true

@@ -1,0 +1,56 @@
+// The renderer sends 20ms mono PCM16 blocks at 24 kHz.
+function wave(data) {
+  const h = Buffer.alloc(44);
+  h.write("RIFF");
+  h.writeUInt32LE(data.length + 36, 4);
+  h.write("WAVEfmt ", 8);
+  h.writeUInt32LE(16, 16);
+  h.writeUInt16LE(1, 20);
+  h.writeUInt16LE(1, 22);
+  h.writeUInt32LE(24000, 24);
+  h.writeUInt32LE(48000, 28);
+  h.writeUInt16LE(2, 32);
+  h.writeUInt16LE(16, 34);
+  h.write("data", 36);
+  h.writeUInt32LE(data.length, 40);
+  return "data:audio/wav;base64," + Buffer.concat([h, data]).toString("base64");
+}
+class Speech {
+  constructor(start, submit) {
+    this.start = start;
+    this.submit = submit;
+    this.reset();
+  }
+  reset() {
+    this.parts = [];
+    this.loud = 0;
+    this.quiet = 0;
+    this.active = false;
+  }
+  push(bytes) {
+    const data = Buffer.from(bytes);
+    if (data.length !== 960) return;
+    let power = 0;
+    for (let i = 0; i < data.length; i += 2) power += data.readInt16LE(i) ** 2;
+    const loud = power / 480 > 380 ** 2;
+    this.parts.push(data);
+    if (!this.active) {
+      if (this.parts.length > 14) this.parts.shift();
+      this.loud = loud ? this.loud + 1 : 0;
+      if (this.loud >= 4) {
+        const prefix = this.parts;
+        this.start();
+        this.parts = prefix;
+        this.active = true;
+      }
+    } else {
+      this.quiet = loud ? 0 : this.quiet + 1;
+      if (this.quiet >= 18 || this.parts.length >= 1500) {
+        const audio = wave(Buffer.concat(this.parts));
+        this.reset();
+        this.submit(audio);
+      }
+    }
+  }
+}
+module.exports = { Speech, wave };

@@ -1,0 +1,685 @@
+const {
+  app,
+  BrowserWindow,
+  globalShortcut,
+  ipcMain,
+  screen,
+  desktopCapturer,
+  session,
+  systemPreferences,
+  safeStorage,
+  clipboard,
+  nativeImage,
+  shell,
+  Menu,
+  Tray,
+} = require("electron");
+const fs = require("node:fs");
+const path = require("node:path");
+const { execFile } = require("node:child_process");
+const { promisify } = require("node:util");
+const { setTimeout: delay } = require("node:timers/promises");
+const { local, programs, validate } = require("./commands");
+const Live = require("./realtime");
+const Ollama = require("./ollama");
+const { Subscription, Server } = require("./codex");
+const provider = () =>
+  config.provider ||
+  (process.env.OPENAI_API_KEY || config.secret ? "api" : "chatgpt");
+let auth;
+async function account(login) {
+  auth?.close("Sign-in cancelled.");
+  const client = (auth = new Server());
+  try {
+    if (await client.account()) return true;
+    if (!login) return false;
+    const { authUrl, loginId } = await client.request("account/login/start", {
+      type: "chatgpt",
+    });
+    const url = new URL(authUrl);
+    if (url.origin !== "https://auth.openai.com")
+      throw Error("Unexpected sign-in location.");
+    return await new Promise((resolve, reject) => {
+      const timer = setTimeout(
+        () => reject(Error("Sign-in timed out. Try again.")),
+        180000,
+      );
+      client.onError = (message) => {
+        clearTimeout(timer);
+        reject(Error(message));
+      };
+      client.onEvent = ({ method, params }) => {
+        if (method !== "account/login/completed" || params.loginId !== loginId)
+          return;
+        clearTimeout(timer);
+        if (params.success) resolve(true);
+        else reject(Error("Sign-in was cancelled."));
+      };
+      shell.openExternal(authUrl).catch((e) => {
+        clearTimeout(timer);
+        reject(e);
+      });
+    });
+  } finally {
+    client.close();
+    if (auth === client) auth = null;
+  }
+}
+ipcMain.handle("account", (_, login) => account(login));
+const linux = process.platform === "linux";
+const driver = linux ? require("./linux").linux() : require("./native");
+// Keep overlay bounds and input transparency under XWayland. Hyprland handles
+// actual input and capture, including native Wayland clients.
+if (driver.hypr) app.commandLine.appendSwitch("ozone-platform", "x11");
+const mac = process.platform === "darwin";
+let bar,
+  overlay,
+  tray,
+  live,
+  voice = false,
+  busy = false,
+  epoch = 0,
+  previous,
+  escapeTime = 0,
+  idleTimer,
+  clearMarks;
+let config = {},
+  configPath,
+  shortcut;
+const ui = (name, data) =>
+  !bar.isDestroyed() && bar.webContents.send("ui", name, data);
+const status = (text) => ui("status", text);
+const primary = () => screen.getPrimaryDisplay();
+const apiKey = () =>
+  process.env.OPENAI_API_KEY ||
+  (config.secret
+    ? safeStorage.decryptString(Buffer.from(config.secret, "base64"))
+    : "");
+function settings() {
+  return {
+    provider: provider(),
+    model: config.model || "qwen2.5vl:3b",
+    key: !!(process.env.OPENAI_API_KEY || config.secret),
+    env: !!process.env.OPENAI_API_KEY,
+    preferences: config.preferences || "",
+    slow: !!config.slow,
+    shortcut,
+    access: !mac || systemPreferences.isTrustedAccessibilityClient(false),
+    screen:
+      !mac || systemPreferences.getMediaAccessStatus("screen") === "granted",
+  };
+}
+function position(height) {
+  const a = primary().workArea;
+  bar.setBounds({
+    x: Math.round(a.x + (a.width - 480) / 2),
+    y: a.y + 12,
+    width: 480,
+    height,
+  });
+}
+function show() {
+  if (!bar.isFocused()) previous = driver.active?.();
+  bar.show();
+  bar.focus();
+  ui("focus");
+}
+async function release() {
+  if (!bar.isFocused()) return;
+  if (driver.hypr) {
+    await driver.release();
+    return;
+  }
+  if (linux) {
+    bar.hide();
+    bar.showInactive();
+    return;
+  }
+  bar.blur();
+  if (previous) driver.focus?.(previous);
+}
+function watchEscape() {
+  if (!globalShortcut.isRegistered("Escape"))
+    globalShortcut.register("Escape", () => {
+      const now = Date.now();
+      if (now - escapeTime < 1000) {
+        stop();
+        bar.hide();
+      } else {
+        stop();
+        watchEscape();
+        setTimeout(() => {
+          if (!busy && !voice) globalShortcut.unregister("Escape");
+        }, 1050);
+        status("Paused · Esc again to close");
+      }
+      escapeTime = now;
+    });
+}
+function cancel() {
+  disarm();
+  epoch++;
+  ui("cancel");
+  if (!overlay.isDestroyed()) {
+    overlay.hide();
+    overlay.webContents.send("clear");
+  }
+}
+function stop(message = "") {
+  clearTimeout(idleTimer);
+  cancel();
+  live?.close();
+  live = null;
+  voice = busy = false;
+  globalShortcut.unregister("Escape");
+  ui("reset");
+  status(message);
+}
+function finish(message) {
+  disarm();
+  busy = false;
+  status(message);
+  ui("busy", false);
+  if (!voice) {
+    globalShortcut.unregister("Escape");
+    ui("release");
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      live?.close();
+      live = null;
+    }, 90000);
+  }
+}
+// Only monitor physical input while a model is deciding what to do.
+const cursor = () =>
+  driver.hypr ? driver.cursor() : screen.getCursorScreenPoint();
+let monitor;
+function disarm() {
+  clearInterval(monitor);
+  monitor = null;
+}
+function arm() {
+  disarm();
+  let origin,
+    reading = false;
+  const id = (monitor = setInterval(
+    async () => {
+      if (reading) return;
+      reading = true;
+      let current;
+      try {
+        current = await cursor();
+      } catch (e) {
+        if (id === monitor) stop(e.message);
+        return;
+      } finally {
+        reading = false;
+      }
+      if (id !== monitor) return;
+      origin ??= current;
+      if (bar.isDestroyed()) return disarm();
+      if (distance(origin, current) > 6 || driver.typing() || bar.isFocused()) {
+        live?.interrupt();
+        finish("Paused · You took control");
+      }
+    },
+    driver.hypr ? 140 : 45,
+  ));
+}
+let requestId = 0;
+const requests = new Map();
+ipcMain.on("result", (_, id, value, error) => requests.get(id)?.(value, error));
+async function media(kind, arg) {
+  if (driver.hypr && kind !== "record") {
+    const output = await driver.monitor();
+    let img = nativeImage.createFromBuffer(
+      await driver.screenshot(output.name),
+    );
+    if (img.isEmpty()) throw Error("No screen image from grim.");
+    const { width, height } = img.getSize();
+    if (kind === "crop") {
+      const x = Math.floor((width * arg.x) / 1000),
+        y = Math.floor((height * arg.y) / 1000);
+      return img
+        .crop({
+          x,
+          y,
+          width: Math.max(1, Math.floor((width * arg.w) / 1000)),
+          height: Math.max(1, Math.floor((height * arg.h) / 1000)),
+        })
+        .toDataURL();
+    }
+    if (Math.max(width, height) > 1440)
+      img = img.resize(width >= height ? { width: 1440 } : { height: 1440 });
+    return "data:image/jpeg;base64," + img.toJPEG(78).toString("base64");
+  }
+  return new Promise((resolve, reject) => {
+    const id = ++requestId;
+    const timer = setTimeout(
+      () => requests.get(id)?.(null, "Screen capture timed out."),
+      25000,
+    );
+    requests.set(id, (value, error) => {
+      clearTimeout(timer);
+      requests.delete(id);
+      if (error) reject(Error(error));
+      else resolve(value);
+    });
+    ui("media", { id, kind, arg });
+  });
+}
+function mark(s) {
+  if (!overlay.isVisible()) overlay.setBounds(primary().bounds);
+  overlay.showInactive();
+  overlay.webContents.send("mark", s);
+  clearTimeout(clearMarks);
+  clearMarks = setTimeout(() => {
+    overlay.hide();
+    overlay.webContents.send("clear");
+  }, 7000);
+}
+async function openProgram(name) {
+  if (linux) return driver.launch(name);
+  const target = programs[name][mac ? 0 : 1];
+  if (mac) await promisify(execFile)("/usr/bin/open", ["-a", target]);
+  else if (target.endsWith(".exe"))
+    await new Promise((resolve, reject) => {
+      const child = require("node:child_process").spawn(target, [], {
+        detached: true,
+        stdio: "ignore",
+      });
+      child.once("error", reject);
+      child.once("spawn", () => {
+        child.unref();
+        resolve();
+      });
+    });
+  else await shell.openExternal(target);
+}
+const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+async function act(steps) {
+  disarm();
+  const token = epoch;
+  const bounds = driver.hypr ? await driver.monitor() : primary().bounds;
+  let last = await cursor(),
+    result = "";
+  const check = async () => {
+    const current = await cursor();
+    if (token !== epoch) throw Error("Cancelled");
+    if (distance(last, current) > 5 || bar.isFocused() || driver.typing())
+      throw Error("Paused · You took control");
+  };
+  for (const s of validate(steps)) {
+    const a = s.action;
+    if (token !== epoch) throw Error("Cancelled");
+    if (!["label", "line", "box", "open", "record"].includes(a)) await check();
+    status(a.replaceAll("_", " ") + "…");
+    if (["label", "box", "line"].includes(a)) {
+      mark(s);
+      continue;
+    }
+    if (a === "copy_region") {
+      const data = await media("crop", s);
+      await check();
+      clipboard.writeImage(nativeImage.createFromDataURL(data));
+      result = "Screenshot copied";
+      continue;
+    }
+    if (a === "record") {
+      const data = await media("record", s.seconds);
+      if (token !== epoch) return;
+      const file = path.join(
+        app.getPath("videos"),
+        "Opensky-" + Date.now() + ".webm",
+      );
+      await fs.promises.writeFile(file, Buffer.from(data));
+      result = "Saved " + file;
+      continue;
+    }
+    if (a === "open") {
+      await openProgram(s.text);
+      await delay(220);
+      continue;
+    }
+    if (a === "wait") {
+      await delay(400);
+      continue;
+    }
+    if (mac && !systemPreferences.isTrustedAccessibilityClient(false))
+      throw Error("Allow Accessibility in Settings to control apps.");
+    if (
+      s.x != null &&
+      (a === "move" || a.includes("click") || a === "scroll")
+    ) {
+      const p = {
+        x:
+          bounds.x +
+          Math.min(bounds.width - 1, Math.round((s.x * bounds.width) / 1000)),
+        y:
+          bounds.y +
+          Math.min(bounds.height - 1, Math.round((s.y * bounds.height) / 1000)),
+      };
+      const start = last;
+      const frames = config.slow ? 16 : 1;
+      for (let i = 1; i <= frames; i++) {
+        await check();
+        last = {
+          x: Math.round(start.x + ((p.x - start.x) * i) / frames),
+          y: Math.round(start.y + ((p.y - start.y) * i) / frames),
+        };
+        await driver.move(
+          mac || driver.hypr ? last : screen.dipToScreenPoint(last),
+        );
+        if (frames > 1) await delay(12);
+      }
+      if (a.includes("click")) {
+        await delay(15);
+        await check();
+      }
+    }
+    if (a.includes("click")) {
+      const b = bar.getBounds();
+      if (
+        last.x >= b.x &&
+        last.x < b.x + b.width &&
+        last.y >= b.y &&
+        last.y < b.y + b.height
+      )
+        throw Error("The Opensky bar covers that target. Move it and retry.");
+      await driver.click(
+        last,
+        a === "right_click" ? "right" : "left",
+        a === "double_click" ? 2 : 1,
+      );
+    }
+    if (a === "scroll") await driver.scroll(s.dy);
+    if (a === "press") await driver.press(s.text);
+    if (a === "type") {
+      for (const chunk of linux ? [s.text] : s.text.match(/.{1,60}/gsu)) {
+        await check();
+        await driver.type(chunk);
+        await delay(12);
+      }
+    }
+    await delay(config.slow ? 250 : 55);
+  }
+  return result;
+}
+function configured() {
+  return Boolean(
+    config.provider || config.secret || process.env.OPENAI_API_KEY,
+  );
+}
+function connect() {
+  if (!configured())
+    throw Error(
+      "Choose a connection in Settings and save before sharing your screen.",
+    );
+  clearTimeout(idleTimer);
+  if (live) return live;
+  const mode = provider();
+  const key = mode === "api" ? apiKey() : null;
+  if (mode === "api" && !key)
+    throw Error(
+      "Add an OpenAI API key in Settings for voice and screen requests.",
+    );
+  const Client = { chatgpt: Subscription, api: Live, ollama: Ollama }[mode];
+  return (live = new Client(key, {
+    model: config.model || "qwen2.5vl:3b",
+    preferences: config.preferences || "",
+    cancel,
+    act,
+    done: finish,
+    error: stop,
+    status: (text) => {
+      busy = true;
+      ui("busy", true);
+      watchEscape();
+      status(text);
+    },
+    frame: () => media("frame"),
+    arm,
+  }));
+}
+ipcMain.handle("settings", settings);
+ipcMain.handle("save", (_, prefs) => {
+  if (!["api", "chatgpt", "ollama"].includes(prefs.provider))
+    throw Error("Unknown connection.");
+  if (
+    prefs.provider === "ollama" &&
+    (!/^[a-zA-Z0-9._:/-]{1,120}$/.test(prefs.model) ||
+      /(:|-)cloud$/i.test(prefs.model))
+  )
+    throw Error("Enter a locally installed Ollama model name.");
+  const next = {
+    ...config,
+    provider: prefs.provider,
+    model: prefs.model,
+    preferences: prefs.preferences.slice(0, 3000),
+    slow: prefs.slow,
+  };
+  if (prefs.remove) delete next.secret;
+  if (prefs.key) {
+    if (
+      !safeStorage.isEncryptionAvailable() ||
+      (linux && safeStorage.getSelectedStorageBackend() === "basic_text")
+    )
+      throw Error("System key storage is unavailable.");
+    next.secret = safeStorage.encryptString(prefs.key).toString("base64");
+  }
+  fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
+  config = next;
+  stop();
+  return settings();
+});
+ipcMain.on("resize", (_, h) => {
+  if (bar.isDestroyed()) return;
+  const height = Math.max(82, Math.min(670, Math.ceil(h)));
+  if (bar.getBounds().height !== height) bar.setSize(480, height);
+});
+ipcMain.on("permission", (_, kind) => {
+  if (mac && kind === "access")
+    systemPreferences.isTrustedAccessibilityClient(true);
+  if (mac && kind === "screen")
+    shell.openExternal(
+      "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
+    );
+});
+ipcMain.on("stop", () => stop());
+ipcMain.on("hide", () => {
+  stop();
+  bar.hide();
+});
+ipcMain.on("audio", (_, bytes) => {
+  if (voice) live?.audio(bytes);
+});
+ipcMain.handle("voice", async () => {
+  const requested = epoch;
+  if (provider() === "ollama")
+    throw Error(
+      "Local mode accepts text. Use system dictation in the command box.",
+    );
+  if (provider() === "api" && !apiKey())
+    throw Error("Add an OpenAI API key in Settings first.");
+  const client = connect();
+  if (client.voiceReady) {
+    status("Connecting to ChatGPT…");
+    await client.voiceReady();
+  }
+  if (requested !== epoch) return;
+  if (mac && !(await systemPreferences.askForMediaAccess("microphone")))
+    throw Error("Allow microphone access in System Settings.");
+  if (requested !== epoch) return;
+  await release();
+  if (requested !== epoch) return;
+  voice = true;
+  watchEscape();
+  status("Listening…");
+  return { capture: !driver.hypr };
+});
+// Prepare the local CLI during typing. No microphone, frames or prompt are sent.
+ipcMain.on("warm", () => {
+  if (!configured() || provider() !== "chatgpt" || live || busy || voice)
+    return;
+  try {
+    const candidate = connect();
+    const report = candidate.error;
+    candidate.error = (message) => {
+      if (busy || voice) report(message);
+      else if (live === candidate) live = null;
+    };
+    idleTimer = setTimeout(() => {
+      if (live === candidate) {
+        candidate.close();
+        live = null;
+      }
+    }, 90000);
+  } catch {} // The submitted command reports setup errors.
+});
+ipcMain.on("command", async (_, input) => {
+  if (!input.trim()) return;
+  const step = local(input);
+  if (!step && !configured()) {
+    ui("setup", input);
+    return;
+  }
+  if (live) live.interrupt();
+  else cancel();
+  watchEscape();
+  clearTimeout(idleTimer);
+  const token = epoch;
+  busy = true;
+  ui("busy", true);
+  try {
+    await release();
+    if (token !== epoch) return;
+
+    if (step) {
+      if (!["label", "open", "record", "copy_region"].includes(step.action))
+        await delay(35);
+      if (token !== epoch) return;
+      const result = await act([step]);
+      if (token === epoch) finish(result || "Done");
+    } else {
+      const client = connect();
+      await client.ask(input).catch((e) => client.fail(e.message));
+    }
+  } catch (e) {
+    if (token === epoch) stop(e.message);
+  }
+});
+function windowFor(file, options) {
+  const win = new BrowserWindow({
+    frame: false,
+    transparent: true,
+    resizable: false,
+    hasShadow: false,
+    show: false,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      sandbox: true,
+      contextIsolation: true,
+      backgroundThrottling: false,
+    },
+    ...options,
+  });
+  win.setAlwaysOnTop(true, "floating");
+  win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  win.webContents.on("will-navigate", (e) => e.preventDefault());
+  win.loadFile(path.join(__dirname, file + ".html"));
+  return win;
+}
+if (!app.requestSingleInstanceLock() || process.argv.includes("--stop"))
+  app.quit();
+else
+  app.whenReady().then(() => {
+    configPath = path.join(app.getPath("userData"), "preferences.json");
+    if (fs.existsSync(configPath)) {
+      try {
+        const saved = JSON.parse(fs.readFileSync(configPath, "utf8"));
+        if (saved && typeof saved === "object") config = saved;
+      } catch {
+        console.warn("Could not read preferences. Using defaults.");
+      }
+    }
+    session.defaultSession.setDisplayMediaRequestHandler(
+      async (req, callback) => {
+        if (req.frame !== bar.webContents.mainFrame) return callback({});
+        try {
+          const sources = await desktopCapturer.getSources({
+            types: ["screen"],
+            thumbnailSize: { width: 0, height: 0 },
+          });
+          const video =
+            sources.find((s) => s.display_id === String(primary().id)) ||
+            (sources.length === 1 ? sources[0] : null);
+          callback(video ? { video } : {});
+        } catch {
+          callback({});
+        }
+      },
+    );
+    overlay = windowFor("overlay", { focusable: false, ...primary().bounds });
+    overlay.setIgnoreMouseEvents(true);
+    bar = windowFor("bar", {
+      width: 480,
+      height: 94,
+      ...(mac ? { type: "panel" } : {}),
+    });
+    position(94);
+    if (process.platform === "win32")
+      setInterval(() => {
+        if (!bar.isFocused()) previous = driver.active();
+      }, 200).unref();
+    const toggle = () => {
+      if (bar.isFocused()) {
+        stop();
+        bar.hide();
+      } else show();
+    };
+    shortcut = globalShortcut.register("Control+Space", toggle)
+      ? "Ctrl + Space"
+      : globalShortcut.register("Alt+Space", toggle)
+        ? "Alt + Space"
+        : "Tray only";
+    tray = new Tray(
+      nativeImage
+        .createFromPath(path.join(__dirname, "../assets/tray.png"))
+        .resize({ width: 18, height: 18 }),
+    );
+    tray.setToolTip("Opensky");
+    tray.setContextMenu(
+      Menu.buildFromTemplate([
+        { label: "Show Opensky", click: show },
+        { label: "Stop", click: () => stop() },
+        { label: "Quit Opensky", click: () => app.quit() },
+      ]),
+    );
+    tray.on("click", show);
+    app.on("activate", show);
+    app.on("second-instance", (_, argv) => {
+      if (argv.includes("--stop")) {
+        stop();
+        bar.hide();
+      } else show();
+    });
+    screen.on("display-metrics-changed", () =>
+      position(bar.getBounds().height),
+    );
+    bar.once("ready-to-show", show);
+    bar.on("closed", () => {
+      disarm();
+      clearTimeout(clearMarks);
+      live?.close();
+      auth?.close();
+      app.quit();
+    });
+  });
+app.on("will-quit", () => {
+  live?.close();
+  auth?.close();
+  globalShortcut.unregisterAll();
+});

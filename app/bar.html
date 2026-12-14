@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; media-src 'self' blob:; style-src 'self' 'unsafe-inline'"
+    />
+    <title>Opensky</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <form id="command">
+        <img
+          src="../assets/icon.svg"
+          width="32"
+          alt="Opensky"
+          title="Drag to move Opensky"
+        />
+        <input
+          id="prompt"
+          placeholder="Ask Opensky to do something…"
+          autocomplete="off"
+          aria-label="Command"
+        />
+        <button type="button" id="gear" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 7h7m4 0h5M4 17h3m4 0h9" />
+            <circle cx="13" cy="7" r="2.5" />
+            <circle cx="9" cy="17" r="2.5" />
+          </svg>
+        </button>
+        <button id="stop" type="button" hidden title="Stop" aria-label="Stop">
+          <svg viewBox="0 0 24 24">
+            <rect
+              x="6"
+              y="6"
+              width="12"
+              height="12"
+              rx="2"
+              fill="currentColor"
+            />
+          </svg>
+        </button>
+        <button id="go" title="Start voice" aria-label="Start voice">
+          <svg class="mic" viewBox="0 0 24 24">
+            <rect x="9" y="3" width="6" height="12" rx="3" />
+            <path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg
+          ><svg class="arrow" viewBox="0 0 24 24">
+            <path d="M12 20V4m-7 7 7-7 7 7" /></svg
+          ><span class="waves"><i></i><i></i><i></i><i></i><i></i></span>
+        </button>
+      </form>
+      <section id="response" hidden>
+        <div role="status" id="answer"></div>
+        <button id="dismiss" title="Dismiss">×</button>
+      </section>
+      <form id="settings" hidden>
+        <header>Opensky <kbd id="shortcut"></kbd></header>
+        <label for="provider">Connection</label>
+        <select id="provider">
+          <option value="chatgpt">ChatGPT subscription · Codex</option>
+          <option value="api">OpenAI API · Realtime</option>
+          <option value="ollama">Local vision · Ollama</option>
+        </select>
+        <div id="local" hidden>
+          <label for="model">Installed vision model</label>
+          <input id="model" autocomplete="off" placeholder="qwen2.5vl:3b" />
+          <p>
+            Text and screen images go to Ollama on this computer. Use a local
+            model with cloud features disabled. Voice is unavailable here.
+          </p>
+        </div>
+        <div id="plan">
+          <div class="row">
+            <span id="account" role="status"></span
+            ><button id="login" type="button" hidden>
+              Sign in with ChatGPT ↗
+            </button>
+          </div>
+          <p>
+            Uses your local Codex sign-in and plan limits. Voice clips and
+            main-screen images go to ChatGPT after you pause.
+          </p>
+        </div>
+        <div id="api" hidden>
+          <label for="key">OpenAI API key</label>
+          <div class="row">
+            <input
+              id="key"
+              type="password"
+              autocomplete="off"
+              placeholder="sk-…"
+            /><button type="button" id="remove">Remove</button>
+          </div>
+          <p>
+            Voice sends microphone audio to OpenAI while listening. AI requests
+            share your main screen. Local commands stay on this device.
+          </p>
+        </div>
+        <label for="preferences">Custom instructions</label>
+        <textarea
+          id="preferences"
+          maxlength="3000"
+          placeholder="How should Opensky work with you?"
+          rows="3"
+        ></textarea>
+        <label class="row"
+          >Slower mouse movement <input type="checkbox" id="slow"
+        /></label>
+        <div id="permissions">
+          <button id="access" type="button">Allow Accessibility ↗</button
+          ><button id="screen" type="button">Allow Screen Recording ↗</button>
+        </div>
+        <details>
+          <summary>Local commands & shortcuts</summary>
+          <p>
+            Try “open calculator”, “scroll down”, “press primary+a”, “type
+            Hello”, “label Look here”, “screenshot” or “record 3”. Recordings
+            save to Movies or Videos. Drag the logo to move this bar. Press Esc
+            twice to stop and hide.
+          </p>
+        </details>
+        <footer>
+          <button type="button" id="back">Cancel</button
+          ><button class="primary">Save changes</button>
+        </footer>
+      </form>
+    </main>
+    <script src="bar.js"></script>
+  </body>
+</html>

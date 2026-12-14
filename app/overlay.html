@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Opensky Overlay</title>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self';style-src 'unsafe-inline'"
+    />
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+      }
+      div {
+        position: absolute;
+        box-sizing: border-box;
+      }
+      .box {
+        border: 3px solid #2379ff;
+        border-radius: 12px;
+        box-shadow: 0 0 0 2px #fff9;
+        background: #46a9ff18;
+      }
+      span {
+        position: absolute;
+        top: 0;
+        left: 0;
+        font: 600 17px/1.4 system-ui;
+        color: white;
+        border-radius: 14px;
+        padding: 8px 14px;
+        box-shadow: 0 3px 16px #182b5650;
+        background: #1765e8;
+        width: max-content;
+        max-width: 36vw;
+      }
+      .box span {
+        transform: translateY(-110%);
+      }
+    </style>
+  </head>
+  <body>
+    <script src="overlay.js"></script>
+  </body>
+</html>
