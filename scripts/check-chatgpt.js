@@ -9,6 +9,7 @@ const dir = fs.mkdtempSync(
 );
 app.setPath("userData", dir);
 delete process.env.OPENAI_API_KEY;
+delete process.env.OPENROUTER_API_KEY;
 // Disable the direct grim path too. This test must never share the real desktop.
 delete process.env.HYPRLAND_INSTANCE_SIGNATURE;
 process.on("uncaughtException", (e) => {
@@ -24,7 +25,7 @@ app
       w.webContents.getURL().endsWith("bar.html"),
     );
     const run = (code) => bar.webContents.executeJavaScript(code);
-    await run('document.getElementById("gear").click()');
+
     for (let i = 0; i < 100; i++) {
       if (
         await run(
@@ -38,14 +39,22 @@ app
       await run('document.getElementById("account").textContent'),
       "Connected to ChatGPT",
     );
-    console.log("Detected signed-in ChatGPT");
+    console.log(
+      "Detected signed-in ChatGPT",
+      await run('$("modelList").value'),
+    );
+    if (process.env.SKY_TEST_IMAGES)
+      fs.writeFileSync(
+        "/tmp/sky4-signed.png",
+        (await bar.webContents.capturePage()).toPNG(),
+      );
     const image =
       "data:image/png;base64," +
       fs
         .readFileSync(path.join(__dirname, "../assets/icon.png"))
         .toString("base64");
     await run(
-      `navigator.mediaDevices.getDisplayMedia=()=>Promise.reject(Error('Real capture disabled'));media=async()=>"${image}";document.getElementById('settings').requestSubmit()`,
+      `navigator.mediaDevices.getDisplayMedia=()=>Promise.reject(Error('Real capture disabled'));media=async()=>"${image}";document.getElementById('settings').requestSubmit();document.getElementById('secondary').click()`,
     );
     await wait(1500);
     await run(

@@ -20,7 +20,8 @@ The smoke test opens real windows in an isolated profile. It uses a synthetic vi
 | Desktop drivers | [native.js](app/native.js) and [linux.js](app/linux.js) |
 | Renderer and trusted bridge | [bar.js](app/bar.js) and [preload.js](app/preload.js) |
 | Audio and speech boundaries | [audio.js](app/audio.js) and [speech.js](app/speech.js) |
-| Model sessions | [codex.js](app/codex.js), [realtime.js](app/realtime.js) and [ollama.js](app/ollama.js) |
+| Model sessions | [codex.js](app/codex.js), [realtime.js](app/realtime.js) and [ollama.js](app/ollama.js), [openrouter.js](app/openrouter.js) |
+| Setup and provider selection | [setup.js](app/setup.js), [providers.js](app/providers.js) and [permissions.js](app/permissions.js) |
 | Icons and banner | Edit the SVG files, then run `npm run assets` |
 
 ## Before opening a pull request

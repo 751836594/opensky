@@ -44,6 +44,7 @@ class Server {
     const env = { ...process.env };
     delete env.OPENAI_API_KEY;
     delete env.CODEX_API_KEY;
+    delete env.OPENROUTER_API_KEY;
     this.child = spawn(
       program,
       [
@@ -121,7 +122,11 @@ class Server {
   }
   async account() {
     await this.request("initialize", {
-      clientInfo: { name: "opensky", title: "Opensky", version: "0.2.0" },
+      clientInfo: {
+        name: "opensky",
+        title: "Opensky",
+        version: require("../package.json").version,
+      },
       capabilities: { experimentalApi: true },
     });
     this.send({ method: "initialized", params: {} });
@@ -167,19 +172,16 @@ class Subscription {
     if (!(await this.server.account()))
       throw Error("Sign in with ChatGPT in Opensky Settings.");
     const { data } = await this.server.request("model/list");
-    const models = data.filter((m) => m.inputModalities.includes("image"));
-    const model =
-      models.find((m) => m.isDefault && m.inputModalities.includes("audio")) ||
-      models.find((m) => m.inputModalities.includes("audio")) ||
-      models.find((m) => m.isDefault) ||
-      models[0];
+    const models = require("./providers").codexModels(data);
+    const model = this.model
+      ? models.find((m) => m.id === this.model)
+      : models[0];
     if (!model)
-      throw Error(
-        "No screen-capable model is available for this ChatGPT account.",
-      );
-    this.hasAudio = model.inputModalities.includes("audio");
+      throw Error("Select an available ChatGPT vision model in Settings.");
+    this.hasAudio = model.audio;
+    this.selected?.(model.id);
     const { thread } = await this.server.request("thread/start", {
-      model: model.model,
+      model: model.id,
       modelProvider: "openai",
       ephemeral: true,
       cwd: tmpdir(),

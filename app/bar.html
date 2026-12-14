@@ -56,78 +56,133 @@
         <div role="status" id="answer"></div>
         <button id="dismiss" title="Dismiss">×</button>
       </section>
+      <div id="identity" hidden>
+        <span id="dot"></span><span id="activeModel"></span
+        ><span id="state"></span>
+      </div>
       <form id="settings" hidden>
-        <header>Opensky <kbd id="shortcut"></kbd></header>
-        <label for="provider">Connection</label>
-        <select id="provider">
-          <option value="chatgpt">ChatGPT subscription · Codex</option>
-          <option value="api">OpenAI API · Realtime</option>
-          <option value="ollama">Local vision · Ollama</option>
-        </select>
-        <div id="local" hidden>
-          <label for="model">Installed vision model</label>
-          <input id="model" autocomplete="off" placeholder="qwen2.5vl:3b" />
-          <p>
-            Text and screen images go to Ollama on this computer. Use a local
-            model with cloud features disabled. Voice is unavailable here.
-          </p>
-        </div>
-        <div id="plan">
-          <div class="row">
+        <header>
+          <img src="../assets/icon.svg" width="36" alt="" />
+          <div>
+            <strong id="title">Welcome to Opensky</strong
+            ><small id="subtitle">Set up your desktop assistant</small>
+          </div>
+          <button type="button" id="back" aria-label="Close settings">×</button>
+        </header>
+        <nav>
+          <button type="button" id="tabConnection">Connection</button
+          ><button type="button" id="tabPermissions">Permissions</button
+          ><button type="button" id="tabOptions">Preferences</button>
+        </nav>
+        <section id="connectionPage">
+          <label for="provider">Provider</label>
+          <select id="provider">
+            <option value="chatgpt">ChatGPT subscription · Codex</option>
+            <option value="api">OpenAI API · Realtime</option>
+            <option value="openrouter">OpenRouter API</option>
+            <option value="ollama">Ollama · This computer</option>
+          </select>
+          <div id="plan" class="row">
             <span id="account" role="status"></span
-            ><button id="login" type="button" hidden>
-              Sign in with ChatGPT ↗
-            </button>
+            ><button id="login" type="button" hidden>Sign in ↗</button>
           </div>
-          <p>
-            Uses your local Codex sign-in and plan limits. Voice clips and
-            main-screen images go to ChatGPT after you pause.
+          <div id="api" hidden>
+            <label for="key" id="keyLabel">OpenAI API key</label>
+            <div class="row">
+              <input
+                id="key"
+                type="password"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="sk-…"
+              /><button type="button" id="remove">Remove</button>
+            </div>
+          </div>
+          <div class="row modelLabel">
+            <label for="modelList">Model</label><span id="capability"></span>
+          </div>
+          <select id="modelList" aria-label="Model"></select>
+          <input
+            id="model"
+            hidden
+            aria-label="Custom model ID"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <p id="notice"></p>
+          <p id="fallback" hidden></p>
+        </section>
+        <section id="permissionPage" hidden>
+          <p id="intro">
+            Check access on this device. These tests keep the screen and
+            microphone samples on your computer.
           </p>
-        </div>
-        <div id="api" hidden>
-          <label for="key">OpenAI API key</label>
+          <div class="permission">
+            <div>
+              <b id="inputName">Desktop control</b>
+              <p id="inputDetail"></p>
+            </div>
+            <button type="button" id="inputPerm"></button>
+          </div>
+          <div class="permission">
+            <div>
+              <b>Screen capture</b>
+              <p id="screenDetail">Read the active screen to find controls.</p>
+            </div>
+            <button type="button" id="screenPerm"></button>
+          </div>
+          <div class="permission" id="micRow">
+            <div>
+              <b>Microphone</b>
+              <p id="micDetail">Listen for spoken commands.</p>
+            </div>
+            <button type="button" id="micPerm"></button>
+          </div>
+          <button type="button" id="checkAll">Check all permissions</button>
+          <div id="voiceOptions">
+            <label class="row"
+              >Listen automatically on launch<input
+                type="checkbox"
+                id="autoListen"
+            /></label>
+            <p id="voiceNote"></p>
+          </div>
+        </section>
+        <section id="optionsPage" hidden>
           <div class="row">
-            <input
-              id="key"
-              type="password"
-              autocomplete="off"
-              placeholder="sk-…"
-            /><button type="button" id="remove">Remove</button>
+            <label>Show Opensky</label><kbd id="shortcut"></kbd>
           </div>
+          <label for="preferences">Custom instructions</label>
+          <textarea
+            id="preferences"
+            maxlength="3000"
+            placeholder="How should Opensky work with you?"
+            rows="3"
+          ></textarea>
+          <label class="row"
+            >Slower mouse movement <input type="checkbox" id="slow"
+          /></label>
           <p>
-            Voice sends microphone audio to OpenAI while listening. AI requests
-            share your main screen. Local commands stay on this device.
+            While working, Opensky moves to the tray. Use the shortcut to bring
+            it back, or choose Stop from the tray.
           </p>
-        </div>
-        <label for="preferences">Custom instructions</label>
-        <textarea
-          id="preferences"
-          maxlength="3000"
-          placeholder="How should Opensky work with you?"
-          rows="3"
-        ></textarea>
-        <label class="row"
-          >Slower mouse movement <input type="checkbox" id="slow"
-        /></label>
-        <div id="permissions">
-          <button id="access" type="button">Allow Accessibility ↗</button
-          ><button id="screen" type="button">Allow Screen Recording ↗</button>
-        </div>
-        <details>
-          <summary>Local commands & shortcuts</summary>
-          <p>
-            Try “open calculator”, “scroll down”, “press primary+a”, “type
-            Hello”, “label Look here”, “screenshot” or “record 3”. Recordings
-            save to Movies or Videos. Drag the logo to move this bar. Press Esc
-            twice to stop and hide.
-          </p>
-        </details>
+          <details>
+            <summary>Local commands & shortcuts</summary>
+            <p>
+              Try “open calculator”, “scroll down”, “press primary+a”, “type
+              Hello”, “label Look here”, “screenshot” or “record 3”. Drag the
+              logo to move the bar. Press Esc twice to stop and hide.
+            </p>
+          </details>
+        </section>
+        <p role="alert" hidden id="setupError"></p>
         <footer>
-          <button type="button" id="back">Cancel</button
-          ><button class="primary">Save changes</button>
+          <button type="button" id="secondary">Skip for now</button
+          ><button class="primary" id="save">Continue</button>
         </footer>
       </form>
     </main>
     <script src="bar.js"></script>
+    <script src="setup.js"></script>
   </body>
 </html>

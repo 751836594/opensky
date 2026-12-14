@@ -23,13 +23,13 @@ Try **“Highlight the export button”** to get a pointer without clicking anyt
 
 ## Download
 
-[**Opensky 0.3.0 · Early access**](https://github.com/saadkamal/opensky/releases/tag/v0.3.0) · [SHA-256 checksums](https://github.com/saadkamal/opensky/releases/download/v0.3.0/SHA256SUMS)
+[**Opensky 0.4.0 · Early access**](https://github.com/saadkamal/opensky/releases/tag/v0.4.0) · [SHA-256 checksums](https://github.com/saadkamal/opensky/releases/download/v0.4.0/SHA256SUMS)
 
 | Desktop | Download | Start |
 | --- | --- | --- |
-| macOS · Apple Silicon | [Mac ZIP](https://github.com/saadkamal/opensky/releases/download/v0.3.0/Opensky-0.3.0-mac-arm64.zip) | Extract and open Opensky.app. Allow Accessibility for input and Screen Recording for capture. |
-| Windows · x64 | [Windows ZIP](https://github.com/saadkamal/opensky/releases/download/v0.3.0/Opensky-0.3.0-win-x64.zip) | Extract the entire folder. Run Opensky.exe alongside its resources. |
-| Linux · x64 | [Linux tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.3.0/Opensky-0.3.0-linux-x64.tar.gz) | Install the [desktop tools](docs/linux.md), extract and run `./opensky`. |
+| macOS · Apple Silicon | [Mac ZIP](https://github.com/saadkamal/opensky/releases/download/v0.4.0/Opensky-0.4.0-mac-arm64.zip) | Extract and open Opensky.app. Allow Accessibility for input and Screen Recording for capture. |
+| Windows · x64 | [Windows ZIP](https://github.com/saadkamal/opensky/releases/download/v0.4.0/Opensky-0.4.0-win-x64.zip) | Extract the entire folder. Run Opensky.exe alongside its resources. |
+| Linux · x64 | [Linux tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.4.0/Opensky-0.4.0-linux-x64.tar.gz) | Install the [desktop tools](docs/linux.md), extract and run `./opensky`. |
 
 The Mac build is ad hoc signed and unnotarized. The Windows build is unsigned. Your OS may block these downloads. You can also [build from source](#build-from-source).
 
@@ -37,10 +37,10 @@ The Mac build is ad hoc signed and unnotarized. The Windows build is unsigned. Y
 
 ## Try it in 30 seconds
 
-1. Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> or choose **Show Opensky** from the tray. Drag the blue logo to move the bar.
-2. Enter `label Hello`. A temporary label appears over your desktop. No key or model is needed.
-3. Open a scratch document, summon the bar again and enter `type Hello from Opensky`. The text goes into the focused app.
-4. For natural language, open the sliders, choose a connection and save. Ask **“What’s on my screen?”** or select the microphone with an empty input.
+1. Open Opensky. Setup checks your existing ChatGPT sign-in and lists the models it can use. Without a session, choose **OpenAI API**, **OpenRouter API**, or **Ollama**. Select **Skip for now** for local commands only.
+2. Choose **Continue → Check all permissions**. On Mac, grant Accessibility, Screen Recording and Microphone access. Quit and reopen if macOS requires it. On Windows, check screen and microphone access. Elevated windows are protected. Linux checks desktop utilities and offers capture and microphone tests.
+3. Select **Start listening** for voice, or **Use text only**. Enable **Listen automatically on launch** to start the microphone each time you open the app. This is optional. A green indicator shows when listening.
+4. Try `label Hello`. Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> or use **Show Opensky** from the tray. The bar gets out of the way for AI screen capture and returns without taking focus. The active provider and model appear beneath the input.
 
 **Stop** ends the session. During automation, press <kbd>Esc</kbd> twice within a second to stop and hide where global shortcuts are available. On Hyprland, use the [compositor binding](packaging/omarchy/opensky.lua) or `opensky --stop`.
 
@@ -51,13 +51,16 @@ The Mac build is ad hoc signed and unnotarized. The Windows build is unsigned. Y
 | Built-in commands | ✓ | — | Nothing else. Exact commands run on your machine. |
 | Local vision | ✓ | — | [Ollama](https://ollama.com/) and an installed vision model. |
 | ChatGPT | ✓ | ✓* | [Codex CLI](https://developers.openai.com/codex/cli/) signed in with ChatGPT. Plan limits apply. |
+| OpenRouter | ✓ | ✓* | An [OpenRouter API key](https://openrouter.ai/keys) and a model with image and tool support. |
 | OpenAI Realtime | ✓ | ✓ | An OpenAI API key with Realtime access and separate API billing. |
 
-**Local vision.** Run `ollama pull qwen2.5vl:3b`, start Ollama, then select **Local vision · Ollama** and save. The model name is editable. Opensky sends text and images to `127.0.0.1:11434`. Use a locally installed model and disable cloud features in Ollama for offline use.
+**Local vision.** Run `ollama pull qwen2.5vl:3b`, start Ollama, then select **Ollama · This computer** and save. The model name is editable. Opensky sends text and images to `127.0.0.1:11434`. Use a locally installed model and disable cloud features in Ollama for offline use.
 
-**ChatGPT.** Select **ChatGPT subscription · Codex**. Opensky recognizes your existing Codex session. If signed out, choose **Sign in with ChatGPT** or run `codex login`. No API key is required and Opensky never switches to API billing on a failed request. \*Voice requires a model with audio and image input. Speech is submitted after a short pause.
+**ChatGPT.** Select **ChatGPT subscription · Codex**. Opensky recognizes your existing Codex session. If signed out, choose **Sign in** or run `codex login`. No API key is required and Opensky never switches to API billing on a failed request. \*Voice requires a model with audio and image input. Speech is submitted after a short pause.
 
-**Realtime.** Select **OpenAI API · Realtime**. Save a key using the OS key store or set `OPENAI_API_KEY` before launching. This mode streams microphone audio while listening and starts uploading the screen as speech begins. Set `OPENSKY_MODEL` to override the Realtime model.
+**Realtime.** Select **OpenAI API · Realtime**. Save a key using the OS key store or set `OPENAI_API_KEY` before launching. This mode streams microphone audio while listening and starts uploading the screen as speech begins. The default is `gpt-realtime-2.1`. Select a compatible model or enter its ID. The saved selection takes precedence over the initial `OPENSKY_MODEL` environment default.
+
+**OpenRouter.** Select **OpenRouter API**. Enter a separate OpenRouter key or set `OPENROUTER_API_KEY`. The model picker filters the [provider catalog](https://openrouter.ai/models) for image and tool support. Models labeled Voice also accept audio. The default is `google/gemini-3.5-flash` when available. Pricing and data handling depend on the route.
 
 ## Local command reference
 

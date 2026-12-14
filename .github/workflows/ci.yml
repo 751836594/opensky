@@ -34,5 +34,8 @@ jobs:
       - name: Exercise Electron on a virtual X11 desktop
         if: runner.os == 'Linux'
         run: xvfb-run -a npm run smoke
+      - name: Exercise Electron on the native desktop
+        if: runner.os != 'Linux'
+        run: npm run smoke
       - name: Package and inspect application
         run: npm run pack -- --publish never

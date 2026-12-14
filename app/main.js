@@ -23,23 +23,41 @@ const { local, programs, validate } = require("./commands");
 const Live = require("./realtime");
 const Ollama = require("./ollama");
 const { Subscription, Server } = require("./codex");
+const { OpenRouter, catalog } = require("./openrouter");
+const {
+  modelSettings,
+  credentials,
+  readKey,
+  saveConfig,
+  codexModels,
+  defaults,
+} = require("./providers");
+const { permissions } = require("./permissions");
+const { Visibility } = require("./visibility");
+let visibility;
 const provider = () =>
   config.provider ||
-  (process.env.OPENAI_API_KEY || config.secret ? "api" : "chatgpt");
+  (process.env.OPENAI_API_KEY || config.secret
+    ? "api"
+    : process.env.OPENROUTER_API_KEY || config.routerSecret
+      ? "openrouter"
+      : "chatgpt");
 let auth;
 async function account(login) {
   auth?.close("Sign-in cancelled.");
   const client = (auth = new Server());
   try {
-    if (await client.account()) return true;
-    if (!login) return false;
+    const list = async () =>
+      codexModels((await client.request("model/list")).data);
+    if (await client.account()) return await list();
+    if (!login) return [];
     const { authUrl, loginId } = await client.request("account/login/start", {
       type: "chatgpt",
     });
     const url = new URL(authUrl);
     if (url.origin !== "https://auth.openai.com")
       throw Error("Unexpected sign-in location.");
-    return await new Promise((resolve, reject) => {
+    await new Promise((resolve, reject) => {
       const timer = setTimeout(
         () => reject(Error("Sign-in timed out. Try again.")),
         180000,
@@ -60,6 +78,7 @@ async function account(login) {
         reject(e);
       });
     });
+    return await list();
   } finally {
     client.close();
     if (auth === client) auth = null;
@@ -90,25 +109,62 @@ const ui = (name, data) =>
   !bar.isDestroyed() && bar.webContents.send("ui", name, data);
 const status = (text) => ui("status", text);
 const primary = () => screen.getPrimaryDisplay();
-const apiKey = () =>
-  process.env.OPENAI_API_KEY ||
-  (config.secret
-    ? safeStorage.decryptString(Buffer.from(config.secret, "base64"))
-    : "");
+const apiKey = () => readKey(provider(), config, safeStorage);
+const permissionState = () =>
+  permissions(process.platform, systemPreferences, driver.hypr);
 function settings() {
   return {
     provider: provider(),
-    model: config.model || "qwen2.5vl:3b",
-    key: !!(process.env.OPENAI_API_KEY || config.secret),
-    env: !!process.env.OPENAI_API_KEY,
+    models: modelSettings(config),
+    credentials: credentials(config),
     preferences: config.preferences || "",
     slow: !!config.slow,
     shortcut,
-    access: !mac || systemPreferences.isTrustedAccessibilityClient(false),
-    screen:
-      !mac || systemPreferences.getMediaAccessStatus("screen") === "granted",
+    autoListen: !!config.autoListen,
+    onboarded: !!config.onboarded,
+    platform: process.platform,
+    hypr: !!driver.hypr,
+    permissions: permissionState(),
   };
 }
+let routerList;
+ipcMain.handle("routerModels", async () => {
+  routerList = await catalog();
+  return routerList;
+});
+ipcMain.handle("permissions", (_, action) => {
+  if (action === "input" && mac) {
+    systemPreferences.isTrustedAccessibilityClient(true);
+    if (!systemPreferences.isTrustedAccessibilityClient(false))
+      shell.openExternal(
+        "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
+      );
+  }
+  if (action === "screen" && mac)
+    shell.openExternal(
+      "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
+    );
+  if (action === "mic" && mac)
+    shell.openExternal(
+      "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",
+    );
+  if (action === "mic" && process.platform === "win32")
+    shell.openExternal("ms-settings:privacy-microphone");
+  if (action === "help" && linux)
+    shell.openExternal(
+      "https://github.com/saadkamal/opensky/blob/main/docs/linux.md",
+    );
+  return permissionState();
+});
+ipcMain.handle("testScreen", async () => {
+  if (driver.hypr) {
+    const output = await driver.monitor();
+    if (!(await driver.screenshot(output.name)).length)
+      throw Error("No screen image from grim.");
+    return true;
+  }
+  return false;
+});
 function position(height) {
   const a = primary().workArea;
   bar.setBounds({
@@ -119,6 +175,7 @@ function position(height) {
   });
 }
 function show() {
+  if (visibility) visibility.parked = false;
   if (!bar.isFocused()) previous = driver.active?.();
   bar.show();
   bar.focus();
@@ -171,11 +228,15 @@ function stop(message = "") {
   live?.close();
   live = null;
   voice = busy = false;
+  visibility?.restore();
+  tray?.setToolTip("Opensky");
   globalShortcut.unregister("Escape");
   ui("reset");
   status(message);
 }
 function finish(message) {
+  visibility?.restore();
+  tray?.setToolTip(voice ? "Opensky · Listening" : "Opensky");
   disarm();
   busy = false;
   status(message);
@@ -377,15 +438,11 @@ async function act(steps) {
         await check();
       }
     }
+    if ((a.includes("click") || a === "scroll") && visibility.park(last)) {
+      await delay(35);
+      await check();
+    }
     if (a.includes("click")) {
-      const b = bar.getBounds();
-      if (
-        last.x >= b.x &&
-        last.x < b.x + b.width &&
-        last.y >= b.y &&
-        last.y < b.y + b.height
-      )
-        throw Error("The Opensky bar covers that target. Move it and retry.");
       await driver.click(
         last,
         a === "right_click" ? "right" : "left",
@@ -407,7 +464,10 @@ async function act(steps) {
 }
 function configured() {
   return Boolean(
-    config.provider || config.secret || process.env.OPENAI_API_KEY,
+    config.provider ||
+    config.secret ||
+    process.env.OPENAI_API_KEY ||
+    process.env.OPENROUTER_API_KEY,
   );
 }
 function connect() {
@@ -418,54 +478,64 @@ function connect() {
   clearTimeout(idleTimer);
   if (live) return live;
   const mode = provider();
-  const key = mode === "api" ? apiKey() : null;
+  const key = apiKey();
+  if (mode === "openrouter" && !key)
+    throw Error("Add your OpenRouter API key in Settings.");
   if (mode === "api" && !key)
     throw Error(
       "Add an OpenAI API key in Settings for voice and screen requests.",
     );
-  const Client = { chatgpt: Subscription, api: Live, ollama: Ollama }[mode];
+  const Client = {
+    chatgpt: Subscription,
+    api: Live,
+    ollama: Ollama,
+    openrouter: OpenRouter,
+  }[mode];
   return (live = new Client(key, {
-    model: config.model || "qwen2.5vl:3b",
+    model: modelSettings(config)[mode],
+    selected: (model) => ui("model", model),
+    audioEnabled: !!config.routerAudio,
     preferences: config.preferences || "",
     cancel,
     act,
     done: finish,
-    error: stop,
+    error: (message) => {
+      stop(message);
+      if (
+        mode === "chatgpt" &&
+        /Sign in with ChatGPT|available ChatGPT vision model|Codex CLI/.test(
+          message,
+        )
+      )
+        ui("reconnect");
+    },
     status: (text) => {
       busy = true;
       ui("busy", true);
       watchEscape();
       status(text);
     },
-    frame: () => media("frame"),
+    frame: async () => {
+      const token = epoch;
+      if (visibility.park()) {
+        tray.setToolTip(
+          voice ? "Opensky · Listening and working" : "Opensky · Working",
+        );
+        await delay(55);
+      }
+      if (token !== epoch) return "";
+      return media("frame");
+    },
     arm,
   }));
 }
 ipcMain.handle("settings", settings);
 ipcMain.handle("save", (_, prefs) => {
-  if (!["api", "chatgpt", "ollama"].includes(prefs.provider))
-    throw Error("Unknown connection.");
-  if (
-    prefs.provider === "ollama" &&
-    (!/^[a-zA-Z0-9._:/-]{1,120}$/.test(prefs.model) ||
-      /(:|-)cloud$/i.test(prefs.model))
-  )
-    throw Error("Enter a locally installed Ollama model name.");
-  const next = {
-    ...config,
-    provider: prefs.provider,
-    model: prefs.model,
-    preferences: prefs.preferences.slice(0, 3000),
-    slow: prefs.slow,
-  };
-  if (prefs.remove) delete next.secret;
-  if (prefs.key) {
-    if (
-      !safeStorage.isEncryptionAvailable() ||
-      (linux && safeStorage.getSelectedStorageBackend() === "basic_text")
-    )
-      throw Error("System key storage is unavailable.");
-    next.secret = safeStorage.encryptString(prefs.key).toString("base64");
+  const next = saveConfig(config, prefs, safeStorage);
+  if (prefs.provider === "openrouter") {
+    const entry = routerList?.find((m) => m.id === prefs.model);
+    next.routerAudio = entry?.audio ?? prefs.model === defaults.openrouter;
+    if (!next.routerAudio) next.autoListen = false;
   }
   fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
   config = next;
@@ -475,15 +545,11 @@ ipcMain.handle("save", (_, prefs) => {
 ipcMain.on("resize", (_, h) => {
   if (bar.isDestroyed()) return;
   const height = Math.max(82, Math.min(670, Math.ceil(h)));
-  if (bar.getBounds().height !== height) bar.setSize(480, height);
-});
-ipcMain.on("permission", (_, kind) => {
-  if (mac && kind === "access")
-    systemPreferences.isTrustedAccessibilityClient(true);
-  if (mac && kind === "screen")
-    shell.openExternal(
-      "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
-    );
+  const bounds = bar.getBounds();
+  const area = screen.getDisplayMatching(bounds).workArea;
+  const y = Math.max(area.y, Math.min(bounds.y, area.y + area.height - height));
+  if (bounds.height !== height || bounds.y !== y)
+    bar.setBounds({ ...bounds, y, width: 480, height });
 });
 ipcMain.on("stop", () => stop());
 ipcMain.on("hide", () => {
@@ -501,9 +567,19 @@ ipcMain.handle("voice", async () => {
     );
   if (provider() === "api" && !apiKey())
     throw Error("Add an OpenAI API key in Settings first.");
-  const client = connect();
+  let client;
+  try {
+    client = connect();
+  } catch (e) {
+    if (provider() === "chatgpt") ui("reconnect");
+    throw e;
+  }
   if (client.voiceReady) {
-    status("Connecting to ChatGPT…");
+    status(
+      provider() === "chatgpt"
+        ? "Connecting to ChatGPT…"
+        : "Preparing OpenRouter…",
+    );
     await client.voiceReady();
   }
   if (requested !== epoch) return;
@@ -513,6 +589,7 @@ ipcMain.handle("voice", async () => {
   await release();
   if (requested !== epoch) return;
   voice = true;
+  tray.setToolTip("Opensky · Listening");
   watchEscape();
   status("Listening…");
   return { capture: !driver.hypr };
@@ -526,7 +603,15 @@ ipcMain.on("warm", () => {
     const report = candidate.error;
     candidate.error = (message) => {
       if (busy || voice) report(message);
-      else if (live === candidate) live = null;
+      else if (live === candidate) {
+        live = null;
+        if (
+          /Sign in with ChatGPT|available ChatGPT vision model|Codex CLI/.test(
+            message,
+          )
+        )
+          ui("reconnect");
+      }
     };
     idleTimer = setTimeout(() => {
       if (live === candidate) {
@@ -534,7 +619,9 @@ ipcMain.on("warm", () => {
         live = null;
       }
     }, 90000);
-  } catch {} // The submitted command reports setup errors.
+  } catch (e) {
+    if (/Codex CLI/.test(e.message)) ui("reconnect");
+  }
 });
 ipcMain.on("command", async (_, input) => {
   if (!input.trim()) return;
@@ -629,6 +716,7 @@ else
       height: 94,
       ...(mac ? { type: "panel" } : {}),
     });
+    visibility = new Visibility(bar);
     position(94);
     if (process.platform === "win32")
       setInterval(() => {

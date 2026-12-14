@@ -1,0 +1,405 @@
+const names = {
+  chatgpt: "ChatGPT",
+  api: "OpenAI",
+  openrouter: "OpenRouter",
+  ollama: "Ollama",
+};
+const descriptions = {
+  chatgpt:
+    "Uses your Codex sign-in and ChatGPT plan limits. Selected screen images and voice clips go to ChatGPT.",
+  api: "OpenAI bills Realtime separately from ChatGPT. While listening, audio streams to OpenAI along with selected screen images.",
+  openrouter:
+    "OpenRouter bills your API account. Your prompts, screen images and voice clips may go to third-party model providers.",
+  ollama:
+    "Text and images go to Ollama on this computer. Use a local vision model with cloud features disabled.",
+};
+let prefs,
+  page,
+  generation = 0,
+  choices = [],
+  remove = false,
+  first = false,
+  checking = false;
+const tested = new Set();
+const selected = () => $("provider").value;
+const modelId = () =>
+  $("model").hidden ? $("modelList").value : $("model").value.trim();
+const canSpeak = () =>
+  choices.some((m) => m.id === modelId() && m.audio) || selected() === "api";
+const message = (e) =>
+  e.message.replace(/^Error invoking remote method '[^']+': Error: /, "");
+function warning(text = "") {
+  $("setupError").hidden = !text;
+  $("setupError").textContent = text;
+  if (text) $("setupError").scrollIntoView({ block: "nearest" });
+}
+function displayModel(provider, id) {
+  $("activeModel").textContent =
+    names[provider] + " · " + (id || "Automatic model");
+  $("identity").hidden = !$("settings").hidden;
+}
+function buttons() {
+  const next = first && page !== "Permissions";
+  $("save").textContent = next
+    ? "Continue"
+    : first && canSpeak()
+      ? "Start listening"
+      : "Save changes";
+  $("secondary").textContent = next
+    ? "Skip for now"
+    : first && canSpeak()
+      ? "Use text only"
+      : "Cancel";
+  $("save").disabled =
+    checking ||
+    (!choices.length && ["chatgpt", "openrouter"].includes(selected()));
+  $("secondary").disabled = checking;
+}
+function tabs(name) {
+  page = name;
+  for (const tab of ["Connection", "Permissions", "Options"]) {
+    $(
+      tab === "Connection"
+        ? "connectionPage"
+        : tab === "Permissions"
+          ? "permissionPage"
+          : "optionsPage",
+    ).hidden = name !== tab;
+    $("tab" + tab).setAttribute("aria-pressed", String(name === tab));
+  }
+  $("settings").scrollTop = 0;
+  warning();
+  buttons();
+  if (page === "Permissions") refreshPermissions();
+}
+for (const tab of ["Connection", "Permissions", "Options"])
+  $("tab" + tab).onclick = () => tabs(tab);
+function capabilities() {
+  $("capability").textContent = canSpeak() ? "Voice + screen" : "Text + screen";
+  $("voiceOptions").hidden = $("micRow").hidden = !canSpeak();
+  $("voiceNote").textContent =
+    selected() === "api"
+      ? "Starts streaming microphone audio to OpenAI when Opensky opens."
+      : "Starts the microphone when Opensky opens. Spoken commands and screen images go to " +
+        names[selected()] +
+        ".";
+  buttons();
+}
+function populate(list, custom = false) {
+  choices = list;
+  const menu = $("modelList");
+  const saved = prefs.models[selected()];
+  menu.replaceChildren(
+    ...list.map((m) => new Option(m.id + (m.audio ? " · Voice" : ""), m.id)),
+  );
+  if (custom) menu.add(new Option("Custom model…", "custom"));
+  menu.hidden = selected() === "ollama";
+  if (list.some((m) => m.id === saved)) menu.value = saved;
+  else if (custom && saved) menu.value = "custom";
+  $("model").value = saved || "";
+  $("model").hidden = menu.value !== "custom";
+  capabilities();
+}
+$("modelList").onchange = () => {
+  $("model").hidden = $("modelList").value !== "custom";
+  if (!$("model").hidden) $("model").focus();
+  capabilities();
+};
+$("model").oninput = capabilities;
+async function loadProvider(login = false, detect = false) {
+  const ticket = ++generation;
+  const id = selected();
+  const cred = prefs.credentials[id];
+  remove = false;
+  warning();
+  $("key").value = "";
+  $("api").hidden = !cred;
+  $("plan").hidden = id !== "chatgpt";
+  $("notice").textContent = descriptions[id];
+  $("fallback").hidden = true;
+  $("login").hidden = true;
+  $("account").textContent = login
+    ? "Finish signing in in your browser…"
+    : "Checking ChatGPT…";
+  if (cred) {
+    $("keyLabel").textContent = names[id] + " API key";
+    $("key").disabled = !!cred.env;
+    $("key").placeholder = cred.env
+      ? "Using " + cred.env
+      : cred.saved
+        ? "Saved in your key store"
+        : id === "openrouter"
+          ? "sk-or-…"
+          : "sk-…";
+    $("remove").hidden = !cred.saved || !!cred.env;
+  }
+  if (id === "api") {
+    populate(
+      [
+        { id: "gpt-realtime-2.1", audio: true },
+        { id: "gpt-realtime", audio: true },
+        { id: "gpt-realtime-mini", audio: true },
+      ],
+      true,
+    );
+    return;
+  }
+  if (id === "ollama") {
+    populate([], true);
+    return;
+  }
+  populate([]);
+  $("modelList").add(new Option("Checking available models…", ""));
+  let list = [],
+    reason = "";
+  try {
+    list =
+      id === "chatgpt"
+        ? await sky.invoke("account", login)
+        : await sky.invoke("routerModels");
+  } catch (e) {
+    reason = message(e);
+  }
+  if (ticket !== generation) return;
+  if (id === "chatgpt") {
+    if (!list.length && detect) {
+      $("provider").value =
+        prefs.credentials.openrouter.env || prefs.credentials.openrouter.saved
+          ? "openrouter"
+          : "api";
+      const loading = loadProvider();
+      $("fallback").hidden = false;
+      $("fallback").textContent =
+        "No usable ChatGPT session detected. Enter a key above or select ChatGPT to sign in.";
+      await loading;
+      return;
+    }
+    $("account").textContent = list.length
+      ? "Connected to ChatGPT"
+      : reason || "Sign in to load your models.";
+    $("login").hidden = !!list.length;
+    if (!list.length) {
+      $("modelList").replaceChildren(new Option("No available models", ""));
+      return;
+    }
+  }
+  if (id === "openrouter" && !list.length) {
+    list = [{ id: "google/gemini-3.5-flash", audio: true }];
+    warning(
+      "Could not load the OpenRouter catalog. Showing the default model.",
+    );
+  }
+  populate(list);
+}
+$("login").onclick = () => loadProvider(true);
+$("provider").onchange = () => loadProvider();
+$("remove").onclick = () => {
+  remove = true;
+  $("key").value = "";
+  $("key").placeholder = "Key will be removed on save";
+  $("remove").hidden = true;
+};
+async function refreshPermissions() {
+  const p = await sky.invoke("permissions");
+  prefs.permissions = p;
+  $("inputName").textContent =
+    prefs.platform === "darwin" ? "Accessibility" : "Desktop control";
+  $("inputDetail").textContent = p.detail;
+  $("screenDetail").textContent =
+    p.screenDetail || "Read your screen to locate controls.";
+  for (const name of ["input", "screen", "mic"]) {
+    const ready = p[name] === "ready" || tested.has(name);
+    const button = $(name + "Perm");
+    button.disabled = ready || checking;
+    button.textContent = ready
+      ? "✓ Ready"
+      : p[name] === "help"
+        ? "Setup ↗"
+        : p[name] === "allow"
+          ? "Allow ↗"
+          : "Test";
+  }
+}
+async function checkPermission(name) {
+  if (prefs.permissions[name] === "help") {
+    await sky.invoke("permissions", "help");
+    return;
+  }
+  if (name === "input") {
+    await sky.invoke("permissions", "input");
+    return;
+  }
+  try {
+    if (name === "screen" && (await sky.invoke("testScreen"))) {
+      tested.add(name);
+      return;
+    }
+    const sample =
+      name === "mic"
+        ? await navigator.mediaDevices.getUserMedia({ audio: true })
+        : await navigator.mediaDevices.getDisplayMedia({
+            video: true,
+            audio: false,
+          });
+    sample.getTracks().forEach((t) => t.stop());
+    tested.add(name);
+  } catch (e) {
+    if (
+      prefs.platform === "darwin" ||
+      (name === "mic" && prefs.platform === "win32")
+    )
+      await sky.invoke("permissions", name);
+    throw Error(
+      (name === "mic" ? "Microphone" : "Screen") +
+        " access failed. " +
+        message(e) +
+        (prefs.platform === "darwin"
+          ? " After granting access, quit and reopen Opensky."
+          : ""),
+    );
+  }
+}
+async function checkAccess(names) {
+  if (checking) return;
+  checking = true;
+  buttons();
+  warning();
+  $("checkAll").disabled = true;
+  for (const tab of ["Connection", "Permissions", "Options"])
+    $("tab" + tab).disabled = true;
+  const errors = [];
+  try {
+    await refreshPermissions();
+    for (const name of names) {
+      if ($("settings").hidden) break;
+      if (
+        prefs.permissions[name] === "ready" ||
+        tested.has(name) ||
+        (name === "mic" && !canSpeak())
+      )
+        continue;
+      if (prefs.permissions[name] === "help" && names.length > 1) {
+        errors.push(
+          name === "input"
+            ? prefs.permissions.detail
+            : prefs.permissions.screenDetail,
+        );
+        continue;
+      }
+      try {
+        await checkPermission(name);
+      } catch (e) {
+        errors.push(message(e));
+      }
+    }
+  } finally {
+    checking = false;
+    $("checkAll").disabled = false;
+    for (const tab of ["Connection", "Permissions", "Options"])
+      $("tab" + tab).disabled = false;
+    buttons();
+    await refreshPermissions();
+    if (errors.length) warning(errors.join(" "));
+  }
+}
+for (const name of ["input", "screen", "mic"])
+  $(name + "Perm").onclick = () => checkAccess([name]);
+$("checkAll").onclick = () => checkAccess(["input", "screen", "mic"]);
+window.addEventListener("focus", () => {
+  if (page === "Permissions" && !$("settings").hidden) refreshPermissions();
+});
+function closeSettings() {
+  generation++;
+  $("settings").hidden = true;
+  $("command").hidden = false;
+  $("identity").hidden = !prefs?.onboarded;
+  $("key").value = "";
+  input.focus();
+}
+async function openSettings(saved, reconnect = false) {
+  sky.send("stop");
+  prefs = saved || (await sky.invoke("settings"));
+  first = !prefs.onboarded;
+  $("title").textContent = first ? "Welcome to Opensky" : "Opensky settings";
+  $("subtitle").textContent = first
+    ? "Choose a connection, then check access."
+    : "Manage your connection and desktop access.";
+  $("command").hidden = $("identity").hidden = true;
+  $("settings").hidden = false;
+  $("shortcut").textContent = prefs.shortcut;
+  $("provider").value = prefs.provider;
+  $("preferences").value = prefs.preferences;
+  $("slow").checked = prefs.slow;
+  $("autoListen").checked = prefs.autoListen;
+  tabs("Connection");
+  await loadProvider(false, first || reconnect);
+}
+$("back").onclick = closeSettings;
+$("gear").onclick = () => openSettings();
+async function save(listen) {
+  if (checking || $("save").disabled) return;
+  const id = selected();
+  const cred = prefs.credentials[id];
+  if (cred && !cred.env && !cred.saved && !$("key").value.trim()) {
+    tabs("Connection");
+    warning(
+      "Enter your " + names[id] + " API key or choose another connection.",
+    );
+    $("key").focus();
+    return;
+  }
+  if (!modelId()) {
+    tabs("Connection");
+    warning("Choose a model first.");
+    return;
+  }
+  if (first && page !== "Permissions") {
+    tabs("Permissions");
+    return;
+  }
+  const start = listen && canSpeak() && (!remove || !!$("key").value.trim());
+  if (start) {
+    await checkAccess(["input", "screen", "mic"]);
+    if ($("settings").hidden || !$("setupError").hidden) return;
+  }
+  try {
+    $("save").disabled = true;
+    prefs = await sky.invoke("save", {
+      provider: id,
+      model: modelId(),
+      key: cred ? $("key").value.trim() : "",
+      remove,
+      preferences: $("preferences").value,
+      slow: $("slow").checked,
+      autoListen: canSpeak() && $("autoListen").checked && (!first || start),
+    });
+    closeSettings();
+    displayModel(id, prefs.models[id]);
+    if (start) await beginVoice();
+    else if (id === "chatgpt") sky.send("warm");
+  } catch (e) {
+    tabs("Connection");
+    warning(message(e));
+  } finally {
+    buttons();
+  }
+}
+$("settings").onsubmit = (e) => {
+  e.preventDefault();
+  save(first);
+};
+$("secondary").onclick = () =>
+  first && page === "Permissions" && canSpeak() ? save(false) : closeSettings();
+sky
+  .invoke("settings")
+  .then(async (saved) => {
+    prefs = saved;
+    if (!saved.onboarded) {
+      await openSettings(saved);
+      return;
+    }
+    displayModel(saved.provider, saved.models[saved.provider]);
+    if (saved.autoListen) await beginVoice();
+    else if (saved.provider === "chatgpt") sky.send("warm");
+  })
+  .catch(fail);

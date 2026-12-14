@@ -6,21 +6,24 @@ contextBridge.exposeInMainWorld("sky", {
   },
   send: (name, ...args) => {
     if (
-      [
-        "resize",
-        "stop",
-        "hide",
-        "result",
-        "audio",
-        "permission",
-        "command",
-        "warm",
-      ].includes(name)
+      ["resize", "stop", "hide", "result", "audio", "command", "warm"].includes(
+        name,
+      )
     )
       ipc.send(name, ...args);
   },
   invoke: (name, ...args) => {
-    if (["voice", "save", "settings", "account"].includes(name))
+    if (
+      [
+        "voice",
+        "save",
+        "settings",
+        "account",
+        "routerModels",
+        "permissions",
+        "testScreen",
+      ].includes(name)
+    )
       return ipc.invoke(name, ...args);
   },
 });

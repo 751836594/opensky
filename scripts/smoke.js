@@ -6,7 +6,7 @@ setTimeout(() => {
   console.error("Smoke timeout");
   process.exit(1);
 }, 15000).unref();
-const { app, BrowserWindow } = require("electron");
+const { app, BrowserWindow, ipcMain } = require("electron");
 const { setTimeout: wait } = require("node:timers/promises");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -15,6 +15,14 @@ const dir = fs.mkdtempSync(
 );
 app.setPath("userData", dir);
 delete process.env.OPENAI_API_KEY;
+delete process.env.OPENROUTER_API_KEY;
+delete process.env.HYPRLAND_INSTANCE_SIGNATURE;
+require("../app/codex").Server = class {
+  async account() {
+    return false;
+  }
+  close() {}
+};
 const start = performance.now();
 require("../app/main");
 app
@@ -43,19 +51,26 @@ app
       Math.round(performance.now() - start),
       bar.getBounds(),
     );
-    await run("sky.send('command','What is this?')");
-    await check('document.getElementById("prompt").value==="What is this?"');
-    await check('!document.getElementById("settings").hidden');
-    await wait(150);
+    await check('!$("settings").hidden && $("provider").value==="api"');
+    await wait(180);
     assert(bar.getBounds().height > 300);
-    await run(
-      `document.getElementById("provider").value="api"; document.getElementById("provider").dispatchEvent(new Event("change")); document.getElementById("settings").requestSubmit()`,
-    );
-    await check('document.getElementById("settings").hidden');
-    assert.equal(
-      await run('sky.invoke("settings").then(p=>p.provider)'),
-      "api",
-    );
+    if (process.env.SKY_TEST_IMAGES)
+      fs.writeFileSync(
+        "/tmp/sky4-connect.png",
+        (await bar.webContents.capturePage()).toPNG(),
+      );
+    await run('$("settings").requestSubmit()');
+    await check('$("setupError").textContent.includes("OpenAI API key")');
+    await run('$("key").value="fake-test";$("settings").requestSubmit()');
+    await check('!$("permissionPage").hidden');
+    await wait(150);
+    if (process.env.SKY_TEST_IMAGES)
+      fs.writeFileSync(
+        "/tmp/sky4-perms.png",
+        (await bar.webContents.capturePage()).toPNG(),
+      );
+    await run('$("back").click()');
+    await check('$("settings").hidden');
     const send = (value) =>
       run(
         'document.getElementById("prompt").value=' +
@@ -94,10 +109,19 @@ app
       "ms",
     );
     await send("What is this?");
-    await check('document.body.innerText.includes("API key")');
+    await check('!$("settings").hidden && $("prompt").value==="What is this?"');
+    await run(
+      '$("provider").value="ollama";$("provider").dispatchEvent(new Event("change"));$("settings").requestSubmit();$("settings").requestSubmit()',
+    );
+    await check('$("settings").hidden');
+    assert.equal(
+      await run('sky.invoke("settings").then(p=>p.provider)'),
+      "ollama",
+    );
     assert(!overlay.isVisible());
     console.log("Settings, overlay and offline error passed");
     // Exercise video, downsampling, cropping and recording without capturing the user's desktop.
+    bar.hide();
     const proof = await run(`(async()=>{
     navigator.mediaDevices.getDisplayMedia=async()=>{
       const canvas=document.createElement('canvas')
@@ -113,9 +137,33 @@ app
     release()
     return [frame.slice(0,15),crop.slice(0,14),data.byteLength]
   })()`);
+    bar.showInactive();
     assert.equal(proof[0], "data:image/jpeg");
     assert.equal(proof[1], "data:image/png");
     assert(proof[2] > 100);
+    // Test launch and teardown with a synthetic microphone and no external provider.
+    ipcMain.removeHandler("voice");
+    ipcMain.handle("voice", async () => {
+      await run(`(()=>{
+        const source=new AudioContext()
+        const dest=source.createMediaStreamDestination()
+        navigator.mediaDevices.getUserMedia=async()=>dest.stream
+      })()`);
+      return { capture: false };
+    });
+    // Persist the opt-in, then reload the actual renderer to test cold initialization.
+    await run(
+      'sky.invoke("save",{provider:"chatgpt",model:"test-model",preferences:"",autoListen:true})',
+    );
+    const loaded = new Promise((resolve) =>
+      bar.webContents.once("did-finish-load", resolve),
+    );
+    bar.reload();
+    await loaded;
+    await check('voice && $("state").textContent==="Listening"');
+    await run('$("stop").click()');
+    await check("!voice && !stream && !context");
+    console.log("Automatic listening with synthetic audio and Stop passed");
     console.log("Synthetic capture, crop and recording passed");
     app.exit(process.exitCode || 0);
   })

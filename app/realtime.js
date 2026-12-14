@@ -9,7 +9,9 @@ class Live {
     this.queue = [];
     this.ws = new Socket(
       "wss://api.openai.com/v1/realtime?model=" +
-        encodeURIComponent(process.env.OPENSKY_MODEL || "gpt-realtime-2.1"),
+        encodeURIComponent(
+          this.model || process.env.OPENSKY_MODEL || "gpt-realtime-2.1",
+        ),
       {
         headers: { Authorization: "Bearer " + key },
         perMessageDeflate: false,

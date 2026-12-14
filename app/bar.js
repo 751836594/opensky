@@ -7,7 +7,6 @@ let voice = false,
   recorder,
   display,
   opening,
-  remove = false,
   version = 0;
 const video = document.createElement("video");
 video.muted = true;
@@ -21,6 +20,8 @@ function refresh() {
   $("go").title = text ? "Run command" : voice ? "End voice" : "Start voice";
   $("go").setAttribute("aria-label", $("go").title);
   $("stop").hidden = !busy && !voice;
+  $("state").textContent = voice ? "Listening" : busy ? "Working" : "";
+  $("identity").classList.toggle("listening", voice);
 }
 function status(text) {
   $("response").hidden = !text;
@@ -37,86 +38,6 @@ input.oninput = () => {
   if (input.value.length === 1 && $("settings").hidden) sky.send("warm");
 };
 $("dismiss").onclick = () => status("");
-$("back").onclick = () => {
-  $("settings").hidden = true;
-  $("key").value = "";
-  input.focus();
-};
-$("gear").onclick = async () => {
-  if (!$("settings").hidden) return $("back").click();
-  sky.send("stop");
-  const prefs = await sky.invoke("settings");
-  remove = false;
-  $("settings").hidden = false;
-  $("shortcut").textContent = prefs.shortcut;
-  $("provider").value = prefs.provider;
-  $("model").value = prefs.model;
-  updateProvider();
-  $("key").disabled = prefs.env;
-  $("key").placeholder = prefs.env
-    ? "Using OPENAI_API_KEY"
-    : prefs.key
-      ? "••••••••••••••••"
-      : "sk-…";
-  $("remove").hidden = !prefs.key || prefs.env;
-  $("preferences").value = prefs.preferences;
-  $("slow").checked = prefs.slow;
-  for (const id of ["access", "screen"]) {
-    $(id).hidden = prefs[id];
-    $(id).onclick = () => sky.send("permission", id);
-  }
-};
-let checking = 0;
-async function updateProvider(login = false) {
-  const id = ++checking;
-  const plan = $("provider").value === "chatgpt";
-  $("plan").hidden = !plan;
-  $("api").hidden = $("provider").value !== "api";
-  $("local").hidden = $("provider").value !== "ollama";
-  if (!plan) return;
-  $("login").hidden = true;
-  $("account").textContent = login
-    ? "Finish signing in in your browser…"
-    : "Checking Codex…";
-  try {
-    const connected = await sky.invoke("account", login);
-    if (id !== checking) return;
-    $("account").textContent = connected
-      ? "Connected to ChatGPT"
-      : "Signed out";
-    $("login").hidden = connected;
-  } catch (e) {
-    if (id !== checking) return;
-    $("account").textContent = e.message.replace(
-      /^Error invoking remote method '[^']+': Error: /,
-      "",
-    );
-    $("login").hidden = false;
-  }
-}
-$("provider").onchange = () => updateProvider();
-$("login").onclick = () => updateProvider(true);
-$("remove").onclick = () => {
-  remove = true;
-  $("key").placeholder = "sk-…";
-  $("remove").hidden = true;
-};
-$("settings").onsubmit = async (e) => {
-  e.preventDefault();
-  try {
-    await sky.invoke("save", {
-      provider: $("provider").value,
-      model: $("model").value.trim(),
-      key: $("provider").value === "api" ? $("key").value.trim() : "",
-      preferences: $("preferences").value,
-      slow: $("slow").checked,
-      remove,
-    });
-    $("back").click();
-  } catch (e) {
-    fail(e);
-  }
-};
 function release() {
   version++;
   if (recorder?.state === "recording") recorder.stop();
@@ -164,21 +85,26 @@ async function startVoice() {
 }
 $("command").onsubmit = async (e) => {
   e.preventDefault();
-  $("settings").hidden = true;
-  $("key").value = "";
+  if (!$("settings").hidden) return;
   if (input.value.trim()) {
     sky.send("command", input.value);
     input.value = "";
     refresh();
   } else if (voice) sky.send("stop");
-  else
-    try {
-      await startVoice();
-    } catch (e) {
-      sky.send("stop");
-      setTimeout(() => fail(e), 60);
-    }
+  else await beginVoice();
 };
+async function beginVoice() {
+  try {
+    if (!prefs?.onboarded) {
+      await openSettings();
+      return;
+    }
+    await startVoice();
+  } catch (e) {
+    sky.send("stop");
+    setTimeout(() => fail(e), 60);
+  }
+}
 $("stop").onclick = () => sky.send("stop");
 document.onkeydown = (e) => {
   if (e.key === "Escape") {
@@ -247,6 +173,12 @@ sky.on("ui", async (name, data) => {
       input.value = data;
       refresh();
       if ($("settings").hidden) $("gear").click();
+      break;
+    case "reconnect":
+      if ($("settings").hidden) openSettings(null, true);
+      break;
+    case "model":
+      displayModel("chatgpt", data);
       break;
     case "focus":
       input.focus();
