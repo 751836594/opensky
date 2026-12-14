@@ -62,6 +62,7 @@ Built-in commands and local Ollama have **no hosted model fee**. ChatGPT uses yo
 
 | Connection | 1 hour | 5 hours | 8 hours |
 | --- | ---: | ---: | ---: |
+| OpenAI · GPT-Realtime-2.1 mini | $0.22 | $1.10 | $1.76 |
 | OpenAI · GPT-Realtime-2.1 | $1.33 | $6.63 | $10.61 |
 | OpenRouter · Gemini 3.5 Flash | $0.30 | $1.52 | $2.43 |
 
@@ -93,6 +94,14 @@ USD estimates, not fixed hourly rates. [See light and heavy use, pricing sources
 **Realtime.** Select **OpenAI API · Realtime**. Save a key using the OS key store or set `OPENAI_API_KEY` before launching. This mode streams microphone audio while listening and starts uploading the screen as speech begins. The default is `gpt-realtime-2.1`. Select a compatible model or enter its ID. The saved selection takes precedence over the initial `OPENSKY_MODEL` environment default.
 
 **OpenRouter.** Select **OpenRouter API**. Enter a separate OpenRouter key or set `OPENROUTER_API_KEY`. The model picker filters the [provider catalog](https://openrouter.ai/models) for image and tool support. Models labeled Voice also accept audio. The default is `google/gemini-3.5-flash` when available. Pricing and data handling depend on the route.
+
+## Choosing for speed
+
+- **For short voice commands**, try [GPT-Realtime-2.1 mini](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini) with an OpenAI API key. Opensky streams 20 ms microphone blocks, uploads a view when speech starts and samples the screen locally during speech. It sends an updated view at the pause if needed. A completed, validated tool call can start before the full response finishes. Feedback includes a fresh image after each batch.
+- **For a ChatGPT subscription**, choose an audio-capable model such as GPT-6.3 Astra. The processing speed menu shows Fast or Ultrafast only when Codex advertises them for that model. These modes can use more of your allowance. Explicitly selecting one also shortens the end-of-speech pause from 360 to 260 ms. Leave it on Codex settings if you pause mid-sentence.
+- **For predictable commands**, type a built-in action below. It runs on your computer without a network round trip.
+
+Opensky keeps Codex warm and sends a voice clip and screenshot together after the pause. The [Astra video tool](https://developers.openai.com/api/docs/guides/tools-video-understanding) inspects recorded video. Neither connection here provides a continuous live video feed into the model while it acts.
 
 ## Local command reference
 

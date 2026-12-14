@@ -25,6 +25,7 @@ require("../app/codex").Server = class {
       data: [
         {
           model: "gpt-6.3-astra",
+          serviceTiers: [{ id: "priority", name: "Fast" }],
           inputModalities: ["image", "audio"],
           isDefault: true,
         },

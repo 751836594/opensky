@@ -7,6 +7,13 @@ const rates = {
     output: 24,
     cached: { text: 0.4, image: 0.5, audio: 0.4 },
   },
+  mini: {
+    text: 0.6,
+    image: 0.8,
+    audio: 10,
+    output: 2.4,
+    cached: { text: 0.06, image: 0.08, audio: 0.3 },
+  },
   router: { text: 1.5, image: 1.5, audio: 3, output: 9 },
 };
 const scenarios = [
@@ -14,7 +21,11 @@ const scenarios = [
   { name: "Regular", requests: 30, seconds: 6, rounds: 2, session: 3 },
   { name: "Heavy", requests: 60, seconds: 8, rounds: 3, session: 5 },
 ];
-function hourly({ requests, seconds, rounds, session }, cache = 0.75) {
+function hourly(
+  { requests, seconds, rounds, session },
+  cache = 0.75,
+  model = rates.realtime,
+) {
   let realtime = 0,
     router = 0;
   // OpenAI accumulates conversation items until a session is stopped.
@@ -28,13 +39,11 @@ function hourly({ requests, seconds, rounds, session }, cache = 0.75) {
       };
       for (const k of Object.keys(history)) {
         realtime +=
-          added[k] * rates.realtime[k] +
-          history[k] *
-            ((1 - cache) * rates.realtime[k] +
-              cache * rates.realtime.cached[k]);
+          added[k] * model[k] +
+          history[k] * ((1 - cache) * model[k] + cache * model.cached[k]);
         history[k] += added[k];
       }
-      realtime += 100 * rates.realtime.output;
+      realtime += 100 * model.output;
       history.text += 100;
       // OpenRouter resends the audio and tool history but only the newest image.
       router +=
@@ -56,6 +65,7 @@ function table() {
     const { realtime, router } = hourly(s);
     for (const [label, price] of [
       ["OpenAI Realtime", realtime],
+      ["OpenAI Realtime mini", hourly(s, 0.75, rates.mini).realtime],
       ["OpenRouter", router],
     ]) {
       lines.push(

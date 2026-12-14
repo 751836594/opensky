@@ -134,3 +134,41 @@ test("a typed correction supersedes speech even if the audio commit arrives late
   await client.receive({ type: "input_audio_buffer.committed" });
   assert.equal(ws.sent.length, count);
 });
+test("Realtime starts a completed call early and executes it only once", async () => {
+  const { client, events, ws } = setup({ model: "gpt-realtime-2.1-mini" });
+  ws.open();
+  assert.equal(ws.sent[0].session.reasoning.effort, "low");
+  await client.ask("test");
+  await client.receive({
+    type: "response.created",
+    response: { id: "r", metadata: { turn: "1" } },
+  });
+  const end = done(1, [local("open calendar")]);
+  const item = { ...end.response.output[0], status: "completed" };
+  const event = { type: "response.output_item.done", response_id: "r", item };
+  await client.receive({ ...event, response_id: "old" });
+  await client.receive({ ...event, item: { ...item, status: "incomplete" } });
+  assert.equal(events.filter(Array.isArray).length, 0);
+  await client.receive(event);
+  assert.equal(events.filter(Array.isArray).length, 1);
+  await client.receive(event);
+  await client.receive(end);
+  assert.equal(events.filter(Array.isArray).length, 1);
+  assert.equal(ws.sent.filter((e) => e.item?.call_id === "call1").length, 1);
+});
+test("speech preview uploads only the first and latest distinct views", async () => {
+  let n = 0;
+  const { client, ws } = setup({ frame: async () => String(++n) });
+  ws.open();
+  await client.receive({ type: "input_audio_buffer.speech_started" });
+  for (let i = 0; i < 2; i++) {
+    clearTimeout(client.refresh);
+    await client.prefetch(client.generation);
+  }
+  await client.receive({ type: "input_audio_buffer.committed" });
+  assert.deepEqual(
+    ws.sent.filter((e) => e.item).map((e) => e.item.content[0].image_url),
+    ["1", "3"],
+  );
+  assert.equal(client.preview, null);
+});

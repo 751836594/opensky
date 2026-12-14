@@ -111,3 +111,23 @@ test("local speech segmentation rejects short noises and sends a WAV after pause
   assert.equal(clips[0].readUInt32LE(24), 24000);
   assert.equal(clips[0].readUInt32LE(40), clips[0].length - 44);
 });
+test("Fast requires an advertised tier and explicit selection", async () => {
+  class Fast extends Mock {
+    async request(method, p) {
+      const result = await super.request(method, p);
+      if (method === "model/list")
+        result.data[0].serviceTiers = [{ id: "priority", name: "Fast" }];
+      return result;
+    }
+  }
+  for (const [transport, speed, expected] of [
+    [Fast, "priority", "priority"],
+    [Mock, "priority", undefined],
+    [Fast, "", undefined],
+  ]) {
+    const { bot } = client(transport, { speed });
+    await bot.ask("test");
+    assert.equal(bot.server.messages.at(-1).p.serviceTierForTurn, expected);
+    assert.equal(bot.speech.pauseBlocks, expected ? 13 : 18);
+  }
+});

@@ -75,6 +75,15 @@ function tabs(name) {
 for (const tab of ["Connection", "Permissions", "Options"])
   $("tab" + tab).onclick = () => tabs(tab);
 function capabilities() {
+  const tiers =
+    selected() === "chatgpt" && choices.find((m) => m.id === modelId())?.tiers;
+  $("speedOptions").hidden = !tiers?.length;
+  $("speed").replaceChildren(
+    new Option("Use Codex settings", ""),
+    ...(tiers || []).map((t) => new Option(t.name, t.id)),
+  );
+  if (tiers && tiers.some((t) => t.id === prefs.speed))
+    $("speed").value = prefs.speed;
   $("capability").textContent = canSpeak() ? "Voice + screen" : "Text + screen";
   $("voiceOptions").hidden = $("micRow").hidden = !canSpeak();
   $("voiceNote").textContent =
@@ -137,6 +146,7 @@ async function loadProvider(login = false, detect = false) {
     populate(
       [
         { id: "gpt-realtime-2.1", audio: true },
+        { id: "gpt-realtime-2.1-mini", audio: true },
         { id: "gpt-realtime", audio: true },
       ],
       true,
@@ -367,6 +377,7 @@ async function save(listen) {
     prefs = await sky.invoke("save", {
       provider: id,
       model: modelId(),
+      speed: $("speed").value,
       key: cred ? $("key").value.trim() : "",
       remove,
       preferences: $("preferences").value,

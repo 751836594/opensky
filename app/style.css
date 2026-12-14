@@ -331,7 +331,8 @@ nav [aria-pressed="true"] {
   color: var(--ink);
   box-shadow: 0 1px 4px #121b351a;
 }
-#modelList {
+#modelList,
+#speed {
   font: inherit;
   background: var(--surface);
   color: inherit;

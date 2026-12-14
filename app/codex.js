@@ -180,6 +180,9 @@ class Subscription {
     if (!model)
       throw Error("Select an available ChatGPT vision model in Settings.");
     this.hasAudio = model.audio;
+    // Recheck the live account catalog before requesting higher usage.
+    this.tier = model.tiers.find((t) => t.id === this.speed)?.id;
+    if (this.tier) this.speech.pauseBlocks = 13;
     this.selected?.(model.id);
     const { thread } = await this.server.request("thread/start", {
       model: model.id,
@@ -234,6 +237,7 @@ class Subscription {
       threadId: this.threadId,
       input,
       effort: "low",
+      ...(this.tier ? { serviceTierForTurn: this.tier } : {}),
     });
     if (g !== this.generation || this.closed) {
       this.abort(turn.id);

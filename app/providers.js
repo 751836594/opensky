@@ -47,6 +47,12 @@ function saveConfig(config, prefs, storage, env = process.env) {
     provider: id,
     models: { ...config.models, [id]: model },
     slow: !!prefs.slow,
+    speed:
+      id === "chatgpt"
+        ? ["priority", "ultrafast"].includes(prefs.speed)
+          ? prefs.speed
+          : ""
+        : config.speed,
     preferences: prefs.preferences.slice(0, 3000),
     onboarded: true,
     autoListen: !!prefs.autoListen && id !== "ollama",
@@ -83,6 +89,9 @@ function codexModels(data) {
       id: m.model,
       audio: m.inputModalities.includes("audio"),
       preferred: !!m.isDefault,
+      tiers: (m.serviceTiers || [])
+        .filter((t) => ["priority", "ultrafast"].includes(t.id))
+        .map((t) => ({ id: t.id, name: t.name })),
     }))
     .sort(
       (a, b) =>

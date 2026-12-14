@@ -119,6 +119,7 @@ function settings() {
     credentials: credentials(config),
     preferences: config.preferences || "",
     slow: !!config.slow,
+    speed: config.speed || "",
     shortcut,
     autoListen: !!config.autoListen,
     onboarded: !!config.onboarded,
@@ -503,6 +504,7 @@ function connect() {
   return (live = new Client(key, {
     prepare,
     model: modelSettings(config)[mode],
+    speed: config.speed,
     selected: (model) => ui("model", model),
     audioEnabled: !!config.routerAudio,
     preferences: config.preferences || "",
