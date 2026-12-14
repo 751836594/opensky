@@ -15,12 +15,40 @@ const rates = {
     cached: { text: 0.06, image: 0.08, audio: 0.3 },
   },
   router: { text: 1.5, image: 1.5, audio: 3, output: 9 },
+  gemini: { text: 0.75, image: 1, audio: 3, output: 4.5, speech: 12 },
 };
 const scenarios = [
   { name: "Light", requests: 10, seconds: 4, rounds: 1, session: 1 },
   { name: "Regular", requests: 30, seconds: 6, rounds: 2, session: 3 },
   { name: "Heavy", requests: 60, seconds: 8, rounds: 3, session: 5 },
 ];
+// Live includes time between commands. Budget for changed frames, a new
+// observation after each tool, and the previous context on every response.
+function geminiHourly(
+  { requests, rounds, session },
+  liveSeconds = 20,
+  fps = 0.5,
+) {
+  const rate = rates.gemini;
+  let total = 0,
+    text = 1000,
+    audio = 0,
+    image = 0;
+  for (let n = 0; n < session; n++) {
+    audio += liveSeconds * 25;
+    image += Math.ceil(liveSeconds * fps) * 258;
+    for (let i = 0; i < rounds; i++) {
+      text += i ? 80 : 20;
+      if (i) image += 258;
+      total += text * rate.text + audio * rate.audio + image * rate.image;
+      const spoken = i === rounds - 1 ? 50 : 0;
+      total += 100 * rate.output + spoken * rate.speech;
+      text += 100;
+      audio += spoken;
+    }
+  }
+  return (total * requests) / session / 1e6;
+}
 function hourly(
   { requests, seconds, rounds, session },
   cache = 0.75,
@@ -66,7 +94,8 @@ function table() {
     for (const [label, price] of [
       ["OpenAI Realtime", realtime],
       ["OpenAI Realtime mini", hourly(s, 0.75, rates.mini).realtime],
-      ["OpenRouter", router],
+      ["OpenRouter · Gemini 3.5 Flash", router],
+      ["Gemini Live · 20 s per request", geminiHourly(s)],
     ]) {
       lines.push(
         "| " +
@@ -79,6 +108,12 @@ function table() {
       );
     }
   }
+  const fullHour = geminiHourly(scenarios[1], 120);
+  lines.push(
+    "| Regular | Gemini Live · 60 min per hour | " +
+      [1, 5, 8].map((h) => "$" + (h * fullHour).toFixed(2)).join(" | ") +
+      " |",
+  );
   return lines.join("\n");
 }
 if (require.main === module) {
@@ -89,4 +124,4 @@ if (require.main === module) {
       "/hour",
   );
 }
-module.exports = { hourly, scenarios, table };
+module.exports = { hourly, geminiHourly, scenarios, table };

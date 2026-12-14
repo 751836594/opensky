@@ -9,7 +9,7 @@ npm run smoke
 npm start
 ```
 
-The smoke test opens real windows in an isolated profile. It uses a synthetic video stream and does not call a model. Run it in a graphical session. On a Linux CI host use `xvfb-run -a npm run smoke`. The optional `npm run test:chatgpt` sends a fixed question and the bundled icon using your signed-in Codex account. That test consumes plan usage.
+The smoke test opens real windows in an isolated profile. It uses a synthetic video stream and does not call a model. Run it in a graphical session. On a Linux CI host use `xvfb-run -a npm run smoke`. The optional `npm run test:chatgpt` sends a fixed question and the bundled icon using your signed-in Codex account. That test consumes plan usage. The optional [Gemini Live test](docs/latency.md#run-it-yourself) uses simulated actions and a changing synthetic screen. It requires a provider key and may incur charges.
 
 ## Find your way around
 
@@ -20,7 +20,7 @@ The smoke test opens real windows in an isolated profile. It uses a synthetic vi
 | Desktop drivers | [native.js](app/native.js) and [linux.js](app/linux.js) |
 | Renderer and trusted bridge | [bar.js](app/bar.js) and [preload.js](app/preload.js) |
 | Audio and speech boundaries | [audio.js](app/audio.js) and [speech.js](app/speech.js) |
-| Model sessions | [codex.js](app/codex.js), [realtime.js](app/realtime.js) and [ollama.js](app/ollama.js), [openrouter.js](app/openrouter.js) |
+| Model sessions | [gemini.js](app/gemini.js), [gemini-wire.js](app/gemini-wire.js), [codex.js](app/codex.js), [realtime.js](app/realtime.js), [ollama.js](app/ollama.js) and [openrouter.js](app/openrouter.js) |
 | Setup and provider selection | [setup.js](app/setup.js), [providers.js](app/providers.js) and [permissions.js](app/permissions.js) |
 | Icons and banner | Edit the SVG files, then run `npm run assets` |
 

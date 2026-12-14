@@ -1,9 +1,30 @@
-const names = { api: "OpenAI", openrouter: "OpenRouter" };
-const slots = { api: "secret", openrouter: "routerSecret" };
-const variables = { api: "OPENAI_API_KEY", openrouter: "OPENROUTER_API_KEY" };
+const names = {
+  api: "OpenAI",
+  openrouter: "OpenRouter",
+  routerlive: "OpenRouter",
+  gemini: "Google Gemini",
+};
+const slots = {
+  api: "secret",
+  openrouter: "routerSecret",
+  routerlive: "routerSecret",
+  gemini: "geminiSecret",
+};
+const variables = {
+  api: "OPENAI_API_KEY",
+  openrouter: "OPENROUTER_API_KEY",
+  routerlive: "OPENROUTER_API_KEY",
+  gemini: "GEMINI_API_KEY",
+};
+const liveModels = {
+  gemini: ["gemini-4-live", "gemini-3.8-live"],
+  routerlive: ["google/gemini-3.8-live"],
+};
 const defaults = {
   api: "gpt-realtime-2.1",
   openrouter: "google/gemini-3.5-flash",
+  gemini: liveModels.gemini[0],
+  routerlive: liveModels.routerlive[0],
   ollama: "qwen2.5vl:3b",
   chatgpt: "",
 };
@@ -42,6 +63,8 @@ function saveConfig(config, prefs, storage, env = process.env) {
     throw Error("Choose a model first.");
   if (id === "ollama" && /(:|-)cloud$/i.test(model))
     throw Error("Use a locally installed model.");
+  if (liveModels[id] && !liveModels[id].includes(model))
+    throw Error("Select a supported Gemini Live model.");
   const next = {
     ...config,
     provider: id,
@@ -64,8 +87,12 @@ function saveConfig(config, prefs, storage, env = process.env) {
       if (env[variables[id]]) throw Error("The environment key is active.");
       if (id === "api" && key.startsWith("sk-or-"))
         throw Error("Choose OpenRouter for this key.");
-      if (id === "openrouter" && !key.startsWith("sk-or-"))
+      if (slot === "routerSecret" && !key.startsWith("sk-or-"))
         throw Error("Use an OpenRouter key beginning with sk-or-.");
+      if (id === "gemini" && key.startsWith("sk-"))
+        throw Error("Use a Gemini API key from Google AI Studio.");
+      if (id === "api" && /^(AIza|AQ\.)/.test(key))
+        throw Error("Choose Gemini Live · Google for this key.");
       if (
         !storage.isEncryptionAvailable() ||
         (typeof storage.getSelectedStorageBackend === "function" &&
@@ -122,5 +149,6 @@ module.exports = {
   saveConfig,
   codexModels,
   routerModels,
+  liveModels,
   defaults,
 };

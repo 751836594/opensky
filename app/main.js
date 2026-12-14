@@ -21,6 +21,7 @@ const { promisify } = require("node:util");
 const { setTimeout: delay } = require("node:timers/promises");
 const { local, programs, validate } = require("./commands");
 const Live = require("./realtime");
+const { Gemini } = require("./gemini");
 const Ollama = require("./ollama");
 const { Subscription, Server } = require("./codex");
 const { OpenRouter, catalog } = require("./openrouter");
@@ -30,6 +31,7 @@ const {
   readKey,
   saveConfig,
   codexModels,
+  liveModels,
   defaults,
 } = require("./providers");
 const { permissions } = require("./permissions");
@@ -116,6 +118,7 @@ function settings() {
   return {
     provider: provider(),
     models: modelSettings(config),
+    liveModels,
     credentials: credentials(config),
     preferences: config.preferences || "",
     slow: !!config.slow,
@@ -235,9 +238,14 @@ function stop(message = "") {
   ui("reset");
   status(message);
 }
+function listeningTip() {
+  return liveModels[provider()]
+    ? "Opensky · Sharing screen and microphone"
+    : "Opensky · Listening";
+}
 function finish(message) {
   visibility?.restore();
-  tray?.setToolTip(voice ? "Opensky · Listening" : "Opensky");
+  tray?.setToolTip(voice ? listeningTip() : "Opensky");
   disarm();
   busy = false;
   status(message);
@@ -489,20 +497,21 @@ function connect() {
   const Client = {
     chatgpt: Subscription,
     api: Live,
+    gemini: Gemini,
+    routerlive: Gemini,
     ollama: Ollama,
     openrouter: OpenRouter,
   }[mode];
   let settled;
   function prepare() {
     if (visibility.park()) {
-      tray.setToolTip(
-        voice ? "Opensky · Listening and working" : "Opensky · Working",
-      );
+      tray.setToolTip(voice ? listeningTip() : "Opensky · Working");
       settled = delay(55);
     }
   }
   return (live = new Client(key, {
     prepare,
+    provider: mode,
     model: modelSettings(config)[mode],
     speed: config.speed,
     selected: (model) => ui("model", model),
@@ -527,9 +536,10 @@ function connect() {
       watchEscape();
       status(text);
     },
-    frame: async () => {
+    frame: async (background = false) => {
       const token = epoch;
-      prepare();
+      // Keep the sharing indicator and Stop button visible between commands.
+      if (background !== true) prepare();
       await settled;
       if (token !== epoch) return "";
       return media("frame");
@@ -538,6 +548,14 @@ function connect() {
   }));
 }
 ipcMain.handle("settings", settings);
+ipcMain.handle("getKey", (_, id) => {
+  if (id === "gemini")
+    return shell.openExternal("https://aistudio.google.com/apikey");
+  if (id === "routerlive" || id === "openrouter")
+    return shell.openExternal("https://openrouter.ai/settings/keys");
+  if (id === "api")
+    return shell.openExternal("https://platform.openai.com/api-keys");
+});
 ipcMain.handle("save", (_, prefs) => {
   const next = saveConfig(config, prefs, safeStorage);
   if (prefs.provider === "openrouter") {
@@ -582,25 +600,30 @@ ipcMain.handle("voice", async () => {
     if (provider() === "chatgpt") ui("reconnect");
     throw e;
   }
+  if (mac && !(await systemPreferences.askForMediaAccess("microphone")))
+    throw Error("Allow microphone access in System Settings.");
+  if (requested !== epoch) return;
   if (client.voiceReady) {
+    watchEscape();
+    ui("busy", true);
     status(
       provider() === "chatgpt"
         ? "Connecting to ChatGPT…"
-        : "Preparing OpenRouter…",
+        : liveModels[provider()]
+          ? "Connecting to Gemini Live…"
+          : "Preparing OpenRouter…",
     );
     await client.voiceReady();
   }
   if (requested !== epoch) return;
-  if (mac && !(await systemPreferences.askForMediaAccess("microphone")))
-    throw Error("Allow microphone access in System Settings.");
-  if (requested !== epoch) return;
   await release();
   if (requested !== epoch) return;
   voice = true;
-  tray.setToolTip("Opensky · Listening");
+  ui("busy", false);
+  tray.setToolTip(listeningTip());
   watchEscape();
   status("Listening…");
-  return { capture: !driver.hypr };
+  return { capture: !driver.hypr, rate: client.rate || 24000 };
 });
 // Prepare the local CLI during typing. No microphone, frames or prompt are sent.
 ipcMain.on("warm", () => {

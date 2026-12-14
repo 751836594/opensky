@@ -1,7 +1,7 @@
 {
   "name": "opensky",
   "productName": "Opensky",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "Control your desktop by voice or text",
   "author": "Saad Kamal and Opensky contributors",
@@ -15,6 +15,7 @@
     "check": "prettier --check app scripts test package.json && node --test",
     "dist:linux": "electron-builder --linux tar.gz --x64",
     "test:chatgpt": "node scripts/start.js scripts/check-chatgpt.js",
+    "test:gemini": "node scripts/check-gemini.js",
     "assets": "node scripts/assets.js",
     "screenshots": "node scripts/start.js scripts/screenshots.js",
     "costs": "node scripts/costs.js"

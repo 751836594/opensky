@@ -16,6 +16,7 @@ const dir = fs.mkdtempSync(
 app.setPath("userData", dir);
 delete process.env.OPENAI_API_KEY;
 delete process.env.OPENROUTER_API_KEY;
+delete process.env.GEMINI_API_KEY;
 delete process.env.HYPRLAND_INSTANCE_SIGNATURE;
 require("../app/codex").Server = class {
   async account() {
@@ -67,6 +68,24 @@ app
       );
     await run('$("settings").requestSubmit()');
     await check('$("setupError").textContent.includes("OpenAI API key")');
+    for (const [provider, model, label] of [
+      ["gemini", "gemini-4-live", "Google Gemini"],
+      ["routerlive", "google/gemini-3.8-live", "OpenRouter"],
+    ]) {
+      await run(
+        `$("autoListen").checked=true;$("provider").value="${provider}";loadProvider()`,
+      );
+      assert.equal(await run("modelId()"), model);
+      assert.equal(await run('$("keyLabel").textContent'), label + " API key");
+      assert(
+        await run(
+          '!$("autoListen").checked && $("notice").textContent.includes("silence")',
+        ),
+      );
+      await run('$("settings").requestSubmit()');
+      await check(`$("setupError").textContent.includes("${label} API key")`);
+    }
+    await run('$("provider").value="api";loadProvider()');
     await run('$("key").value="fake-test";$("settings").requestSubmit()');
     await check('!$("permissionPage").hidden');
     await wait(150);
@@ -149,13 +168,14 @@ app
     assert(proof[2] > 100);
     // Test launch and teardown with a synthetic microphone and no external provider.
     ipcMain.removeHandler("voice");
+    let rate = 24000;
     ipcMain.handle("voice", async () => {
       await run(`(()=>{
         const source=new AudioContext()
         const dest=source.createMediaStreamDestination()
         navigator.mediaDevices.getUserMedia=async()=>dest.stream
       })()`);
-      return { capture: false };
+      return { capture: false, rate };
     });
     // Persist the opt-in, then reload the actual renderer to test cold initialization.
     await run(
@@ -170,6 +190,22 @@ app
     await run('$("stop").click()');
     await check("!voice && !stream && !context");
     console.log("Automatic listening with synthetic audio and Stop passed");
+    // Exercise both Live sample rates through the actual renderer worklet.
+    for (const [provider, sampleRate] of [
+      ["gemini", 16000],
+      ["routerlive", 24000],
+    ]) {
+      rate = sampleRate;
+      const block = new Promise((resolve) =>
+        ipcMain.once("audio", (_, data) => resolve(data.byteLength)),
+      );
+      await run(`prefs.provider="${provider}";beginVoice()`);
+      await check('voice && $("state").textContent==="Sharing mic + screen"');
+      assert.equal(await block, (rate / 50) * 2);
+      await run('$("stop").click()');
+      await check("!voice && !stream && !context");
+    }
+    console.log("Gemini Live indicators, PCM rates and Stop passed");
     console.log("Synthetic capture, crop and recording passed");
     app.exit(process.exitCode || 0);
   })

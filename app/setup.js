@@ -1,6 +1,8 @@
 const names = {
   chatgpt: "ChatGPT",
   api: "OpenAI",
+  gemini: "Google Gemini",
+  routerlive: "OpenRouter",
   openrouter: "OpenRouter",
   ollama: "Ollama",
 };
@@ -8,6 +10,10 @@ const descriptions = {
   chatgpt:
     "Uses your Codex sign-in and ChatGPT plan limits. Selected screen images and voice clips go to ChatGPT.",
   api: "OpenAI bills Realtime separately from ChatGPT. While listening, audio streams to OpenAI along with selected screen images.",
+  gemini:
+    "While listening, Google receives mic audio and your primary screen at up to 1 frame/sec, even during silence. Free-tier data may be used to improve Google products.",
+  routerlive:
+    "While listening, OpenRouter and Google receive mic audio and your primary screen at up to 1 frame/sec, even during silence. Uses your OpenRouter key and credits. Realtime is in alpha.",
   openrouter:
     "OpenRouter bills your API account. Your prompts, screen images and voice clips may go to third-party model providers.",
   ollama:
@@ -84,10 +90,18 @@ function capabilities() {
   );
   if (tiers && tiers.some((t) => t.id === prefs.speed))
     $("speed").value = prefs.speed;
-  $("capability").textContent = canSpeak() ? "Voice + screen" : "Text + screen";
+  const live = prefs.liveModels[selected()];
+  $("capability").textContent = live
+    ? "Live audio + video"
+    : canSpeak()
+      ? "Voice + screen"
+      : "Text + screen";
   $("voiceOptions").hidden = $("micRow").hidden = !canSpeak();
-  $("voiceNote").textContent =
-    selected() === "api"
+  $("voiceNote").textContent = live
+    ? "Opening Opensky will stream your mic and primary screen to " +
+      (selected() === "gemini" ? "Google" : "OpenRouter and Google") +
+      " until you stop. API charges may apply."
+    : selected() === "api"
       ? "Starts streaming microphone audio to OpenAI when Opensky opens."
       : "Starts the microphone when Opensky opens. Spoken commands and screen images go to " +
         names[selected()] +
@@ -119,6 +133,9 @@ async function loadProvider(login = false, detect = false) {
   const ticket = ++generation;
   const id = selected();
   const cred = prefs.credentials[id];
+  // Switching providers must never opt someone into sharing their screen on launch.
+  $("autoListen").checked = prefs.provider === id && prefs.autoListen;
+  $("getKey").hidden = !cred || !!cred.env;
   remove = false;
   warning();
   $("key").value = "";
@@ -137,10 +154,16 @@ async function loadProvider(login = false, detect = false) {
       ? "Using " + cred.env
       : cred.saved
         ? "Saved in your key store"
-        : id === "openrouter"
-          ? "sk-or-…"
-          : "sk-…";
+        : id === "gemini"
+          ? "Paste your Google AI Studio key"
+          : id === "openrouter" || id === "routerlive"
+            ? "sk-or-…"
+            : "sk-…";
     $("remove").hidden = !cred.saved || !!cred.env;
+  }
+  if (prefs.liveModels[id]) {
+    populate(prefs.liveModels[id].map((id) => ({ id, audio: true })));
+    return;
   }
   if (id === "api") {
     populate(
@@ -175,7 +198,9 @@ async function loadProvider(login = false, detect = false) {
       $("provider").value =
         prefs.credentials.openrouter.env || prefs.credentials.openrouter.saved
           ? "openrouter"
-          : "api";
+          : prefs.credentials.gemini.env || prefs.credentials.gemini.saved
+            ? "gemini"
+            : "api";
       const loading = loadProvider();
       $("fallback").hidden = false;
       $("fallback").textContent =
@@ -201,6 +226,8 @@ async function loadProvider(login = false, detect = false) {
   populate(list);
 }
 $("login").onclick = () => loadProvider(true);
+$("getKey").onclick = () =>
+  sky.invoke("getKey", selected()).catch((e) => warning(message(e)));
 $("provider").onchange = () => loadProvider();
 $("remove").onclick = () => {
   remove = true;

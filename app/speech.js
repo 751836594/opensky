@@ -15,6 +15,11 @@ function wave(data) {
   h.writeUInt32LE(data.length, 40);
   return "data:audio/wav;base64," + Buffer.concat([h, data]).toString("base64");
 }
+function isLoud(data) {
+  let power = 0;
+  for (let i = 0; i < data.length; i += 2) power += data.readInt16LE(i) ** 2;
+  return power > (data.length / 2) * 380 ** 2;
+}
 class Speech {
   constructor(start, submit, prepare) {
     this.pauseBlocks = 18;
@@ -32,9 +37,7 @@ class Speech {
   push(bytes) {
     const data = Buffer.from(bytes);
     if (data.length !== 960) return;
-    let power = 0;
-    for (let i = 0; i < data.length; i += 2) power += data.readInt16LE(i) ** 2;
-    const loud = power / 480 > 380 ** 2;
+    const loud = isLoud(data);
     this.parts.push(data);
     if (!this.active) {
       if (this.parts.length > 14) this.parts.shift();
@@ -58,4 +61,4 @@ class Speech {
     }
   }
 }
-module.exports = { Speech, wave };
+module.exports = { Speech, wave, isLoud };

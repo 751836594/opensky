@@ -260,6 +260,12 @@ footer {
   font-size: 13px;
   color: var(--blue);
 }
+#getKey {
+  color: var(--blue);
+  margin-top: 10px;
+  padding: 0;
+  font-size: 12px;
+}
 #login {
   color: var(--blue);
   flex-shrink: 0;
@@ -289,6 +295,7 @@ footer {
   background: #16b77d;
 }
 #state {
+  white-space: nowrap;
   margin-left: auto;
   color: var(--blue);
 }

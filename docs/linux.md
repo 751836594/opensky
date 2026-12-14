@@ -20,8 +20,8 @@ Download the Linux archive and SHA256SUMS from the [release page](https://github
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
 mkdir -p ~/.local/opt ~/.local/bin
-tar -xzf Opensky-0.4.0-linux-x64.tar.gz -C ~/.local/opt
-ln -s ~/.local/opt/Opensky-0.4.0-linux-x64/opensky ~/.local/bin/opensky
+tar -xzf Opensky-0.5.0-linux-x64.tar.gz -C ~/.local/opt
+ln -s ~/.local/opt/Opensky-0.5.0-linux-x64/opensky ~/.local/bin/opensky
 ~/.local/bin/opensky
 ```
 

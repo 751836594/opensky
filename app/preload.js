@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld("sky", {
         "routerModels",
         "permissions",
         "testScreen",
+        "getKey",
       ].includes(name)
     )
       return ipc.invoke(name, ...args);

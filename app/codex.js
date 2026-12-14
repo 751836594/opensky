@@ -45,6 +45,7 @@ class Server {
     delete env.OPENAI_API_KEY;
     delete env.CODEX_API_KEY;
     delete env.OPENROUTER_API_KEY;
+    delete env.GEMINI_API_KEY;
     this.child = spawn(
       program,
       [

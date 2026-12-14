@@ -78,6 +78,8 @@
           <label for="provider">Provider</label>
           <select id="provider">
             <option value="chatgpt">ChatGPT subscription · Codex</option>
+            <option value="gemini">Gemini Live · Google AI Studio</option>
+            <option value="routerlive">Gemini Live · OpenRouter</option>
             <option value="api">OpenAI API · Realtime</option>
             <option value="openrouter">OpenRouter API</option>
             <option value="ollama">Ollama · This computer</option>
@@ -87,7 +89,10 @@
             ><button id="login" type="button" hidden>Sign in ↗</button>
           </div>
           <div id="api" hidden>
-            <label for="key" id="keyLabel">OpenAI API key</label>
+            <div class="row">
+              <label for="key" id="keyLabel">OpenAI API key</label>
+              <button type="button" id="getKey" hidden>Get a key ↗</button>
+            </div>
             <div class="row">
               <input
                 id="key"

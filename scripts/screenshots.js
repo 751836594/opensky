@@ -9,6 +9,7 @@ app.setPath("userData", dir);
 for (const name of [
   "OPENAI_API_KEY",
   "OPENROUTER_API_KEY",
+  "GEMINI_API_KEY",
   "HYPRLAND_INSTANCE_SIGNATURE",
   "OPENSKY_MODEL",
 ])
@@ -57,6 +58,10 @@ app
     }
     await shot("connect", '$("tabConnection").click()');
     await shot("permissions", '$("tabPermissions").click()');
+    await shot(
+      "gemini",
+      '$("tabConnection").click();$("provider").value="gemini";loadProvider()',
+    );
     nativeTheme.themeSource = "light";
     await shot(
       "openrouter",

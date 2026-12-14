@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>
+      Opensky — Open-source Skydive alternative for Mac, Windows and Linux
+    </title>
+    <meta
+      name="description"
+      content="Opensky is an experimental open-source alternative to OpenAI Skydive. Control your desktop by voice or text. Download the MIT-licensed app and see live latency tests."
+    />
+    <link rel="canonical" href="https://saadkamal.github.io/opensky/" />
+    <meta name="theme-color" content="#091e52" />
+    <meta
+      property="og:title"
+      content="Opensky · An open-source alternative to OpenAI Skydive"
+    />
+    <meta
+      property="og:description"
+      content="Control your Mac, Windows or Linux desktop by voice or text. Explore the code, live screen sharing and latency tests."
+    />
+    <meta property="og:url" content="https://saadkamal.github.io/opensky/" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://saadkamal.github.io/opensky/social.png"
+    />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta
+      property="og:image:alt"
+      content="Opensky command bar above a blue mountain landscape"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:image"
+      content="https://saadkamal.github.io/opensky/social.png"
+    />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="site.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@id": "https://saadkamal.github.io/opensky/#app",
+            "@type": "SoftwareApplication",
+            "name": "Opensky",
+            "url": "https://saadkamal.github.io/opensky/",
+            "description": "An independent, experimental open-source alternative to OpenAI Skydive for desktop control by voice or text.",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": ["macOS", "Windows", "Linux"],
+            "author": {
+              "@type": "Person",
+              "name": "Saad Kamal",
+              "url": "https://github.com/saadkamal"
+            },
+            "license": "https://github.com/saadkamal/opensky/blob/main/LICENSE",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "image": "https://saadkamal.github.io/opensky/social.png",
+            "screenshot": "https://saadkamal.github.io/opensky/screenshots/command.png",
+            "downloadUrl": "https://github.com/saadkamal/opensky/releases/latest",
+            "releaseNotes": "https://github.com/saadkamal/opensky/releases",
+            "featureList": [
+              "Voice commands",
+              "Live screen sharing with Gemini Live",
+              "Local desktop commands",
+              "On-screen annotations"
+            ]
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Opensky desktop app",
+            "codeRepository": "https://github.com/saadkamal/opensky",
+            "programmingLanguage": "JavaScript",
+            "runtimePlatform": "Electron",
+            "license": "https://github.com/saadkamal/opensky/blob/main/LICENSE",
+            "targetProduct": {
+              "@id": "https://saadkamal.github.io/opensky/#app"
+            }
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Primary">
+        <a class="brand" href="./"
+          ><img width="32" height="32" src="icon.svg" alt="" />Opensky</a
+        >
+        <a class="wide" href="#latency">Latency</a>
+        <a class="wide" href="#questions">FAQ</a>
+        <a href="https://github.com/saadkamal/opensky">GitHub ↗</a>
+      </nav>
+      <div class="hero">
+        <div class="eyebrow">Experimental &nbsp; / &nbsp; MIT license</div>
+        <h1>
+          An open-source alternative<br />
+          to <a href="https://openai.com/index/meet-skydive/">OpenAI Skydive</a>
+        </h1>
+        <p>
+          Opensky lets you control your desktop by voice or text.<br />
+          Speak a request and watch it click, type or point things out.
+        </p>
+        <div class="links">
+          <a
+            class="button"
+            href="https://github.com/saadkamal/opensky/releases/latest"
+            >Download Opensky <span aria-hidden="true">↓</span></a
+          >
+          <a href="https://github.com/saadkamal/opensky#readme"
+            >View source ↗</a
+          >
+        </div>
+        <div class="platforms">
+          macOS &nbsp; · &nbsp; Windows &nbsp; · &nbsp; Linux
+        </div>
+        <img
+          class="bar"
+          src="screenshots/command.png"
+          width="960"
+          height="232"
+          alt="Opensky command bar with the request Find the next design review on my calendar"
+        />
+      </div>
+    </header>
+    <main>
+      <section id="latency">
+        <div class="eyebrow">Latency tests</div>
+        <h2>How soon can Opensky act?</h2>
+        <p>
+          We changed a blue screen to red halfway through a spoken request. In
+          four runs per route, both models asked for the correct red label every
+          time. The timer stopped when Opensky received a valid action, before
+          any mouse or keyboard input.
+        </p>
+        <figure>
+          <figcaption>
+            Median time from end of speech to first action
+          </figcaption>
+          <div class="measure">
+            <span>Gemini 4 Live · Google AI Studio</span><strong>1.31 s</strong>
+          </div>
+          <div class="track"><div style="width: 81.94%"></div></div>
+          <div class="measure">
+            <span>Gemini 3.8 Live · OpenRouter</span><strong>1.16 s</strong>
+          </div>
+          <div class="track"><div style="width: 72.48%"></div></div>
+        </figure>
+        <p>
+          The first connection took a median of 0.83 seconds on Google and 3.47
+          seconds on OpenRouter. These are small samples from real API calls
+          with synthetic speech and a simulated desktop. They don’t establish a
+          speed advantage over
+          <a href="https://openai.com/index/meet-skydive/">Skydive</a>, which
+          measures a different task.
+        </p>
+        <a
+          class="more"
+          href="https://github.com/saadkamal/opensky/blob/main/docs/latency.md"
+          >Read the raw results and reproduce the test →</a
+        >
+      </section>
+      <section id="questions">
+        <div class="eyebrow">Using Opensky</div>
+        <h2>Before you download</h2>
+        <h3>
+          Is Opensky an open-source version of
+          <a href="https://learn.chatgpt.com/docs/features/skydive">Skydive</a>?
+        </h3>
+        <p>
+          Opensky is an independent alternative inspired by
+          <a href="https://openai.com/index/meet-skydive/"
+            >OpenAI’s original Skydive</a
+          >. Saad Kamal built it with
+          <a href="https://developers.openai.com/api/docs/models/gpt-6.3-astra"
+            >GPT-6.3 Astra</a
+          >
+          in Codex. The desktop app is MIT-licensed. You can inspect, modify and
+          fork the
+          <a href="https://github.com/saadkamal/opensky"
+            >source code on GitHub</a
+          >. OpenAI does not publish or endorse this project.
+        </p>
+        <h3>Can it see the screen while it works?</h3>
+        <p>
+          Yes. In Gemini Live mode, Opensky sends microphone audio and changing
+          screen images during actions.
+          <a
+            href="https://aistudio.google.com/docs/live-api/capabilities#sending-video"
+            >Google limits the video stream to one frame per second</a
+          >. Fast changes can be missed. Press Stop to end sharing. Review the
+          <a href="https://github.com/saadkamal/opensky/blob/main/SECURITY.md"
+            >privacy notes</a
+          >
+          and supervise desktop actions.
+        </p>
+        <h3>Which platforms are supported?</h3>
+        <p>
+          Download builds for macOS on Apple Silicon, Windows x64 or Linux x64.
+          The Mac build is ad hoc signed and unnotarized. Windows is unsigned.
+          Linux supports X11 and experimental single-display Hyprland on
+          <a href="https://github.com/saadkamal/opensky/blob/main/docs/linux.md"
+            >Omarchy</a
+          >.
+        </p>
+        <h3>Does Opensky cost money?</h3>
+        <p>
+          The app is free. Built-in commands and local Ollama models have no
+          hosted inference fee. A ChatGPT connection uses your Codex allowance.
+          You can also bring an OpenAI, OpenRouter or Google Gemini API key.
+          <a href="https://github.com/saadkamal/opensky/blob/main/docs/costs.md"
+            >Compare estimated costs for one, five and eight hours</a
+          >.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <a class="brand" href="./"
+        ><img src="icon.svg" width="26" height="26" alt="" />Opensky</a
+      ><a href="https://github.com/saadkamal/opensky#download">Installation</a
+      ><a href="https://github.com/saadkamal/opensky">GitHub ↗</a>
+    </footer>
+  </body>
+</html>

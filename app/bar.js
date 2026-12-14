@@ -20,7 +20,13 @@ function refresh() {
   $("go").title = text ? "Run command" : voice ? "End voice" : "Start voice";
   $("go").setAttribute("aria-label", $("go").title);
   $("stop").hidden = !busy && !voice;
-  $("state").textContent = voice ? "Listening" : busy ? "Working" : "";
+  $("state").textContent = voice
+    ? prefs?.liveModels?.[prefs.provider]
+      ? "Sharing mic + screen"
+      : "Listening"
+    : busy
+      ? "Working"
+      : "";
   $("identity").classList.toggle("listening", voice);
 }
 function status(text) {
@@ -70,7 +76,10 @@ async function startVoice() {
     return;
   }
   stream = mic;
-  context = new AudioContext({ sampleRate: 24000 });
+  stream.getAudioTracks()[0].onended = () => {
+    if (stream === mic) sky.send("stop");
+  };
+  context = new AudioContext({ sampleRate: session.rate || 24000 });
   await context.audioWorklet.addModule("audio.js");
   if (v !== version) return;
   const processor = new AudioWorkletNode(context, "pcm");
@@ -82,7 +91,7 @@ async function startVoice() {
     .connect(processor)
     .connect(context.destination);
   await context.resume();
-  if (session.capture) await capture();
+  if (v === version && session.capture) await capture();
 }
 $("command").onsubmit = async (e) => {
   e.preventDefault();

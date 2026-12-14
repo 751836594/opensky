@@ -1,0 +1,19 @@
+# Opensky
+
+> Opensky is an independent, experimental open-source desktop assistant inspired by [OpenAI Skydive](https://openai.com/index/meet-skydive/). It supports voice and text control on macOS, Windows and Linux. The desktop application is MIT-licensed. Saad Kamal built it with GPT-6.3 Astra in Codex.
+
+Gemini Live streams microphone audio and changing desktop images while actions run. Live video is limited to one frame per second. ChatGPT through Codex uses voice clips and screenshots. Hosted services have separate pricing and policies. The desktop assistant can take real actions under the user's permissions and should be supervised.
+
+## Project resources
+
+- [Source and quick start](https://github.com/saadkamal/opensky)
+- [Desktop downloads](https://github.com/saadkamal/opensky/releases/latest)
+- [Latency results and methodology](https://github.com/saadkamal/opensky/blob/main/docs/latency.md)
+- [API cost estimates](https://github.com/saadkamal/opensky/blob/main/docs/costs.md)
+- [Linux and Omarchy setup](https://github.com/saadkamal/opensky/blob/main/docs/linux.md)
+- [Security and privacy](https://github.com/saadkamal/opensky/blob/main/SECURITY.md)
+- [License](https://github.com/saadkamal/opensky/blob/main/LICENSE)
+
+## Original product
+
+- [OpenAI's Skydive for ChatGPT](https://learn.chatgpt.com/docs/features/skydive)
