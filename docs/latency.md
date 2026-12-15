@@ -1,31 +1,39 @@
-# How long until Opensky acts?
+# How fast is Opensky?
 
-In a short test with a changing screen, **the first valid desktop action arrived about 1.2–1.3 seconds after speech ended**. We tested real Gemini Live endpoints with a simulated desktop. This measures the wait before Opensky can start acting. A real app still needs time to receive input and draw the result.
+In eight tests with Gemini Live, Opensky had its first action ready **0.91 to 1.58 seconds after the voice clip ended**. I used real API calls, a computer-generated voice and a simulated desktop. A real app still needs time to respond to the click or keystroke.
 
-[How to reproduce this test](#run-it-yourself) · [How the live session works](#what-opensky-streams) · [API costs](costs.md)
+[Run the test](#run-it-yourself) · [Raw timings](#raw-timings) · [What Opensky streams](#what-opensky-streams) · [API costs](costs.md)
 
-## Two different waits
+## Connecting and giving a command
 
-**Connection setup** happens when you start listening. **Speech to first action** starts when the last block of the spoken request has been submitted. Keeping a session open lets you give another command without paying the connection delay again. It also keeps sharing your microphone and screen until you stop.
+I timed two things separately. **Setup** starts when Opensky opens the connection and ends when the provider confirms it’s ready. **Time after speech** starts when Opensky sends the last block of audio in the clip and ends when it has a valid desktop action ready to run.
 
-| Route | Median setup | Median speech to first action | Observed action range | Correct first actions |
+| Route | Median setup | Median after speech | Range after speech | Correct labels |
 | --- | ---: | ---: | ---: | ---: |
 | Gemini 4 Live · Google AI Studio | 0.83 s | 1.31 s | 0.91–1.58 s | 4/4 |
 | Gemini 3.8 Live · OpenRouter | 3.47 s | 1.16 s | 1.13–1.35 s | 4/4 |
 
-Google connected sooner in these runs. Once connected, both routes were close. The ranges overlap, the models differ, and four runs per route are too few to rank providers. Network distance, server load, prompt length, screen complexity and pauses in real speech can all change the result.
+Google connected sooner in these runs. Once connected, the times overlapped. I wouldn’t rank the providers on four runs apiece, especially since each ran a different model. Your network, screenshot size and even where you pause in a sentence can change the result.
 
-### What we tested
+Keep the connection open and you skip the setup delay on your next command. Your mic and screen stay shared during the pause.
 
-On December 15, 2026, we ran [the live test](../scripts/check-gemini.js) on an Apple M3 Max Mac with macOS 27.2.1 and Node 22.23.5. Each run opened a new connection. The test used macOS speech synthesis to say “Display a label at the center of my screen. Set the label text to the background color you see now.” A blue 400 × 300 image switched to red halfway through the clip. The model needed the newer image to answer correctly.
+## Did it see the screen change?
 
-The timer stopped at the entry to a simulated desktop handler. The handler checked for one validated label action containing “red” and returned a result to the model. It never controlled a real window. Both routes also sent a follow-up after the simulated action.
+I started with a blue screen and used the Mac’s built-in voice to generate a clip of this request.
 
-**Included** in first-action latency are end-of-speech detection, the remaining network and model work, delivery of the function call, parsing and action validation. **Excluded** are connection setup, the duration of the spoken clip, physical microphone and desktop capture, OS input, display refresh and the final reply. The images were preloaded. Real desktop screenshots can be much larger.
+> Display a label at the center of my screen. Set the label text to the background color you see now.
 
-### Raw observations
+Halfway through the clip, the screen turned red. A model working from the first image would still see blue. **All eight actions used the word “red”.**
 
-All times are milliseconds. The setup clock runs from opening the model connection until the provider acknowledges the session configuration. Each pair of columns is a separate set of four runs.
+I ran [the test](../scripts/check-gemini.js) on December 15, 2026, on an Apple M3 Max Mac running macOS 27.2.1 and Node.js 22.23.5. Each run opened a fresh connection. The two 400 × 300 images were already in memory.
+
+The timer stops as soon as Opensky hands the action to the simulated desktop. The test checks for a single label containing “red” and sends a result back. Both models replied again after that.
+
+The time after speech includes detecting the end of the command, the remaining network and model work, delivery of the action request and Opensky’s checks. It excludes setup, the clip itself, microphone and screen capture, OS input, display refresh and the final reply. A full desktop screenshot can be much larger than the test images.
+
+### Raw timings
+
+All values are in milliseconds. I ran each model four times. Runs in the same row happened separately.
 
 | Run | Google setup | Google first action | OpenRouter setup | OpenRouter first action |
 | ---: | ---: | ---: | ---: | ---: |
@@ -34,39 +42,53 @@ All times are milliseconds. The setup clock runs from opening the model connecti
 | 3 | 680 | 1203 | 3520 | 1189 |
 | 4 | 813 | 1419 | 2602 | 1350 |
 
-These are the four spoken runs per route using the integrated client during development. We refined image delivery for typed prompts and post-action feedback before the fourth run. Separate connection probes and typed checks are outside this sample. One early OpenRouter connection attempt returned HTTP 503. Opensky now retries that handshake once, before sending any input.
+Before the fourth run, I adjusted how Opensky sends images with typed requests and after actions. The table only includes spoken requests. In a separate connection check, OpenRouter returned HTTP 503 once. Opensky now retries that connection once before sending any input.
 
-### What a one-step test misses
+### The time it said “yellow”
 
-We also simulated a second task. The first label had to identify a blue screen. Only **after the first call** did the screen turn red. The next call had to identify the new color. One early run reported yellow. We changed the direct Google route to attach the latest image to its tool result, keeping the observation paired with the action. OpenRouter sends the updated image before the function result. Both routes identified blue and then red on the retest. A passing example cannot guarantee visual accuracy on arbitrary desktops.
+I also tried a two-step task. The screen stayed blue until the model asked for its first label. Only then did it turn red. The next label should have said “red.” In one early run I got **yellow**.
 
-The [offline tests](../test/gemini.test.js) separately verify that frames and audio can be sent during an unfinished action, that idle frames cannot initiate a tool call, and that cancelled work cannot send late results.
+I changed how Opensky reports the result of an action to Google. It now attaches the latest image directly to that result. On OpenRouter, it sends the image just before the result. Both models got blue, then red on the retest. I’d still keep an eye on every click, especially in a busy window.
+
+The [offline tests](../test/gemini.test.js) also check that audio and video keep flowing while an action runs, that an idle screen update can’t trigger an action on its own and that cancelled tasks can’t send results later.
 
 ## How this relates to [Skydive](https://openai.com/index/meet-skydive/)
 
-Opensky takes inspiration from [OpenAI's Skydive](https://openai.com/index/meet-skydive/). OpenAI describes a desktop assistant that keeps receiving video and voice while it acts and can sometimes start the first step before you finish speaking.
+What interested me about [OpenAI’s demo](https://openai.com/index/meet-skydive/) was that the assistant keeps watching and listening as it works. Sometimes it can get started before you’ve even finished speaking.
 
-As of the test date, we couldn't find a public OpenAI endpoint exposing that complete desktop session. OpenAI's [computer use guide](https://developers.openai.com/api/docs/guides/tools-computer-use) describes a loop with screenshots. [Astra's video tool](https://developers.openai.com/api/docs/guides/tools-video-understanding) inspects recorded video. Signing in with ChatGPT gives Opensky access to the models available through Codex. It doesn't give Opensky the [Skydive desktop runtime](https://learn.chatgpt.com/docs/features/skydive).
+When I ran these tests, I couldn’t find a public OpenAI API for the full [Skydive experience in ChatGPT](https://learn.chatgpt.com/docs/features/skydive). OpenAI’s [computer use guide](https://developers.openai.com/api/docs/guides/tools-computer-use) describes a sequence of screenshots and actions. [Astra’s video tool](https://developers.openai.com/api/docs/guides/tools-video-understanding) works with recorded video. When you sign in through Codex, Opensky sends a voice clip and a screenshot after you pause.
 
-**Gemini Live solves the simultaneous input problem.** A model can receive speech and see a changing desktop during the same session, even while an action runs. The remaining question is how quickly it notices a change, decides and acts. Google limits live video to one frame per second. A change just after a sample can wait nearly a second for the next capture, plus capture and network time. Our tests observed the first call after speech ended. They don't establish that Opensky can reliably act mid-sentence.
+**Gemini Live can take audio and new screen images while an action is running.** The catch is the [one-frame-per-second video limit](https://aistudio.google.com/docs/live-api/capabilities#sending-video). If a menu opens just after a frame goes out, nearly a second can pass before the next capture. Then the image still has to reach the model. In all eight runs, the first action came after the clip ended.
 
-OpenAI's [published Skydive speed test](https://openai.com/index/meet-skydive/) measures how quickly it can see new information and click. Our test starts at the end of speech and stops before a real click. The two results cannot be converted into a speed ratio.
+[OpenAI’s published benchmark](https://openai.com/index/meet-skydive/) starts when new information appears and ends with a click. My clock starts at the end of speech and stops before any click. You can’t tell which app is faster from those two numbers.
 
 ## What Opensky streams
 
-- **Google AI Studio** uses the [Gemini Live WebSocket](https://aistudio.google.com/docs/live-api/capabilities) with 16 kHz PCM audio and JPEG video. Gemini 4 Live uses its default fast mode with [non-blocking functions](https://aistudio.google.com/docs/live-api/tools#async-function-calling). Opensky keeps the media stream running during tools and executes desktop steps in order.
-- **OpenRouter** uses the [Gemini 3.8 Live realtime route](https://openrouter.ai/google/gemini-3.8-live). It accepts 24 kHz PCM and image events on a persistent WebSocket. This route is in alpha. The regular OpenRouter chat connection still submits a completed clip.
-- **Both Live routes** use 20 ms microphone blocks. Opensky samples the primary desktop about once a second while listening, skips byte-identical background frames, and also captures fresh views for typed commands and tool feedback. Proactive video actions are off. A typed or spoken turn is required for a desktop action. The bar displays transcripts of model replies without playing the generated voice.
-- **Sessions and privacy.** Google supports [context compression and session resumption](https://aistudio.google.com/docs/live-api/session-management). Opensky keeps resumption state in memory and refreshes a direct connection when idle after Google's advance notice. A disconnect can still end a session. Use Stop to end sharing. [Read the privacy notes](../SECURITY.md) before using a live model.
+Both Gemini Live connections send microphone audio in 20 ms blocks. While listening, Opensky checks your primary screen about once a second and skips identical frames. It also takes fresh screenshots for typed requests and after a batch of actions. You have to speak or type to start a task. Opensky shows the reply as text in the bar.
+
+- **Google AI Studio** uses the [Gemini Live WebSocket](https://aistudio.google.com/docs/live-api/capabilities) with 16 kHz PCM audio and JPEG frames. Gemini 4 Live uses its default fast mode with [non-blocking functions](https://aistudio.google.com/docs/live-api/tools#async-function-calling). Opensky runs desktop steps in order while streaming continues.
+- **OpenRouter** uses [Gemini 3.8 Live](https://openrouter.ai/google/gemini-3.8-live) with 24 kHz PCM audio and images over a persistent WebSocket. This service is in alpha. The separate **OpenRouter API** option sends a completed voice clip.
+- **Session recovery** on Google uses [context compression and session resumption](https://aistudio.google.com/docs/live-api/session-management). Opensky keeps the resumption handle in memory. When Google signals an upcoming disconnect, Opensky tries to renew the connection while idle. A disconnect can still end the session.
+
+Press **Stop** in the bar or tray to end sharing. [Read the privacy notes](../SECURITY.md) before trying a live model.
+
+## Where else does Opensky save time?
+
+Opensky keeps the bar in memory and runs exact commands locally. For typed ChatGPT requests, it starts preparing Codex while you type. After a typed request, the model connection can stay open for 90 seconds.
+
+OpenAI Realtime sends 20 ms chunks of microphone audio and uploads a screenshot when speech starts. Opensky checks for changes locally during speech and can send an updated view at the pause. Once a complete action request passes validation, Opensky can run it while the rest of the response is still arriving. A model can request up to eight actions in a batch before it sees the next screenshot.
 
 ## Run it yourself
 
-Use a test key with a small spend limit. Set `GEMINI_API_KEY` for Google or `OPENROUTER_API_KEY` for OpenRouter in your shell environment. These commands make real API calls and may incur charges. They never read saved desktop-app keys.
+Set `GEMINI_API_KEY` for Google or `OPENROUTER_API_KEY` for OpenRouter in your shell. Use a test key with a small spending limit. The script reads the key from your environment and makes billable API calls. It leaves your saved desktop keys alone.
 
-```sh
-npm ci
-npm run test:gemini
-npm run test:gemini -- --openrouter
-```
+Install the dependencies with `npm ci`, then pick a command.
 
-macOS uses its local `say` and `afconvert` utilities. Elsewhere, or with `--text`, the script sends a typed request and a red image. Report typed results separately. To test local responsiveness without any provider, run `npm run smoke` in a graphical session. It measures submission of a built-in label command through the Electron overlay DOM. That measurement excludes network inference.
+| Provider | Run one test |
+| --- | --- |
+| Google AI Studio | `npm run test:gemini` |
+| OpenRouter | `npm run test:gemini -- --openrouter` |
+
+The spoken test uses `say` and `afconvert` on macOS. On other platforms, or with `--text`, the script sends a typed request and a red image. Report those timings separately.
+
+To measure the app without an API call, run `npm run smoke` in a graphical session. It times a local `label` command from submission to the update of the Electron overlay, before the display refreshes.

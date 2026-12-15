@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.png" width="100%" alt="Opensky — Your desktop, by voice or text.">
+  <a href="https://saadkamal.github.io/opensky/"><img src="docs/banner.png" width="100%" alt="Opensky — Your desktop, by voice or text."></a>
 </p>
 
 <p align="center">
@@ -10,59 +10,62 @@
 </p>
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/">Overview</a> ·
   <a href="#download">Download</a> ·
-  <a href="docs/latency.md">Latency tests</a> ·
+  <a href="#quick-start">Quick start</a> ·
   <a href="#inside-opensky">Screenshots</a> ·
+  <a href="#how-fast-is-it">Latency</a> ·
+  <a href="#choose-a-connection">Models</a> ·
   <a href="#what-does-it-cost">Costs</a> ·
-  <a href="#try-it-in-30-seconds">Quick start</a> ·
-  <a href="#choose-a-connection">Connections</a> ·
-  <a href="docs/linux.md">Linux guide</a> ·
+  <a href="docs/linux.md">Omarchy</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
-# Opensky · An open-source alternative to [OpenAI Skydive](https://openai.com/index/meet-skydive/)
+# An open-source alternative to [OpenAI Skydive](https://openai.com/index/meet-skydive/)
 
-**Opensky is an experimental desktop assistant for macOS, Windows and Linux, including Omarchy.** Inspired by [OpenAI’s Skydive](https://openai.com/index/meet-skydive/), it lets you speak or type a request and watch it highlight, click, scroll or type in the app you’re using. You can interrupt it or stop it from the tray.
+**“Put a box around the Export button.”**
 
-Saad Kamal built Opensky with **[OpenAI GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) in Codex**. Astra wrote the implementation and tests, helped tune the live desktop loop and prepared the cross-platform releases. You can choose a different model when you run the app.
+Say it out loud or type it into Opensky. It can highlight a button, click, scroll or type in the app you’re using on **macOS, Windows or Linux**.
 
-This is an independent, MIT-licensed experiment. OpenAI makes [the original Skydive for ChatGPT](https://learn.chatgpt.com/docs/features/skydive). Opensky has its own code, model connections and safeguards. Supervise actions and try it on a low-risk desktop first.
+What caught my eye in [OpenAI’s Skydive demo](https://openai.com/index/meet-skydive/) was the speed. If I can find the button and click it myself before the assistant responds, I’ll just use the mouse. I started Opensky as an experiment to see how close I could get with public APIs.
 
-Try **“Highlight the export button”** to get a pointer without clicking anything. Or enter **`screenshot`** to copy the screen immediately, even offline.
-
-## How fast does it act?
-
-[Skydive](https://openai.com/index/meet-skydive/) keeps receiving live video and voice while it acts. We couldn't find a public OpenAI endpoint for the complete Skydive session. **Gemini Live gives Opensky that same ability to receive screen updates and audio during actions.** Google accepts up to [one video frame per second](https://aistudio.google.com/docs/live-api/capabilities#sending-video), so fast changes can still take a moment to reach the model.
-
-We tested this with an image that changed color halfway through a spoken command. Each route used the new color in all four runs.
-
-| Live model | Connect once | End of speech → first action |
-| --- | ---: | ---: |
-| Gemini 4 Live · Google AI Studio | 0.83 s | **1.31 s** |
-| Gemini 3.8 Live · OpenRouter | 3.47 s | **1.16 s** |
-
-Medians from real API calls with generated speech and a simulated desktop. The action timer ends before OS input. OpenAI’s [Skydive benchmark](https://openai.com/index/meet-skydive/) measures a different task. [See every timing, the two-step test and how to reproduce it](docs/latency.md).
+I built Opensky with **[GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) in Codex**. Astra wrote the app and tests, helped me cut latency and packaged the builds for all three platforms. [You choose the model](#choose-a-connection) when you run it.
 
 ## Download
 
-[**Opensky 0.5.0 · Early access**](https://github.com/saadkamal/opensky/releases/tag/v0.5.0) · [SHA-256 checksums](https://github.com/saadkamal/opensky/releases/download/v0.5.0/SHA256SUMS)
+[Opensky 0.5.0](https://github.com/saadkamal/opensky/releases/tag/v0.5.0) · [SHA-256 checksums](https://github.com/saadkamal/opensky/releases/download/v0.5.0/SHA256SUMS) · [Build from source](#build-from-source)
 
-| Desktop | Download | Start |
+| Desktop | Download | First launch |
 | --- | --- | --- |
-| macOS · Apple Silicon | [Mac ZIP](https://github.com/saadkamal/opensky/releases/download/v0.5.0/Opensky-0.5.0-mac-arm64.zip) | Extract and open Opensky.app. Allow Accessibility for input and Screen Recording for capture. |
-| Windows · x64 | [Windows ZIP](https://github.com/saadkamal/opensky/releases/download/v0.5.0/Opensky-0.5.0-win-x64.zip) | Extract the entire folder. Run Opensky.exe alongside its resources. |
-| Linux · x64 | [Linux tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.5.0/Opensky-0.5.0-linux-x64.tar.gz) | Install the [desktop tools](docs/linux.md), extract and run `./opensky`. |
+| macOS · Apple Silicon | [Mac ZIP](https://github.com/saadkamal/opensky/releases/download/v0.5.0/Opensky-0.5.0-mac-arm64.zip) | Unzip and open `Opensky.app`. |
+| Windows · x64 | [Windows ZIP](https://github.com/saadkamal/opensky/releases/download/v0.5.0/Opensky-0.5.0-win-x64.zip) | Extract the whole folder, then run `Opensky.exe` inside it. |
+| Linux · x64 | [Linux tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.5.0/Opensky-0.5.0-linux-x64.tar.gz) | Install the [desktop tools](docs/linux.md), extract the archive and run `./opensky`. |
 
-The Mac build is ad hoc signed and unnotarized. The Windows build is unsigned. Your OS may block these downloads. You can also [build from source](#build-from-source).
+macOS or Windows may block the download. The Mac build is ad hoc signed and hasn’t been notarized. The Windows build is unsigned.
 
-**On Omarchy?** The [Hyprland setup](docs/linux.md) includes floating window rules, a summon shortcut and a dedicated stop binding. Hyprland support is experimental and currently targets a single active display. X11 input uses xdotool.
+**Using Omarchy?** Follow the [Hyprland guide](docs/linux.md) to float the bar and bind shortcuts to show and stop it. Hyprland support is experimental and requires one active display. X11 uses `xdotool`.
+
+## Quick start
+
+To try Opensky without an account or key, choose **Skip for now**, type `label Hello` and press Enter. A label should appear on your screen. [More offline commands ↓](#local-commands)
+
+For voice control or questions about your screen, open **Connection** during setup or in **Settings**.
+
+1. **Pick a model.** Opensky checks your ChatGPT sign-in through Codex. If you’re signed out, you can sign in, use a Google, OpenAI or OpenRouter API key, or connect Ollama. For speech, choose a model marked **Voice**.
+2. Select **Continue → Check all permissions**. On Mac, allow Accessibility and Screen Recording, then reopen Opensky if prompted. On Windows, Opensky can’t control elevated windows. On Linux, it checks for the required desktop tools. Allow microphone access for voice.
+3. Choose **Start listening** or **Use text only**. For a text model, choose **Save changes**. The bar shows your provider and model below the input. Change either in **Settings → Connection**.
+
+Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> or choose **Show Opensky** from the tray. The bar gets out of the way while Opensky works. Check **Preferences** for your shortcut if another app already uses it.
+
+> [!IMPORTANT]
+> Use **Stop** in the bar or tray to end the session. **Gemini Live shares your mic and primary screen even when you’re silent.** If you enable **Listen automatically on launch**, sharing starts as soon as you open Opensky. Close private windows and watch each action. [What leaves your computer?](SECURITY.md)
+
+Where global shortcuts work, press <kbd>Esc</kbd> during a task to stop. Press it again within a second to hide the bar. On Hyprland, use the [stop shortcut](packaging/omarchy/opensky.lua) or run `opensky --stop`.
 
 ## Inside Opensky
 
 <table>
 <tr><td width="50%"><img src="docs/screenshots/command.png" alt="Light command bar with a typed calendar request and active ChatGPT model"></td><td width="50%"><img src="docs/screenshots/listening.png" alt="Dark listening bar with a calendar answer, waveform and stop control"></td></tr>
-<tr><td align="center">Type a request</td><td align="center">Speak and see the answer</td></tr>
+<tr><td align="center">Type a request</td><td align="center">Ask out loud</td></tr>
 <tr><td><img src="docs/screenshots/connect.png" alt="ChatGPT sign-in detected and voice-capable model selected"></td><td><img src="docs/screenshots/permissions.png" alt="Permissions checklist for desktop control, screen capture and microphone"></td></tr>
 <tr><td align="center">Choose your connection and model</td><td align="center">Check permissions before listening</td></tr>
 <tr><td><img src="docs/screenshots/gemini.png" alt="Google Gemini Live connection with the model and screen sharing notice"></td><td><img src="docs/screenshots/openrouter.png" alt="OpenRouter API connection and model selector"></td></tr>
@@ -70,17 +73,60 @@ The Mac build is ad hoc signed and unnotarized. The Windows build is unsigned. Y
 </table>
 
 <details>
-<summary>See custom instructions</summary>
+<summary>See the shortcut, mouse speed and custom instructions</summary>
 <p align="center">
   <img width="48%" src="docs/screenshots/preferences.png" alt="Preferences for the shortcut, custom instructions and mouse speed">
 </p>
 </details>
 
-Captured from Opensky on macOS with sample account and calendar data. Permissions vary by desktop.
+These screenshots show Opensky on macOS with sample data. Permission checks vary by desktop.
+
+## How fast is it?
+
+I asked Gemini Live to label the background color on a simulated desktop. Halfway through the voice clip, I switched the screen from blue to red. **All eight runs came back red**, four per model.
+
+| Live model | Time to connect | End of speech to first action request |
+| --- | ---: | ---: |
+| Gemini 4 Live · Google AI Studio | 0.83 s | **1.31 s** |
+| Gemini 3.8 Live · OpenRouter | 3.47 s | **1.16 s** |
+
+These are medians from real API calls with generated speech. Setup happens once per session. The second timer starts at the end of the clip and stops when an action is ready, before any click or keystroke. [See all eight runs and try the test yourself](docs/latency.md).
+
+### Does it work like [Skydive](https://learn.chatgpt.com/docs/features/skydive)?
+
+[OpenAI’s Skydive](https://openai.com/index/meet-skydive/) keeps watching and listening while it acts. I couldn’t find a public OpenAI API for the full desktop session. **Gemini Live** lets Opensky keep sending audio and screen updates during actions, but [Google limits video to one frame per second](https://aistudio.google.com/docs/live-api/capabilities#sending-video). A change just after a frame can take nearly a second to show up.
+
+In my tests, the first action arrived after the voice clip ended. [OpenAI’s benchmark](https://openai.com/index/meet-skydive/) times how quickly its app sees new information and clicks. The two tests measure different things.
+
+## Choose a connection
+
+If your screen changes while you talk, I’d start with **Gemini Live**. Already signed in to **ChatGPT** through Codex? Try a voice model on your plan without buying API credits.
+
+| In Settings → Connection | How it works | What you need |
+| --- | --- | --- |
+| ChatGPT subscription · Codex | Sends a voice clip and screenshot after you pause. | [Codex CLI](https://developers.openai.com/codex/cli/) signed in with ChatGPT. Choose a **Voice** model for speech. |
+| Gemini Live · Google AI Studio | Streams audio and screen updates. Defaults to `gemini-4-live`. | [Google Gemini API key](https://aistudio.google.com/apikey) |
+| Gemini Live · OpenRouter | Streams to `google/gemini-3.8-live`. | [OpenRouter key](https://openrouter.ai/settings/keys) with realtime access (alpha) |
+| OpenAI API · Realtime | Streams audio and sends screenshots as you speak. Defaults to `gpt-realtime-2.1`. | OpenAI API key with Realtime access. Billed separately from ChatGPT. |
+| OpenRouter API | Sends a prompt or voice clip with a screenshot. Defaults to `google/gemini-3.5-flash` when available. | [OpenRouter key](https://openrouter.ai/settings/keys) and a [model](https://openrouter.ai/models) that supports images and tools. Look for **Voice** for audio. |
+| Ollama · This computer | Sends text and images to a model on your computer. | [Ollama](https://ollama.com/) and a local vision model. |
+
+<details>
+<summary>Signing in, changing models and tuning voice speed</summary>
+
+- **ChatGPT.** Select **Sign in** or run `codex login`. Opensky keeps Codex ready between requests. On supported models such as [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra), choosing **Fast** or **Ultrafast** also shortens the pause that ends a command from 360 to 260 ms. Both can use more of your allowance. If you pause mid-sentence, stick with **Use Codex settings**. A failed request never switches you to API billing.
+- **Gemini Live.** Use the mic to start sharing. **Stop** ends both streams. In text-only mode, Opensky sends images on demand. Replies appear as text in the bar.
+- **OpenAI Realtime.** Try [GPT-Realtime-2.1 mini](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini) for short commands. Opensky uploads a screenshot when you start speaking and sends a fresh one if the screen has changed by the time you pause. Select a model or enter its ID. A saved choice overrides `OPENSKY_MODEL`.
+- **API keys.** Paste your key in Settings or set `GEMINI_API_KEY`, `OPENROUTER_API_KEY` or `OPENAI_API_KEY` before launch. Both OpenRouter options share one key. Switching providers turns off automatic listening until you enable it again.
+- **Ollama.** Start Ollama, run `ollama pull qwen2.5vl:3b` and select the model in Settings. Opensky connects to `127.0.0.1:11434`. Disable Ollama’s cloud features for offline use.
+
+</details>
 
 ## What does it cost?
 
-Built-in commands and local Ollama have **no hosted model fee**. ChatGPT uses your plan allowance. For API users, here is a typical voice workload of 30 six-second commands per hour, one action and one follow-up response per command, with breaks every three requests.
+Opensky is free. Built-in commands and local Ollama models have no API fees. ChatGPT uses your Codex allowance.
+
+For paid APIs, I assumed 30 six-second voice commands per hour, one action and a follow-up per command, and a new session every three commands.
 
 | Connection | 1 hour | 5 hours | 8 hours |
 | --- | ---: | ---: | ---: |
@@ -90,73 +136,28 @@ Built-in commands and local Ollama have **no hosted model fee**. ChatGPT uses yo
 | Gemini Live · 10 min of sharing per hour | $0.63 | $3.15 | $5.04 |
 | Gemini Live · 60 min of sharing per hour | $3.08 | $15.39 | $24.63 |
 
-USD estimates for repeated short sessions. Gemini Live costs depend on how long you share and how often the screen changes. [See light and heavy use, pricing sources, cache assumptions and the calculator](docs/costs.md).
+Both Gemini Live estimates cover the same 30 commands. The difference is how long you leave sharing on between requests. [See the rates and adjust the estimate for your own use](docs/costs.md). All amounts are in USD.
 
-## Try it in 30 seconds
+## Local commands
 
-1. Open Opensky. Setup checks your existing ChatGPT sign-in and lists the models it can use. Without a session, choose **Gemini Live**, **OpenAI API**, **OpenRouter API**, or **Ollama**. Select **Skip for now** for local commands only.
-2. Choose **Continue → Check all permissions**. On Mac, grant Accessibility, Screen Recording and Microphone access. Quit and reopen if macOS requires it. On Windows, check screen and microphone access. Elevated windows are protected. Linux checks desktop utilities and offers capture and microphone tests.
-3. Select **Start listening** for voice, or **Use text only**. Enable **Listen automatically on launch** to start the microphone each time you open the app. This is optional. A green indicator shows when listening. With Gemini Live, your mic and primary screen are shared even in silence.
-4. Try `label Hello`. Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> or use **Show Opensky** from the tray. The bar gets out of the way for AI screen capture and returns without taking focus. The active provider and model appear beneath the input.
-
-**Stop** ends the session. During automation, press <kbd>Esc</kbd> twice within a second to stop and hide where global shortcuts are available. On Hyprland, use the [compositor binding](packaging/omarchy/opensky.lua) or `opensky --stop`.
-
-## Choose a connection
-
-| Mode | Text | Voice | What you need |
-| --- | :---: | :---: | --- |
-| Built-in commands | ✓ | — | Nothing else. Exact commands run on your machine. |
-| Local vision | ✓ | — | [Ollama](https://ollama.com/) and an installed vision model. |
-| ChatGPT | ✓ | ✓* | [Codex CLI](https://developers.openai.com/codex/cli/) signed in with ChatGPT. Plan limits apply. |
-| Gemini Live · Google AI Studio | ✓ | ✓ | A [Gemini API key](https://aistudio.google.com/apikey). Defaults to `gemini-4-live`. |
-| Gemini Live · OpenRouter | ✓ | ✓ | An [OpenRouter key](https://openrouter.ai/settings/keys) with realtime access to `google/gemini-3.8-live` (alpha). |
-| OpenRouter | ✓ | ✓* | An [OpenRouter API key](https://openrouter.ai/keys) and a model with image and tool support. |
-| OpenAI Realtime | ✓ | ✓ | An OpenAI API key with Realtime access and separate API billing. |
-
-**Gemini Live.** Choose **Gemini Live · Google AI Studio** or **Gemini Live · OpenRouter**. Paste that provider’s key, or set `GEMINI_API_KEY` or `OPENROUTER_API_KEY` before launching. Both OpenRouter modes share one saved key. Switching providers turns off automatic listening until you opt in again. Use the mic to start sharing, then **Stop** to end both streams. Text-only use sends images on demand. Replies appear as text in the bar.
-
-**Local vision.** Run `ollama pull qwen2.5vl:3b`, start Ollama, then select **Ollama · This computer** and save. The model name is editable. Opensky sends text and images to `127.0.0.1:11434`. Use a locally installed model and disable cloud features in Ollama for offline use.
-
-**ChatGPT.** Select **ChatGPT subscription · Codex**. Opensky recognizes your existing Codex session. If signed out, choose **Sign in** or run `codex login`. No API key is required and Opensky never switches to API billing on a failed request. \*Voice requires a model with audio and image input. Speech is submitted after a short pause.
-
-**Realtime.** Select **OpenAI API · Realtime**. Save a key using the OS key store or set `OPENAI_API_KEY` before launching. This mode streams microphone audio while listening and starts uploading the screen as speech begins. The default is `gpt-realtime-2.1`. Select a compatible model or enter its ID. The saved selection takes precedence over the initial `OPENSKY_MODEL` environment default.
-
-**OpenRouter.** Select **OpenRouter API**. Enter a separate OpenRouter key or set `OPENROUTER_API_KEY`. The model picker filters the [provider catalog](https://openrouter.ai/models) for image and tool support. Models labeled Voice also accept audio. The default is `google/gemini-3.5-flash` when available. Pricing and data handling depend on the route.
-
-## Choosing for speed
-
-- **For a changing desktop**, try Gemini 4 Live. It had the shortest connection delay in our [small test](docs/latency.md). With an existing OpenRouter key, select its Gemini Live option for the same spoken workflow.
-- **For short voice commands**, try [GPT-Realtime-2.1 mini](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini) with an OpenAI API key. Opensky streams 20 ms microphone blocks, uploads a view when speech starts and samples the screen locally during speech. It sends an updated view at the pause if needed. A completed, validated tool call can start before the full response finishes. Feedback includes a fresh image after each batch.
-- **For a ChatGPT subscription**, choose an audio-capable model such as GPT-6.3 Astra. The processing speed menu shows Fast or Ultrafast only when Codex advertises them for that model. These modes can use more of your allowance. Explicitly selecting one also shortens the end-of-speech pause from 360 to 260 ms. Leave it on Codex settings if you pause mid-sentence.
-- **For predictable commands**, type a built-in action below. It runs on your computer without a network round trip.
-
-Opensky keeps Codex warm and sends a voice clip and screenshot together after the pause. The [Astra video tool](https://developers.openai.com/api/docs/guides/tools-video-understanding) inspects recorded video. Choose Gemini Live for continuous screen updates.
-
-## Local command reference
+Type these directly into the bar to skip the model. If you’re already sharing your screen or mic, press **Stop** first to end that stream.
 
 | Type this | What happens |
 | --- | --- |
-| `open calculator` · `open files` · `open browser` | Launch a mapped application. Availability varies by OS. |
+| `open calculator` · `open files` · `open browser` | Open an app. The available apps depend on your desktop. |
 | `scroll down` · `scroll up 400` | Scroll under the pointer. |
 | `click` | Click at the pointer. Submit with Enter. |
-| `type Hello` | Insert everything after the first space literally. |
+| `type Hello` | Type `Hello` into the active app. |
 | `press primary+a` | Send Command+A on Mac or Ctrl+A on Windows and Linux. |
-| `label Look here` | Show a temporary overlay. |
-| `screenshot` | Replace the clipboard with a screen image. |
+| `label Look here` | Show a temporary label on the screen. |
+| `screenshot` | Copy the screen to the clipboard, replacing its contents. |
 | `record 3` | Save a silent WebM in Movies or Videos. Choose 1–15 seconds. |
 
-## Speed and control
-
-Opensky keeps the bar in memory. Exact commands skip inference. ChatGPT prepares its local connection while you type. The model can request up to eight validated actions in one batch before inspecting a new frame. Typed sessions stay warm for 90 seconds.
-
-On one Apple Silicon Mac, 20 warm local label commands took **8.6 ms median** and **16.4 ms p95** from submission to updating the overlay DOM. This measures local dispatch, excluding physical display refresh, model inference and network time. Run `npm run smoke` to measure it on your machine.
-
-> [!IMPORTANT]
-> Once configured, unmatched prompts can share your primary screen with the selected provider. The model can interact with real apps. Keep sensitive windows closed and supervise actions. A request for confirmation in model instructions cannot guarantee that a sensitive action will be blocked. [Read the privacy and security notes](SECURITY.md).
+I ran `label` 20 times on an Apple Silicon Mac with the bar already open. The median was **8.6 ms** and the 95th percentile was **16.4 ms** from submission to the overlay update, before the screen refreshed. Try `npm run smoke` on your machine.
 
 ## Build from source
 
-Use Node.js 24 and npm. Install the [Linux prerequisites](docs/linux.md) when applicable.
+Use Node.js 24 and npm. On Linux, install the [desktop tools](docs/linux.md) first.
 
 ```sh
 git clone https://github.com/saadkamal/opensky.git
@@ -168,19 +169,15 @@ npm start
 | Command | Purpose |
 | --- | --- |
 | `npm run check` | Check formatting and run the offline tests. |
-| `npm run test:gemini` | Run an opt-in [Gemini Live timing test](docs/latency.md#run-it-yourself) with synthetic data. API charges may apply. |
+| `npm run test:gemini` | Time a [Gemini Live request](docs/latency.md#run-it-yourself) with a simulated desktop. API charges may apply. |
 | `npm run smoke` | Launch an isolated graphical test with synthetic screen data. |
 | `npm run pack` | Build and inspect an unpacked app for this OS. |
 | `npm run dist` | Create a distributable archive. |
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the code map, test conventions and fork checklist. Reports from different Linux desktops, screen scales and keyboard layouts are especially useful.
-
-## Is Opensky an open-source version of [Skydive](https://learn.chatgpt.com/docs/features/skydive)?
-
-Opensky is an independently built alternative to [OpenAI Skydive](https://openai.com/index/meet-skydive/). You can inspect, modify and fork the desktop app under the MIT license. The hosted models behind it are separate services with their own terms. For local use, try the built-in commands or connect Ollama to a local vision model.
+If you try Opensky on a new desktop, I’d love to hear which shortcuts worked and whether the clicks landed where you expected. [Report a bug](https://github.com/saadkamal/opensky/issues/new?template=bug.yml) or [find your way around the code](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE) · Copyright 2026 Saad Kamal and Opensky contributors.
+Opensky is an independent project. You can use, change and fork the app under the [MIT license](LICENSE). The desktop drivers, tests and artwork are here too. You don’t need an Opensky account or a private backend. Third-party tools, models and hosted services have their own terms.
 
-The app, drivers, tests and artwork sources are in this repository. No Opensky account or private backend is required. Third-party tools, models and hosted services have their own licenses and terms. Opensky is an independent project.
+Copyright 2026 Saad Kamal and Opensky contributors.

@@ -1,8 +1,12 @@
 # What does an hour of Opensky cost?
 
-**Plan around $1.33 per hour on OpenAI Realtime, $0.22 on Realtime mini, $0.30 on OpenRouter with Gemini 3.5 Flash or $0.63 for ten minutes of Gemini Live sharing** for the regular voice workload below. These are modeled USD costs using published rates checked on **December 15, 2026**, not a measured invoice or a spending cap.
+**Opensky is free.** If you use an API key, your provider charges for usage. I priced out an hour with 30 short voice commands.
 
-The app has no hourly fee. A window sitting open is different from a user issuing commands. OpenAI Realtime streams microphone audio while listening. Gemini Live streams mic audio and changing screen images even during pauses. ChatGPT and standard OpenRouter chat send clips after a pause. Background speech can trigger requests, so stop listening when you step away.
+With Gemini Live, the same 30 commands came to **$0.63 for 10 minutes of sharing** or **$3.08 with sharing active for the whole hour**. While you’re thinking about what to ask next, Gemini Live still receives audio and changes on your screen.
+
+I used [published rates](#published-rates) checked on December 15, 2026. All figures are estimates in USD. Your provider’s usage dashboard will show what you actually spent.
+
+## How often do you use voice commands?
 
 | Activity | Spoken requests per hour | Speech per request | Model responses per request | Requests before stopping voice |
 | --- | ---: | ---: | ---: | ---: |
@@ -28,25 +32,29 @@ The app has no hourly fee. A window sitting open is different from a user issuin
 | Heavy | Gemini Live · 20 s per request | $2.90 | $14.49 | $23.18 |
 | Regular | Gemini Live · 60 min per hour | $3.08 | $15.39 | $24.63 |
 
-Totals use unrounded hourly values. Five and eight hours repeat the same activity pattern and session breaks. These are not estimates for a single uninterrupted eight-hour conversation. Long-running sessions can cost substantially more as the same history is processed again.
+I calculated each total before rounding. The five- and eight-hour columns repeat the same pattern of short sessions. Keeping one conversation open for hours can cost more as the model processes the growing history.
 
-- **Built-in commands** have $0 model charges for any duration. Opening the calculator or taking a local screenshot does not require a model.
-- **Local Ollama** has $0 hosted inference charges when using a local model without cloud features. Hardware, electricity and model downloads are excluded.
-- **ChatGPT via Codex** draws from your [plan allowance](https://developers.openai.com/codex/pricing/). Within that allowance there is no separate API charge. Fast and Ultrafast can use more of your allowance. The subscription price and any extra credits are separate. Model access and usage limits vary, so an hourly conversion would be misleading.
+## Can I use it without an API key?
+
+- **Built-in commands** like `open calculator` and `screenshot` run on your computer for free.
+- **Ollama** can run a local model with cloud features turned off. You supply the hardware, power and model download.
+- **ChatGPT via Codex** uses your [plan allowance](https://developers.openai.com/codex/pricing/). Within that allowance there’s no separate API bill. Fast and Ultrafast can use more of your allowance. I left subscriptions and extra credits out of the table because limits and model access vary by plan.
 
 ## What changes with Gemini Live?
 
-For the regular workload, sharing for 20 seconds around each request adds up to **10 minutes per hour**. Leaving Live running between the same 30 commands makes that **60 minutes per hour**. Both examples assume you stop and restart after every three requests. The longer example models ten six-minute sessions where supported. An uninterrupted session can cost more as its history grows.
+For regular use I allowed 20 seconds of sharing per request, or 10 minutes in an hour. To estimate a full hour of sharing, I kept the same 30 requests and stretched each group of three to six minutes. Both examples assume ten separate sessions.
 
-The calculator uses the same published token rates for [Gemini 4 Live on Google AI Studio](https://aistudio.google.com/docs/models/gemini-4-live#pricing) and [Gemini 3.8 Live on OpenRouter](https://openrouter.ai/google/gemini-3.8-live). The services can tokenize images and manage history differently. The estimates use paid rates even where free quota is available.
+The calculator uses the same published rates for [Gemini 4 Live on Google AI Studio](https://aistudio.google.com/docs/models/gemini-4-live#pricing) and [Gemini 3.8 Live on OpenRouter](https://openrouter.ai/google/gemini-3.8-live). The two services can count image tokens and handle history differently. I used paid rates even where a free quota is available.
 
-- We allow 25 audio input tokens per second for the full sharing time and one changed frame every two seconds at 258 tokens per frame. Opensky skips identical background frames. Video, scrolling and other motion can push uploads toward one per second. Each action batch adds one feedback image.
-- Live generates audio even though the app displays the transcript. We allow two seconds of speech per command plus 100 output text tokens per response for tool arguments, reasoning and transcripts.
-- We model [reprocessing the session context](https://docs.cloud.google.com/gemini/platform/models/live-api/best-practices) on every response, including instructions, earlier frames, audio and tool feedback. These are planning assumptions. Compare your actual provider usage before enabling automatic listening.
+- **Mic and screen.** The estimate counts 25 audio tokens per second for the entire session and one new frame every two seconds at 258 tokens per frame. Opensky skips identical frames. Video and scrolling can push uploads closer to one frame per second. Each batch of actions adds a fresh image.
+- **Replies.** Gemini Live generates audio even though Opensky shows you the transcript. I allowed two seconds of generated speech per command and 100 text tokens per response for tool arguments, reasoning and transcripts.
+- **History.** The calculator assumes the provider [processes the session history again](https://docs.cloud.google.com/gemini/platform/models/live-api/best-practices) for each response. That includes instructions, earlier frames, audio and the results of desktop actions.
 
-## Published rates used
+Press **Stop** when you step away. OpenAI Realtime also streams your microphone while it’s listening. ChatGPT and standard OpenRouter chat send voice clips after a pause. Background speech can trigger requests.
 
-All figures below are USD per **one million tokens**. Gemini Live audio output costs $12 per million tokens. The other examples use text and tool output only.
+## Published rates
+
+Prices are in USD per **one million tokens**. Gemini Live also charges $12 per million audio output tokens. The other examples use text and tool output only.
 
 | Model | Text input | Image input | Audio input | Text output |
 | --- | ---: | ---: | ---: | ---: |
@@ -55,18 +63,19 @@ All figures below are USD per **one million tokens**. Gemini Live audio output c
 | [Gemini 4 Live](https://aistudio.google.com/docs/models/gemini-4-live#pricing) and [Gemini 3.8 Live via OpenRouter](https://openrouter.ai/google/gemini-3.8-live) | $0.75 | $1.00 | $3.00 | $4.50 |
 | [Google Gemini 3.5 Flash via OpenRouter](https://openrouter.ai/google/gemini-3.5-flash) | $1.50 | $1.50 | $3.00 | $9.00 |
 
-The standard OpenRouter chat figures use the [live model catalog](https://openrouter.ai/api/v1/models) entry for `google/gemini-3.5-flash`, including its separate audio rate. The catalog reports prices per token. These estimates exclude taxes, credit purchase fees, optional services, retries and any external tool charges. Changing model, route or pricing tier changes the result.
+For standard OpenRouter chat I used the [model catalog](https://openrouter.ai/api/v1/models) entry for `google/gemini-3.5-flash`, including its separate audio rate. The estimates exclude taxes, credit purchase fees, retries, optional services and external tool charges.
 
-## Where the tokens go
+## How the calculator counts tokens
 
-- **Instructions and output.** We budget 1,000 text tokens for the system prompt and tool definitions, 20 per request, 80 for tool feedback and 100 generated tokens per response, including any billed reasoning. Lengthy answers and large tool arguments cost more.
-- **Screens.** We assume 1,100 image tokens for OpenAI and 1,120 for Gemini 3.5 Flash per frame. These are planning assumptions for typical desktop images downscaled to at most 1,440 pixels on the longest side. Actual counts vary by aspect ratio, model and image detail.
-- **Audio.** We budget 0.6 seconds of padding per utterance, [10 input tokens per second for Realtime](https://developers.openai.com/api/docs/guides/realtime-costs) and [32 for Gemini 3.5 Flash](https://ai.google.dev/gemini-api/docs/tokens). We model detected speech only, with no false triggers.
-- **Realtime history.** We budget an opening image and a changed screen at the pause. Unchanged views can save an upload. Each follow-up adds another frame. Prior context is counted on each response, with a modeled 75% cache hit rate on repeated input. Cached text and audio cost $0.40 per million, images $0.50. Mini cached text, audio and images cost $0.06, $0.30 and $0.08 respectively. With no cache hits the regular full-size case rises to **$2.55 per hour**.
-- **OpenRouter chat history.** The app resends the voice clip across tool turns with the most recent image, the tool results and up to four earlier exchanges. We assume no cache discount. A regular first request sends two frames across two responses and about 424 audio tokens in total.
+- **Instructions and output.** I allowed 1,000 text tokens for the system prompt and tool definitions, 20 per request, 80 for each tool result and 100 per response, including any billed reasoning.
+- **Screenshots.** Each frame counts as 1,100 image tokens for OpenAI or 1,120 for Gemini 3.5 Flash. Opensky scales desktop images to at most 1,440 pixels on the long side. The exact count varies with the model, aspect ratio and image detail.
+- **Voice clips.** The estimate counts detected speech with 0.6 seconds of padding per command. It uses [10 input tokens per second for Realtime](https://developers.openai.com/api/docs/guides/realtime-costs) and [32 for Gemini 3.5 Flash](https://ai.google.dev/gemini-api/docs/tokens). It assumes no accidental triggers.
+- **OpenAI Realtime.** I allowed a screenshot when speech starts, another if the screen changes by the time you pause, and one per follow-up. The calculator counts earlier context on every response and assumes 75% of repeated input is cached. With no cache hits, regular use on the full-size model rises from **$1.33 to $2.55 per hour**.
+- **Cache rates.** On Realtime, a million cached text or audio tokens cost $0.40 and a million cached image tokens cost $0.50. On mini, the rates are $0.06 for text, $0.30 for audio and $0.08 for images.
+- **OpenRouter chat.** With each tool result, Opensky resends the voice clip, the latest screenshot and up to four earlier exchanges. The calculator assumes no cache discount. The first regular request sends two frames and about 424 audio tokens across two responses.
 
-## Recalculate for your workflow
+## Estimate your own bill
 
-Run `npm run costs` to reproduce the table with the [calculator](../scripts/costs.js). Change the rates, request count, utterance duration, rounds or session length to model a different workflow. The calculator requires only Node.js and makes no network requests.
+Try a typical 15 minutes with a dedicated key, including the pauses you’d normally take. Press **Stop**, check [OpenAI usage](https://platform.openai.com/usage) or [OpenRouter activity](https://openrouter.ai/activity), then multiply the charge by four for an hour at that pace.
 
-For a personal estimate, run a representative 15-minute session with a dedicated provider key, stop listening, and check the [OpenAI usage dashboard](https://platform.openai.com/usage) or [OpenRouter activity](https://openrouter.ai/activity). Multiply the recorded charge by four for an hour at that pace. Include idle periods and realistic session breaks in the sample.
+To reproduce the table offline, run `npm run costs` with Node.js. You can change prices, command counts, speech duration, response counts and session lengths in the [calculator](../scripts/costs.js).

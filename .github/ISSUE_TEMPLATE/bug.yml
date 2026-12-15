@@ -1,30 +1,36 @@
 name: Bug report
-description: Tell us which desktop, command, and connection were involved.
+description: Share a command I can try and what happened on your desktop.
 body:
   - type: markdown
     attributes:
-      value: Please remove private screenshots, prompts, tokens, and personal data. Report security issues privately using SECURITY.md.
+      value: |
+        Please use sample data and remove private prompts, screenshots and keys.
+        [Report security issues privately](https://github.com/saadkamal/opensky/security/advisories/new).
   - type: input
     id: environment
     attributes:
-      label: Opensky version, OS, architecture, and desktop session
-      placeholder: v0.3.0, Omarchy, x64, Hyprland, one display at 125%
+      label: Which version of Opensky and which desktop are you using?
+      description: Include your OS, processor architecture, desktop session and display scale if you know them.
+      placeholder: Opensky 0.5.0, Omarchy, x64, Hyprland, one display at 125%
     validations:
       required: true
   - type: dropdown
     id: connection
     attributes:
-      label: Connection
+      label: Which connection were you using?
       options:
-        - Local command
-        - ChatGPT via Codex
-        - OpenAI Realtime
-        - Ollama
+        - Built-in command
+        - ChatGPT subscription · Codex
+        - Gemini Live · Google AI Studio
+        - Gemini Live · OpenRouter
+        - OpenAI API · Realtime
+        - OpenRouter API
+        - Ollama · This computer
         - Other or unknown
   - type: textarea
     id: steps
     attributes:
-      label: Reproduction steps, expected result, and actual result
-      description: Use a safe sample command. Include any error text and whether Stop worked.
+      label: What did you try and what happened?
+      description: Include a safe example, what you expected, any error message and whether Stop worked.
     validations:
       required: true

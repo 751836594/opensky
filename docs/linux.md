@@ -1,50 +1,65 @@
 # Linux and Omarchy
 
-The x64 archive targets **Omarchy with Hyprland** and traditional **X11** desktops. Hyprland support is experimental and requires one active output. Other Wayland compositors lack an input driver. Do not grant root or raw input-device access.
+The Linux x64 build works with **X11** and has experimental support for **Omarchy with Hyprland**. On Hyprland, use one active display. Opensky can’t control other Wayland desktops yet. Run it as your regular user. Don’t grant root or raw input device access.
 
 ## 1. Install the desktop tools
 
-On Omarchy, check the available packages first. Hyprland, grim and wtype may already be installed.
+**On Omarchy**, check the [wlrctl AUR package](https://aur.archlinux.org/packages/wlrctl) before installing it. You may already have some of these tools.
 
 ```sh
 sudo pacman -S --needed grim wtype xorg-xwayland
 yay -S --needed wlrctl
 ```
 
-Review the [wlrctl AUR package](https://aur.archlinux.org/packages/wlrctl) before installing it. For a traditional X11 session, install **xdotool** instead. The tray also needs a desktop status-notifier host. Secure API key storage requires an unlocked Secret Service or KWallet backend.
+**On X11**, install `xdotool` instead.
+
+For the tray icon, your desktop needs a status notifier host. To save an API key, unlock Secret Service or KWallet.
 
 ## 2. Unpack the release
 
-Download the Linux archive and SHA256SUMS from the [release page](https://github.com/saadkamal/opensky/releases). Run these commands from the download directory. Keep the executable and resources together.
+Download the Linux archive and `SHA256SUMS` from [Opensky 0.5.0](https://github.com/saadkamal/opensky/releases/tag/v0.5.0). From your downloads folder, verify the archive.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
+```
+
+Once the Linux archive shows `OK`, unpack it and link the executable. If `~/.local/bin/opensky` already exists, check where it points before updating it.
+
+```sh
 mkdir -p ~/.local/opt ~/.local/bin
 tar -xzf Opensky-0.5.0-linux-x64.tar.gz -C ~/.local/opt
 ln -s ~/.local/opt/Opensky-0.5.0-linux-x64/opensky ~/.local/bin/opensky
 ~/.local/bin/opensky
 ```
 
-Check that the Linux archive is listed as OK before extracting. If the symlink already exists, inspect it before choosing whether to update it. Add `~/.local/bin` to the desktop session's PATH if necessary. To build locally, use `npm ci && npm run dist:linux` in the repository.
+Keep the executable and its resources together. Add `~/.local/bin` to your desktop session’s `PATH` if needed. To build from source, run `npm ci && npm run dist:linux` in the repository.
 
-## 3. Bind the bar on Omarchy
+## 3. Set up shortcuts on Omarchy
 
-Current Omarchy loads user bindings from `~/.config/hypr/bindings.lua`. Copy the [Lua snippet](../packaging/omarchy/opensky.lua) into that file. It includes floating window rules, **Super + Alt + O** to summon the bar and **Super + Alt + Esc** to stop and hide it. Check for conflicts first with `omarchy menu keybindings --print`. If the binary is outside PATH, replace both command names with the absolute path. The snippet targets the Lua configuration, not legacy hyprlang files.
+Hyprland can intercept Ctrl + Space and Esc. Run `omarchy menu keybindings --print` to check for conflicts, then copy the [Opensky shortcuts and window rules](../packaging/omarchy/opensky.lua) into `~/.config/hypr/bindings.lua`. These rules use Omarchy’s Lua configuration and keep the bar floating.
 
-Run `opensky --stop` from another terminal to test the stop path. A second plain invocation brings the existing window forward. Global Escape and Control + Space can be intercepted by the compositor.
+| Shortcut | Terminal command | What it does |
+| --- | --- | --- |
+| Super + Alt + O | `opensky` | Open Opensky or bring the bar back. |
+| Super + Alt + Esc | `opensky --stop` | End the session and hide the bar. |
+
+If Opensky is outside your `PATH`, use the absolute path in both bindings. Try the stop shortcut before asking a model to control your desktop.
 
 ## 4. Check your setup
 
-Start with a blank scratch document. Keep private windows closed.
+Close private windows and open a blank document. Try these commands in the Opensky bar.
 
-| Test | Expected result |
+| Type in the bar | What to check |
 | --- | --- |
-| `label Hello` | A temporary label appears over the desktop. |
+| `label Hello` | A temporary label appears on the desktop. |
 | `screenshot` | Paste the captured image into a local image editor. |
-| `type Hello` | The scratch document receives the text after focus returns. |
-| `scroll down` | The document under the pointer scrolls. |
-| `opensky --stop` | The bar and annotations disappear. |
+| `type Hello` | The word “Hello” appears in the document when focus returns. |
+| `scroll down` | Point at a scrollable page and check that it moves. |
 
-The bar uses XWayland for window geometry. On Hyprland, Opensky reads logical output geometry and cursor position with hyprctl, moves the pointer using the Lua dispatcher, sends keyboard input with wtype and uses wlrctl for buttons and scrolling. Screen images come from grim. Recording uses Electron's capture stack and may depend on portal support. Check click alignment on scaled displays before relying on it. Stop if a target is offset. Linux can detect pointer movement during model work but cannot reliably detect physical typing.
+If you use display scaling, check that the pointer lands where you expect. **Stop if a click is off target.** On Linux, Opensky can detect pointer movement during a task but can’t reliably detect when you start typing.
 
-Application names vary by installation. For example, `open files` uses xdg-open, `open calculator` needs gnome-calculator, and `open notes` needs Obsidian. See [the launch table](../app/linux.js) to change the mappings. For the upstream configuration syntax, see [Omarchy bindings](https://github.com/basecamp/omarchy/blob/master/config/hypr/bindings.lua) and [Hyprland dispatchers](https://wiki.hypr.land/configuring/core/dispatchers/).
+## If something doesn’t work
+
+- **The bar or pointer is misplaced.** The bar uses XWayland for positioning. On Hyprland, Opensky reads the display size and cursor position with `hyprctl` and moves the pointer with the Lua dispatcher. See [Omarchy bindings](https://github.com/basecamp/omarchy/blob/master/config/hypr/bindings.lua) and [Hyprland dispatchers](https://wiki.hypr.land/configuring/core/dispatchers/).
+- **Typing, clicking or capture fails.** On Hyprland, `wtype` sends keystrokes, `wlrctl` handles clicks and scrolling, and `grim` captures screenshots. Screen recording uses Electron and may require desktop portal support.
+- **An app won’t open.** Check the [app mappings](../app/linux.js). For example, `open files` uses `xdg-open`, `open calculator` needs `gnome-calculator` and `open notes` needs Obsidian.

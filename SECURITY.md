@@ -1,19 +1,43 @@
 # Security and privacy
 
-Report vulnerabilities through [GitHub private vulnerability reporting](https://github.com/saadkamal/opensky/security/advisories/new). Include the affected version, environment, minimal reproduction with synthetic data, and expected impact. Do not post keys, audio, personal screenshots, or exploit details in public issues. The latest release is the supported line.
+[Report a vulnerability privately on GitHub](https://github.com/saadkamal/opensky/security/advisories/new). Include the version, your desktop setup, steps to reproduce the problem with sample data and the likely impact. Keep keys, recordings, personal screenshots and exploit details out of public issues. Security fixes target the latest release.
 
-## Trust boundaries
+## Before you let Opensky act
 
-Opensky can operate applications with your desktop permissions. Screen content can contain malicious instructions. A model can misunderstand a request or act on the wrong window. Confirmation for sensitive actions is requested in the model instructions and is not enforced by the operating system. Supervise actions, keep sensitive windows closed, and use a separate low-risk desktop for testing. Stop cancels future actions but cannot undo input already delivered.
+Opensky can click and type in apps with your desktop permissions. A model can misread a request, pick the wrong window or follow malicious instructions on a page. Opensky asks models to confirm sensitive actions, but the operating system doesn’t enforce that request. Keep private windows closed, watch each action and use a separate desktop with sample data when testing.
 
-- Local commands run without a model. Screenshots overwrite the clipboard and screen recordings are saved as local files. Clipboard managers and sync services may retain copies.
-- ChatGPT mode uses a local Codex process with an ephemeral thread and a desktop tool. Requests, selected screen images and voice clips go to the signed-in service. Codex manages its own login and may have local logging or policies.
-- API mode sends audio while listening, plus selected frames and prompts, to OpenAI. Stored keys use Electron safeStorage. On Linux, Opensky refuses to save a key with the basic_text backend. Environment variables are an alternative. Custom instructions and connection preferences are stored in plain text under Electron's user data directory.
-- Gemini Live shares the primary screen and microphone continuously while listening, including during silence. Desktop notifications, other people's speech and private windows can be included. Background video is sampled at up to one frame per second, with extra images for typed commands and tool feedback. Text-only use sends images on demand. Opening Settings or pressing Stop ends sharing. Switching providers clears automatic listening by default.
-- The direct route connects to Google. Its Live session resumption handle stays in memory. Review [Google’s data-use terms](https://ai.google.dev/gemini-api/terms) before sending sensitive information, particularly on the free tier. Gemini Live through OpenRouter sends inputs to OpenRouter and its upstream service. It shares the stored OpenRouter key with standard chat. Removing it affects both modes. The Google key is stored separately. No provider key is embedded in the app.
-- Standard OpenRouter mode sends text, images and optional voice clips to OpenRouter and its upstream providers. The model list uses OpenRouter’s public catalog. OpenAI and OpenRouter keys occupy separate slots in the OS-encrypted preferences.
-- Automatic listening is opt-in. With it enabled, the microphone starts when you open Opensky. Use Stop from the tray even when the bar is temporarily hidden. Turn off automatic listening under Permissions to prevent it on the next launch.
-- Ollama requests go to the loopback interface. Use a trusted local installation with cloud features disabled. Check the license and behavior of the model you choose.
-- On Hyprland, grim can capture a display without a portal prompt. Input utilities run as the current user. Never start Opensky as root or disable the Chromium sandbox to fix a launch failure.
+**Press Stop in the bar or tray to end the session.** You can use the tray even when the bar is hidden. Stop cancels pending work. It can’t undo a click or keystroke that already reached an app. On Omarchy, set up the [stop shortcut](docs/linux.md) before testing.
 
-Use the stop button or tray menu. On Omarchy set up the dedicated [stop binding](docs/linux.md) before testing. See the [license](LICENSE) for warranty terms.
+## What leaves your computer?
+
+| Connection | What gets sent and where |
+| --- | --- |
+| Built-in commands | No model call. Screenshots replace the clipboard contents. Recordings go to local files. Clipboard managers and sync services may keep copies. Stop any live session first if you want to end sharing. |
+| Ollama | Opensky sends text and screenshots to Ollama on your computer. Use a trusted local model, check its license and turn off Ollama’s cloud features for offline use. |
+| ChatGPT via Codex | Prompts, selected screenshots and voice clips go to ChatGPT through a local Codex process. Opensky uses a temporary thread with a desktop tool. Codex manages sign-in and may keep local logs or apply its own policies. |
+| OpenAI Realtime | OpenAI receives microphone audio while Opensky is listening, plus prompts and selected screen images. |
+| OpenRouter API | OpenRouter and the providers it routes to receive text, screenshots and any voice clips. Opensky uses OpenRouter’s public catalog to list models. |
+| Gemini Live · Google AI Studio | Google receives your microphone audio and updates from your primary screen throughout a listening session. |
+| Gemini Live · OpenRouter | OpenRouter and Google receive the same kinds of audio and screen updates. |
+
+### While Gemini Live is listening
+
+**Sharing continues through silence.** A private notification or someone talking nearby can become part of the session. Opensky samples your primary screen at up to one frame per second and sends extra images with typed commands and the results of actions. In text-only mode, it sends images on demand.
+
+Opening Settings or pressing **Stop** ends sharing. The Google connection keeps its session resumption handle in memory. Read [Google’s data-use terms](https://ai.google.dev/gemini-api/terms) before sharing sensitive content, especially on the free tier.
+
+### When Opensky starts
+
+**Listen automatically on launch** is optional. If you turn it on, the microphone starts when Opensky opens. With Gemini Live, screen sharing starts too. Turn it off under **Settings → Permissions** to prevent this on the next launch. Switching providers clears the option by default.
+
+## Where keys and settings live
+
+- Opensky ships without provider keys. It encrypts saved keys with Electron’s `safeStorage`. On Linux, it won’t save a key if the only available backend is `basic_text`. You can also use [environment variables](README.md#choose-a-connection).
+- Both OpenRouter connections use the same key. Removing it affects both. Google and OpenAI each have their own key.
+- Opensky stores custom instructions and connection preferences in plain text in Electron’s user data directory. Keep secrets out of custom instructions.
+
+## Linux permissions
+
+On Hyprland, `grim` can capture a display without a portal prompt. Input tools run as the current user. Never start Opensky as root or disable the Chromium sandbox to fix a launch failure.
+
+See the [MIT license](LICENSE) for warranty terms.
