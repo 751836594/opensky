@@ -106,7 +106,9 @@ const linux = process.platform === "linux";
 const driver = linux ? require("./linux").linux() : require("./native");
 // Keep overlay bounds and input transparency under XWayland. Hyprland handles
 // actual input and capture, including native Wayland clients.
-if (driver.hypr) app.commandLine.appendSwitch("ozone-platform", "x11");
+// GNOME does the same through its desktop portal.
+const compositor = Boolean(driver.hypr || driver.gnome);
+if (compositor) app.commandLine.appendSwitch("ozone-platform", "x11");
 const mac = process.platform === "darwin";
 let bar,
   overlay,
@@ -126,9 +128,27 @@ const ui = (name, data) =>
   !bar.isDestroyed() && bar.webContents.send("ui", name, data);
 const status = (text) => ui("status", text);
 const primary = () => screen.getPrimaryDisplay();
+// On GNOME the person picks which display to share.
+const shared = () => {
+  const b = driver.gnome && driver.portal.bounds;
+  return (
+    (b &&
+      screen
+        .getAllDisplays()
+        .find(({ bounds }) => bounds.x === b.x && bounds.y === b.y)) ||
+    primary()
+  );
+};
 const apiKey = () => readKey(provider(), config, safeStorage);
 const permissionState = () =>
-  permissions(process.platform, systemPreferences, driver.hypr);
+  permissions(
+    process.platform,
+    systemPreferences,
+    driver.hypr,
+    undefined,
+    undefined,
+    driver.gnome,
+  );
 const updates = new Updates({
   app,
   dialog,
@@ -177,6 +197,7 @@ function settings() {
     onboarded: !!config.onboarded,
     platform: process.platform,
     hypr: !!driver.hypr,
+    gnome: !!driver.gnome,
     permissions: permissionState(),
   };
 }
@@ -207,6 +228,8 @@ ipcMain.handle("permissions", async (_, action) => {
         "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
       );
   }
+  if (action === "input" && driver.gnome)
+    await share().finally(() => bar.show());
   if (action === "screen" && mac)
     shell.openExternal(
       "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
@@ -222,10 +245,9 @@ ipcMain.handle("permissions", async (_, action) => {
   return permissionState();
 });
 ipcMain.handle("testScreen", async () => {
-  if (driver.hypr) {
-    const output = await driver.monitor();
-    if (!(await driver.screenshot(output.name)).length)
-      throw Error("No screen image from grim.");
+  if (compositor) {
+    await share();
+    await capture();
     return true;
   }
   return false;
@@ -246,8 +268,23 @@ function show() {
   bar.focus();
   ui("focus");
 }
+// The bar stays above other windows, so it would cover GNOME's dialog.
+async function share() {
+  if (!driver.gnome || driver.portal.child) return;
+  const visible = bar.isVisible();
+  bar.hide();
+  try {
+    await driver.open();
+  } finally {
+    if (visible) bar.showInactive();
+  }
+}
 async function release() {
-  if (!bar.isFocused()) return;
+  await share();
+  if (!bar.isFocused()) {
+    if (driver.gnome) await driver.release();
+    return;
+  }
   if (driver.hypr) {
     await driver.release();
     return;
@@ -255,6 +292,7 @@ async function release() {
   if (linux) {
     bar.hide();
     bar.showInactive();
+    if (driver.gnome) await driver.release();
     return;
   }
   bar.blur();
@@ -324,7 +362,7 @@ function finish(message) {
 }
 // Only monitor physical input while a model is deciding what to do.
 const cursor = () =>
-  driver.hypr ? driver.cursor() : screen.getCursorScreenPoint();
+  compositor ? driver.cursor() : screen.getCursorScreenPoint();
 let monitor;
 function disarm() {
   clearInterval(monitor);
@@ -360,13 +398,21 @@ function arm() {
 let requestId = 0;
 const requests = new Map();
 ipcMain.on("result", (_, id, value, error) => requests.get(id)?.(value, error));
+async function capture() {
+  const output = await driver.monitor();
+  const shot = await driver.screenshot(output.name);
+  const img = driver.gnome
+    ? nativeImage.createFromBitmap(shot.image, {
+        width: shot.width,
+        height: shot.height,
+      })
+    : nativeImage.createFromBuffer(shot);
+  if (img.isEmpty()) throw Error("No screen image from the desktop.");
+  return img;
+}
 async function media(kind, arg) {
-  if (driver.hypr && kind !== "record") {
-    const output = await driver.monitor();
-    let img = nativeImage.createFromBuffer(
-      await driver.screenshot(output.name),
-    );
-    if (img.isEmpty()) throw Error("No screen image from grim.");
+  if (compositor && kind !== "record") {
+    let img = await capture();
     const { width, height } = img.getSize();
     if (kind === "crop") {
       const x = Math.floor((width * arg.x) / 1000),
@@ -400,7 +446,7 @@ async function media(kind, arg) {
   });
 }
 function mark(s) {
-  if (!overlay.isVisible()) overlay.setBounds(primary().bounds);
+  if (!overlay.isVisible()) overlay.setBounds(shared().bounds);
   overlay.showInactive();
   overlay.webContents.send("mark", s);
   clearTimeout(clearMarks);
@@ -408,6 +454,41 @@ function mark(s) {
     overlay.hide();
     overlay.webContents.send("clear");
   }, 7000);
+}
+// Electron won't write an item it read, so load the contents into a new one.
+async function snapshot(place) {
+  try {
+    const items = [];
+    for (const item of await place.read()) {
+      const types = item.types.filter((type) => !type.startsWith("electron "));
+      const data = await Promise.all(types.map((type) => item.getType(type)));
+      if (types.length)
+        items.push(
+          new ClipboardItem(
+            Object.fromEntries(types.map((type, i) => [type, data[i]])),
+          ),
+        );
+    }
+    return items;
+  } catch {
+    return [];
+  }
+}
+// Put the clipboard back afterwards. Terminals paste from the selection.
+async function paste(text, check) {
+  const places = [clipboard, clipboard.selection].filter(Boolean);
+  const saved = await Promise.all(places.map(snapshot));
+  try {
+    for (const place of places) await place.writeText(text);
+    await delay(60);
+    await check();
+    await driver.paste();
+    await delay(250);
+  } finally {
+    for (const [i, place] of places.entries())
+      if (saved[i].length) await place.write(saved[i]).catch(() => {});
+      else place.clear();
+  }
 }
 async function openProgram(name) {
   if (folders.includes(name)) {
@@ -436,7 +517,7 @@ async function act(steps, localOnly = false) {
   disarm();
   if (!localOnly) shortcuts.reset();
   const token = epoch;
-  const bounds = driver.hypr ? await driver.monitor() : primary().bounds;
+  const bounds = compositor ? await driver.monitor() : primary().bounds;
   const mode = pointerMode(config.pointerMode);
   let last = await cursor(),
     result = "";
@@ -518,7 +599,7 @@ async function act(steps, localOnly = false) {
           y: Math.round(start.y + ((p.y - start.y) * i) / frames),
         };
         await driver.move(
-          mac || driver.hypr ? last : screen.dipToScreenPoint(last),
+          mac || compositor ? last : screen.dipToScreenPoint(last),
         );
         if (frames > 1) await delay(12);
       }
@@ -558,8 +639,12 @@ async function act(steps, localOnly = false) {
         if (sendEscape && token === epoch && (busy || voice)) watchEscape();
       }
     }
-    if (a === "type") {
-      for (const chunk of linux ? [s.text] : s.text.match(/.{1,60}/gsu)) {
+    if (a === "type" && driver.gnome && !(await driver.typable(s.text)))
+      await paste(s.text, check);
+    else if (a === "type") {
+      for (const chunk of linux && !driver.gnome
+        ? [s.text]
+        : s.text.match(/.{1,60}/gsu)) {
         await check();
         await driver.type(chunk);
         await delay(12);
@@ -747,7 +832,7 @@ ipcMain.handle("voice", async (_, automatic = false) => {
   tray.setToolTip(listeningTip());
   watchEscape();
   status("Listening…");
-  return { capture: !driver.hypr, rate: client.rate || 24000 };
+  return { capture: !compositor, rate: client.rate || 24000 };
 });
 // Prepare the local CLI during typing. No microphone, frames or prompt are sent.
 ipcMain.on("warm", () => {
@@ -837,11 +922,37 @@ function windowFor(file, options) {
   win.loadFile(path.join(__dirname, file + ".html"));
   return win;
 }
-if (!app.requestSingleInstanceLock() || process.argv.includes("--stop"))
+// Electron picks Wayland or X11 before it runs this file, so on GNOME the
+// switch above is too late. Start again with it on the command line.
+const relaunch =
+  driver.gnome &&
+  !process.argv.includes("--stop") &&
+  !process.argv.some((arg) => arg.startsWith("--ozone-platform="));
+if (relaunch) {
+  app.relaunch({
+    // An AppImage unmounts its own executable when it exits.
+    execPath: process.env.APPIMAGE || process.execPath,
+    args: [...process.argv.slice(1), "--ozone-platform=x11"],
+  });
+  app.exit();
+} else if (!app.requestSingleInstanceLock() || process.argv.includes("--stop"))
   app.quit();
 else
   app.whenReady().then(() => {
     configPath = path.join(app.getPath("userData"), "preferences.json");
+    if (driver.gnome) {
+      const file = path.join(app.getPath("userData"), "gnome-session");
+      driver.portal.token = {
+        load: () => {
+          try {
+            return fs.readFileSync(file, "utf8");
+          } catch {
+            return null;
+          }
+        },
+        save: (token) => fs.writeFileSync(file, token, { mode: 0o600 }),
+      };
+    }
     if (fs.existsSync(configPath)) {
       try {
         const saved = JSON.parse(fs.readFileSync(configPath, "utf8"));
@@ -867,12 +978,19 @@ else
         }
       },
     );
-    overlay = windowFor("overlay", { focusable: false, ...primary().bounds });
+    // GNOME forgets skipTaskbar when a window hides, then announces that it
+    // “is ready” each time it returns. A toolbar never gets that notification.
+    const type = driver.gnome ? { type: "toolbar" } : {};
+    overlay = windowFor("overlay", {
+      focusable: false,
+      ...type,
+      ...primary().bounds,
+    });
     overlay.setIgnoreMouseEvents(true);
     bar = windowFor("bar", {
       width: 480,
       height: 94,
-      ...(mac ? { type: "panel" } : {}),
+      ...(mac ? { type: "panel" } : type),
     });
     visibility = new Visibility(bar);
     position(94);
@@ -886,11 +1004,15 @@ else
         bar.hide();
       } else show();
     };
-    shortcut = globalShortcut.register("Control+Space", toggle)
-      ? "Ctrl + Space"
-      : globalShortcut.register("Alt+Space", toggle)
-        ? "Alt + Space"
-        : "Tray only";
+    // XWayland only sees keys while one of its own windows has focus, so a
+    // shortcut registered here would look set up and then do nothing.
+    shortcut = driver.gnome
+      ? "Tray only"
+      : globalShortcut.register("Control+Space", toggle)
+        ? "Ctrl + Space"
+        : globalShortcut.register("Alt+Space", toggle)
+          ? "Alt + Space"
+          : "Tray only";
     tray = new Tray(
       nativeImage
         .createFromPath(path.join(__dirname, "../assets/tray.png"))
@@ -928,6 +1050,7 @@ else
     });
   });
 app.on("will-quit", () => {
+  driver.close?.();
   live?.close();
   auth?.close();
   globalShortcut.unregisterAll();

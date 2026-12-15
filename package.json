@@ -32,6 +32,9 @@
       "assets/**",
       "!node_modules/@tesseract.js-data/eng/4.0.0/**"
     ],
+    "asarUnpack": [
+      "app/gnome-portal.py"
+    ],
     "npmRebuild": false,
     "publish": {
       "provider": "generic",

@@ -1,6 +1,6 @@
 # Linux and Omarchy
 
-The Linux x64 build works with **X11** and has experimental support for **Omarchy with Hyprland**. On Hyprland, use one active display. Opensky can’t control other Wayland desktops yet. Run it as your regular user. Don’t grant root or raw input device access.
+The Linux x64 build works with **X11** and has experimental support for **GNOME on Wayland** and **Omarchy with Hyprland**. On Hyprland, use one active display. Opensky can’t control other Wayland desktops yet. Run it as your regular user. Don’t grant root or raw input device access.
 
 ## 1. Install the desktop tools
 
@@ -12,6 +12,12 @@ yay -S --needed wlrctl
 ```
 
 **On X11**, install `xdotool` instead.
+
+**On GNOME with Wayland**, Ubuntu already includes what you need. If Opensky asks for a package, run:
+
+```sh
+sudo apt install python3-gi gir1.2-gst-plugins-base-1.0 gstreamer1.0-pipewire
+```
 
 For the tray icon, your desktop needs a status notifier host. To save an API key, unlock Secret Service or KWallet.
 
@@ -59,6 +65,27 @@ Hyprland can intercept Ctrl + Space and Esc. Run `omarchy menu keybindings --pri
 | Super + Alt + Esc | `opensky --stop` | End the session and hide the bar. |
 
 If Opensky is outside your `PATH`, use the absolute path in both bindings. Try the stop shortcut before asking a model to control your desktop.
+
+## GNOME on Wayland
+
+Opensky asks GNOME for permission through the desktop portal. It doesn’t need root, a shell extension or access to raw input devices.
+
+1. Open **Settings → Permissions → Desktop control** and click **Test**, or run your first command.
+2. In GNOME’s dialog, choose a display and turn on **Allow Remote Interaction**. Keep **Remember This Selection** checked to skip the dialog next time.
+3. Click **Share**. GNOME shows an orange indicator in the top bar while Opensky can see and control your desktop. Click it to stop sharing. Opensky also stops after 90 seconds without a command.
+
+**Set a shortcut.** GNOME doesn’t let Opensky register Ctrl + Space. In GNOME **Settings → Keyboard → View and Customize Shortcuts → Custom Shortcuts**, add one that runs `opensky`, and another that runs `opensky --stop`. Use the full path if it isn’t in your `PATH`.
+
+**Take back control.** Move the mouse, click or press any key while Opensky works.
+
+**Typing in other languages.** GNOME can only press keys on your active keyboard layout. For other characters, Opensky pastes the text and then puts your clipboard back.
+
+**If Opensky exits with a “SUID sandbox helper” error**, Ubuntu is blocking Electron’s sandbox. Give the helper the owner it needs. Don’t turn the sandbox off. Run this from the source folder after each `npm ci`. For the tar.gz, use the `chrome-sandbox` file next to `opensky`.
+
+```sh
+sudo chown root:root node_modules/electron/dist/chrome-sandbox
+sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+```
 
 ## 4. Check your setup
 

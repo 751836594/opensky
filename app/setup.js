@@ -399,6 +399,8 @@ async function checkPermission(name) {
   }
   if (name === "input") {
     await sky.invoke("permissions", "input");
+    // GNOME has no setting to read. Opening a session is the test.
+    if (prefs.gnome) tested.add(name);
     return;
   }
   try {
