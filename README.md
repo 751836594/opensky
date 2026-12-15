@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="#download">Download</a> ·
+  <a href="https://saadkamal.github.io/opensky/#demo">Watch the demo</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#inside-opensky">Screenshots</a> ·
   <a href="#how-fast-is-it">Latency</a> ·
@@ -44,6 +45,16 @@ I built Opensky with **[GPT-6.3 Astra](https://developers.openai.com/api/docs/mo
 We signed the Mac and Windows downloads. Apple notarized the Mac app and disk image.
 
 **Using Omarchy?** Follow the [Hyprland guide](docs/linux.md) to float the bar and bind shortcuts to show and stop it. Hyprland support is experimental and requires one active display. X11 uses `xdotool`.
+
+## Shopping by voice
+
+I asked Opensky to find a pink Instax Mini 13 at JB Hi-Fi. Then I asked, **“Can you pull up the reviews?”** It opened the review, added the camera to my cart when I asked and stopped there.
+
+[![Watch the 33-second Opensky demo of shopping by voice on Linux](docs/demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
+
+[**Watch with captions · 33 seconds**](https://saadkamal.github.io/opensky/#demo) · [Download the MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4) · [Latency tests](#how-fast-is-it)
+
+I recorded this on Linux with ChatGPT and GPT-6.3 Astra in Fast mode. The run took 73 seconds. I trimmed the pauses and added a generated voiceover and music.
 
 ## Quick start
 

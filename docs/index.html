@@ -64,6 +64,16 @@
               "priceCurrency": "USD"
             },
             "image": "https://saadkamal.github.io/opensky/social.png",
+            "video": {
+              "@type": "VideoObject",
+              "name": "Opensky demo · Shopping by voice on Linux",
+              "description": "Opensky finds a pink Instax Mini 13 on JB Hi-Fi, opens the reviews and adds the camera to the cart. Edited for time.",
+              "thumbnailUrl": "https://saadkamal.github.io/opensky/demo/shopping.jpg",
+              "contentUrl": "https://saadkamal.github.io/opensky/demo/shopping.mp4",
+              "uploadDate": "2026-12-15",
+              "duration": "PT33S",
+              "inLanguage": "en"
+            },
             "screenshot": "https://saadkamal.github.io/opensky/screenshots/command.png",
             "downloadUrl": "https://github.com/saadkamal/opensky/releases/latest",
             "releaseNotes": "https://github.com/saadkamal/opensky/releases",
@@ -117,7 +127,7 @@
             href="https://github.com/saadkamal/opensky/releases/latest"
             >Download Opensky <span aria-hidden="true">↓</span></a
           >
-          <a href="#latency">See latency tests ↓</a>
+          <a href="#demo">Watch demo · 33s ↓</a>
         </div>
         <div class="platforms">
           macOS &nbsp; · &nbsp; Windows &nbsp; · &nbsp; Linux
@@ -132,6 +142,40 @@
       </div>
     </header>
     <main>
+      <section id="demo">
+        <div class="eyebrow">Opensky demo · 33 seconds</div>
+        <h2>Shopping by voice</h2>
+        <p>
+          I asked Opensky to find a pink Instax Mini 13 at JB Hi-Fi, open the
+          reviews and add one to my cart. I stopped before checkout.
+        </p>
+        <video
+          controls
+          playsinline
+          preload="none"
+          width="1440"
+          height="810"
+          poster="demo/shopping.jpg"
+          aria-label="Shopping by voice with Opensky on Linux"
+        >
+          <source src="demo/shopping.mp4" type="video/mp4" />
+          <track
+            kind="captions"
+            srclang="en"
+            label="English"
+            src="demo/shopping.vtt"
+            default
+          />
+          <a href="demo/shopping.mp4">Watch the demo as an MP4</a>
+        </video>
+        <p>
+          I recorded this on Linux with ChatGPT and GPT-6.3 Astra in Fast mode.
+          The run took 73 seconds. I trimmed the pauses and added a generated
+          voiceover and music.
+        </p>
+        <a href="demo/shopping.mp4" download>Download MP4</a> ·
+        <a href="#latency">See latency tests ↓</a>
+      </section>
       <section id="latency">
         <div class="eyebrow">Latency tests</div>
         <h2>How fast does Opensky respond?</h2>
