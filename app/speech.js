@@ -1,5 +1,5 @@
-// The renderer sends 20ms mono PCM16 blocks at 24 kHz.
-function wave(data) {
+// The renderer sends 20 ms mono PCM16 blocks at the provider’s native rate.
+function wave(data, rate = 24000) {
   const h = Buffer.alloc(44);
   h.write("RIFF");
   h.writeUInt32LE(data.length + 36, 4);
@@ -7,8 +7,8 @@ function wave(data) {
   h.writeUInt32LE(16, 16);
   h.writeUInt16LE(1, 20);
   h.writeUInt16LE(1, 22);
-  h.writeUInt32LE(24000, 24);
-  h.writeUInt32LE(48000, 28);
+  h.writeUInt32LE(rate, 24);
+  h.writeUInt32LE(rate * 2, 28);
   h.writeUInt16LE(2, 32);
   h.writeUInt16LE(16, 34);
   h.write("data", 36);
@@ -21,7 +21,8 @@ function isLoud(data) {
   return power > (data.length / 2) * 380 ** 2;
 }
 class Speech {
-  constructor(start, submit, prepare) {
+  constructor(start, submit, prepare, rate = 24000) {
+    this.rate = rate;
     this.pauseBlocks = 18;
     this.prepare = prepare;
     this.start = start;
@@ -36,7 +37,7 @@ class Speech {
   }
   push(bytes) {
     const data = Buffer.from(bytes);
-    if (data.length !== 960) return;
+    if (data.length !== this.rate / 25) return;
     const loud = isLoud(data);
     this.parts.push(data);
     if (!this.active) {
@@ -54,7 +55,7 @@ class Speech {
       // is still acquired at submission so a resumed sentence gets a fresh view.
       if (this.quiet === this.pauseBlocks - 7) this.prepare?.();
       if (this.quiet >= this.pauseBlocks || this.parts.length >= 1500) {
-        const audio = wave(Buffer.concat(this.parts));
+        const audio = wave(Buffer.concat(this.parts), this.rate);
         this.reset();
         this.submit(audio);
       }

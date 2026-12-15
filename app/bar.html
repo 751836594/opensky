@@ -82,8 +82,19 @@
             <option value="routerlive">Gemini Live · OpenRouter</option>
             <option value="api">OpenAI API · Realtime</option>
             <option value="openrouter">OpenRouter API</option>
-            <option value="ollama">Ollama · This computer</option>
+            <optgroup label="On this computer">
+              <option value="studio">MonstarX Studio</option>
+              <option value="ollama">Ollama</option>
+              <option value="minicpm">MiniCPM Live · Experimental</option>
+            </optgroup>
           </select>
+          <div id="localPanel" hidden>
+            <div class="row">
+              <span id="localState" role="status"></span>
+              <button id="rescan" type="button">Refresh</button>
+            </div>
+            <button type="button" id="localGuide">Local setup guide ↗</button>
+          </div>
           <div id="plan" class="row">
             <span id="account" role="status"></span
             ><button id="login" type="button" hidden>Sign in ↗</button>

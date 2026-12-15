@@ -20,6 +20,8 @@ contextBridge.exposeInMainWorld("sky", {
         "settings",
         "account",
         "routerModels",
+        "localModels",
+        "localGuide",
         "permissions",
         "testScreen",
         "getKey",

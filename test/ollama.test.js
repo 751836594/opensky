@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const Ollama = require("../app/ollama");
+const Ollama = require("../app/local-vision");
 function setup(replies) {
   const calls = [],
     events = [];
@@ -20,6 +20,8 @@ function setup(replies) {
       error: (s) => events.push(s),
     },
     async (url, opts) => {
+      if (url.endsWith("/api/show"))
+        return { ok: true, json: async () => ({ capabilities: ["vision"] }) };
       assert.equal(url, "http://127.0.0.1:11434/api/chat");
       assert.equal(opts.redirect, "error");
       calls.push(JSON.parse(opts.body));

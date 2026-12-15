@@ -6,6 +6,10 @@ dist/
 *.log
 *.pem
 *.p12
+*.pfx
+*.p8
+*.cer
+*.provisionprofile
 *.key
 coverage/
 preferences.json

@@ -21,7 +21,7 @@ function refresh() {
   $("go").setAttribute("aria-label", $("go").title);
   $("stop").hidden = !busy && !voice;
   $("state").textContent = voice
-    ? prefs?.liveModels?.[prefs.provider]
+    ? prefs?.liveModels?.[prefs.provider] || prefs?.provider === "minicpm"
       ? "Sharing mic + screen"
       : "Listening"
     : busy
@@ -191,7 +191,7 @@ sky.on("ui", async (name, data) => {
       if ($("settings").hidden) openSettings(null, true);
       break;
     case "model":
-      displayModel("chatgpt", data);
+      displayModel(prefs.provider, data);
       break;
     case "focus":
       input.focus();

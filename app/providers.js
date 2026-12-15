@@ -1,3 +1,4 @@
+const { localModel, studioId } = require("./local-services");
 const names = {
   api: "OpenAI",
   openrouter: "OpenRouter",
@@ -25,7 +26,9 @@ const defaults = {
   openrouter: "google/gemini-3.5-flash",
   gemini: liveModels.gemini[0],
   routerlive: liveModels.routerlive[0],
-  ollama: "qwen2.5vl:3b",
+  ollama: "qwen3-vl:2b-instruct",
+  studio: "",
+  minicpm: "MiniCPM-o 4.5",
   chatgpt: "",
 };
 
@@ -59,9 +62,15 @@ function readKey(id, config, storage, env = process.env) {
 function saveConfig(config, prefs, storage, env = process.env) {
   const { provider: id, model, key, remove } = prefs;
   if (!Object.hasOwn(defaults, id)) throw Error("Unknown connection.");
-  if (typeof model !== "string" || !/^[~a-zA-Z0-9._:/-]{1,160}$/.test(model))
+  if (
+    id === "studio"
+      ? !studioId(model)
+      : id === "minicpm"
+        ? model !== defaults.minicpm
+        : typeof model !== "string" || !/^[~a-zA-Z0-9._:/-]{1,160}$/.test(model)
+  )
     throw Error("Choose a model first.");
-  if (id === "ollama" && /(:|-)cloud$/i.test(model))
+  if (id === "ollama" && !localModel(model))
     throw Error("Use a locally installed model.");
   if (liveModels[id] && !liveModels[id].includes(model))
     throw Error("Select a supported Gemini Live model.");
@@ -78,7 +87,7 @@ function saveConfig(config, prefs, storage, env = process.env) {
         : config.speed,
     preferences: prefs.preferences.slice(0, 3000),
     onboarded: true,
-    autoListen: !!prefs.autoListen && id !== "ollama",
+    autoListen: !!prefs.autoListen,
   };
   if (slots[id]) {
     const slot = slots[id];

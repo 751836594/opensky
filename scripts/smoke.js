@@ -26,6 +26,12 @@ require("../app/codex").Server = class {
 };
 const start = performance.now();
 require("../app/main");
+ipcMain.removeHandler("localModels");
+ipcMain.handle("localModels", (_, id) => ({
+  models: id === "studio" ? ["Qwen Local+adapter"] : ["qwen3-vl:4b-instruct"],
+  speech: id === "studio",
+  error: "",
+}));
 app
   .whenReady()
   .then(async () => {
@@ -135,9 +141,21 @@ app
     );
     await send("What is this?");
     await check('!$("settings").hidden && $("prompt").value==="What is this?"');
-    await run(
-      '$("provider").value="ollama";$("provider").dispatchEvent(new Event("change"));$("settings").requestSubmit();$("settings").requestSubmit()',
-    );
+    for (const id of ["studio", "minicpm", "ollama"]) {
+      await run('$("provider").value="' + id + '";loadProvider()');
+      await check(
+        '!$("localPanel").hidden && $("api").hidden && !$("save").disabled',
+      );
+      assert.equal(await run("canSpeak()"), id !== "ollama");
+      if (id === "studio")
+        assert.equal(await run("modelId()"), "Qwen Local+adapter");
+      if (id === "minicpm")
+        assert.equal(
+          await run('$("capability").textContent'),
+          "Live audio + video",
+        );
+    }
+    await run('$("settings").requestSubmit();$("settings").requestSubmit()');
     await check('$("settings").hidden');
     assert.equal(
       await run('sky.invoke("settings").then(p=>p.provider)'),

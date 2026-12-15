@@ -370,6 +370,16 @@ nav [aria-pressed="true"] {
   padding: 9px 11px;
   border-radius: 10px;
 }
+#localPanel button {
+  font: inherit;
+  color: var(--blue);
+  padding: 4px 0;
+  flex-shrink: 0;
+}
+#localPanel .row {
+  gap: 12px;
+}
+#localPanel,
 #plan {
   font-size: 12px;
   color: var(--blue);

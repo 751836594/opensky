@@ -1,35 +1,12 @@
 // Opt-in synthetic integration check. No Electron, real desktop, mic or input driver.
 const { Gemini } = require("../app/gemini");
 const { defaults } = require("../app/providers");
-const { execFileSync } = require("node:child_process");
+const speech = require("./synthetic-speech");
 const fs = require("node:fs");
 const path = require("node:path");
-const { tmpdir } = require("node:os");
 
 const prompt =
   "Display a label at the center of my screen. Set the label text to the background color you see now.";
-function speech(rate) {
-  const dir = fs.mkdtempSync(path.join(tmpdir(), "opensky-speech-"));
-  try {
-    const raw = path.join(dir, "voice.aiff"),
-      wav = path.join(dir, "voice.wav");
-    execFileSync("/usr/bin/say", ["-o", raw, prompt]);
-    execFileSync("/usr/bin/afconvert", [
-      raw,
-      "-f",
-      "WAVE",
-      "-d",
-      "LEI16@" + rate,
-      "-c",
-      "1",
-      wav,
-    ]);
-    const bytes = fs.readFileSync(wav);
-    return bytes.subarray(bytes.indexOf("data") + 8);
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
-}
 async function check(key, route, spoken = process.platform === "darwin") {
   const provider = route === "openrouter" ? "routerlive" : "gemini";
   const model = defaults[provider];
@@ -88,7 +65,7 @@ async function check(key, route, spoken = process.platform === "darwin") {
       callTime ? finish(msg) : fail(Error("No label requested. " + msg)),
   });
   try {
-    const audio = spoken ? speech(bot.rate) : null;
+    const audio = spoken ? speech(bot.rate, prompt) : null;
     const connecting = performance.now();
     await bot.voiceReady();
     console.log(

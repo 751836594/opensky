@@ -5,6 +5,8 @@ const names = {
   routerlive: "OpenRouter",
   openrouter: "OpenRouter",
   ollama: "Ollama",
+  studio: "MonstarX Studio",
+  minicpm: "Local live",
 };
 const descriptions = {
   chatgpt:
@@ -17,8 +19,14 @@ const descriptions = {
   openrouter:
     "OpenRouter bills your API account. Your prompts, screen images and voice clips may go to third-party model providers.",
   ollama:
-    "Text and images go to Ollama on this computer. Use a local vision model with cloud features disabled.",
+    "Choose a local vision model. Turn off Ollama cloud features. Whisper runs on this computer for voice commands.",
+  studio:
+    "Load a vision model in MonstarX Studio, then refresh. Whisper handles spoken commands locally. No API key needed.",
+  minicpm:
+    "While listening, MiniCPM receives your mic and a screen image every second, even in silence. It writes temporary files on this computer. Replies are read-only. Type built-in commands to act.",
 };
+const localProviders = ["studio", "minicpm", "ollama"];
+let localSpeech = false;
 let prefs,
   page,
   generation = 0,
@@ -31,7 +39,9 @@ const selected = () => $("provider").value;
 const modelId = () =>
   $("model").hidden ? $("modelList").value : $("model").value.trim();
 const canSpeak = () =>
-  choices.some((m) => m.id === modelId() && m.audio) || selected() === "api";
+  choices.some((m) => m.id === modelId() && m.audio) ||
+  selected() === "api" ||
+  (selected() === "ollama" && localSpeech);
 const message = (e) =>
   e.message.replace(/^Error invoking remote method '[^']+': Error: /, "");
 function warning(text = "") {
@@ -58,7 +68,8 @@ function buttons() {
       : "Cancel";
   $("save").disabled =
     checking ||
-    (!choices.length && ["chatgpt", "openrouter"].includes(selected()));
+    (!choices.length &&
+      ["chatgpt", "openrouter", "studio", "minicpm"].includes(selected()));
   $("secondary").disabled = checking;
 }
 function tabs(name) {
@@ -90,22 +101,27 @@ function capabilities() {
   );
   if (tiers && tiers.some((t) => t.id === prefs.speed))
     $("speed").value = prefs.speed;
-  const live = prefs.liveModels[selected()];
+  const live = prefs.liveModels[selected()] || selected() === "minicpm";
   $("capability").textContent = live
     ? "Live audio + video"
     : canSpeak()
       ? "Voice + screen"
       : "Text + screen";
   $("voiceOptions").hidden = $("micRow").hidden = !canSpeak();
-  $("voiceNote").textContent = live
-    ? "Opening Opensky will stream your mic and primary screen to " +
-      (selected() === "gemini" ? "Google" : "OpenRouter and Google") +
-      " until you stop. API charges may apply."
-    : selected() === "api"
-      ? "Starts streaming microphone audio to OpenAI when Opensky opens."
-      : "Starts the microphone when Opensky opens. Spoken commands and screen images go to " +
-        names[selected()] +
-        ".";
+  $("voiceNote").textContent =
+    selected() === "minicpm"
+      ? "Starts streaming mic audio and screen images to the local MiniCPM server when Opensky opens."
+      : localProviders.includes(selected())
+        ? "Starts the microphone on launch. Whisper transcribes speech locally. Your selected vision model gets text and screen images as needed."
+        : live
+          ? "Opening Opensky will stream your mic and primary screen to " +
+            (selected() === "gemini" ? "Google" : "OpenRouter and Google") +
+            " until you stop. API charges may apply."
+          : selected() === "api"
+            ? "Starts streaming microphone audio to OpenAI when Opensky opens."
+            : "Starts the microphone when Opensky opens. Spoken commands and screen images go to " +
+              names[selected()] +
+              ".";
   buttons();
 }
 function populate(list, custom = false) {
@@ -116,9 +132,10 @@ function populate(list, custom = false) {
     ...list.map((m) => new Option(m.id + (m.audio ? " · Voice" : ""), m.id)),
   );
   if (custom) menu.add(new Option("Custom model…", "custom"));
-  menu.hidden = selected() === "ollama";
+  menu.hidden = false;
   if (list.some((m) => m.id === saved)) menu.value = saved;
-  else if (custom && saved) menu.value = "custom";
+  else if (custom && saved && (selected() !== "ollama" || !list.length))
+    menu.value = "custom";
   $("model").value = saved || "";
   $("model").hidden = menu.value !== "custom";
   capabilities();
@@ -141,6 +158,8 @@ async function loadProvider(login = false, detect = false) {
   $("key").value = "";
   $("api").hidden = !cred;
   $("plan").hidden = id !== "chatgpt";
+  $("localPanel").hidden = !localProviders.includes(id);
+  localSpeech = false;
   $("notice").textContent = descriptions[id];
   $("fallback").hidden = true;
   $("login").hidden = true;
@@ -176,8 +195,29 @@ async function loadProvider(login = false, detect = false) {
     );
     return;
   }
-  if (id === "ollama") {
-    populate([], true);
+  if (localProviders.includes(id)) {
+    $("localState").textContent = "Checking local services…";
+    populate([]);
+    $("modelList").replaceChildren(new Option("Looking for models…", ""));
+    const result = await sky.invoke("localModels", id);
+    if (ticket !== generation) return;
+    localSpeech = result.speech;
+    const mini = id === "minicpm";
+    const models =
+      mini && !result.error ? [prefs.models.minicpm] : result.models;
+    $("localState").textContent =
+      result.error ||
+      (mini
+        ? "Live server ready · On this computer"
+        : result.speech
+          ? "Whisper ready · Voice enabled"
+          : "Text only · Start Whisper to use voice");
+    populate(
+      models.map((id) => ({ id, audio: mini || localSpeech })),
+      id === "ollama",
+    );
+    if (!models.length && id !== "ollama")
+      $("modelList").replaceChildren(new Option("No model connected", ""));
     return;
   }
   populate([]);
@@ -225,6 +265,9 @@ async function loadProvider(login = false, detect = false) {
   }
   populate(list);
 }
+$("rescan").onclick = () => loadProvider();
+$("localGuide").onclick = () =>
+  sky.invoke("localGuide").catch((e) => warning(message(e)));
 $("login").onclick = () => loadProvider(true);
 $("getKey").onclick = () =>
   sky.invoke("getKey", selected()).catch((e) => warning(message(e)));

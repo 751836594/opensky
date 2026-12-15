@@ -22,7 +22,9 @@ const { setTimeout: delay } = require("node:timers/promises");
 const { local, programs, validate } = require("./commands");
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
-const Ollama = require("./ollama");
+const LocalVision = require("./local-vision");
+const MiniCPM = require("./minicpm");
+const { discover } = require("./local-services");
 const { Subscription, Server } = require("./codex");
 const { OpenRouter, catalog } = require("./openrouter");
 const {
@@ -239,7 +241,7 @@ function stop(message = "") {
   status(message);
 }
 function listeningTip() {
-  return liveModels[provider()]
+  return liveModels[provider()] || provider() === "minicpm"
     ? "Opensky · Sharing screen and microphone"
     : "Opensky · Listening";
 }
@@ -499,7 +501,9 @@ function connect() {
     api: Live,
     gemini: Gemini,
     routerlive: Gemini,
-    ollama: Ollama,
+    ollama: LocalVision,
+    studio: LocalVision,
+    minicpm: MiniCPM,
     openrouter: OpenRouter,
   }[mode];
   let settled;
@@ -548,6 +552,12 @@ function connect() {
   }));
 }
 ipcMain.handle("settings", settings);
+ipcMain.handle("localModels", (_, id) => discover(id));
+ipcMain.handle("localGuide", () =>
+  shell.openExternal(
+    "https://github.com/saadkamal/opensky/blob/main/docs/local.md",
+  ),
+);
 ipcMain.handle("getKey", (_, id) => {
   if (id === "gemini")
     return shell.openExternal("https://aistudio.google.com/apikey");
@@ -587,10 +597,6 @@ ipcMain.on("audio", (_, bytes) => {
 });
 ipcMain.handle("voice", async () => {
   const requested = epoch;
-  if (provider() === "ollama")
-    throw Error(
-      "Local mode accepts text. Use system dictation in the command box.",
-    );
   if (provider() === "api" && !apiKey())
     throw Error("Add an OpenAI API key in Settings first.");
   let client;
@@ -611,7 +617,11 @@ ipcMain.handle("voice", async () => {
         ? "Connecting to ChatGPT…"
         : liveModels[provider()]
           ? "Connecting to Gemini Live…"
-          : "Preparing OpenRouter…",
+          : provider() === "openrouter"
+            ? "Preparing OpenRouter…"
+            : provider() === "minicpm"
+              ? "Loading MiniCPM Live…"
+              : "Checking local Whisper…",
     );
     await client.voiceReady();
   }

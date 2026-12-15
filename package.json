@@ -1,7 +1,7 @@
 {
   "name": "opensky",
   "productName": "Opensky",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "Control your desktop by voice or text",
   "author": "Saad Kamal and Opensky contributors",
@@ -16,6 +16,8 @@
     "dist:linux": "electron-builder --linux tar.gz --x64",
     "test:chatgpt": "node scripts/start.js scripts/check-chatgpt.js",
     "test:gemini": "node scripts/check-gemini.js",
+    "test:local": "node scripts/start.js scripts/check-local.js",
+    "verify:mac": "bash scripts/verify-mac.sh",
     "assets": "node scripts/assets.js",
     "screenshots": "node scripts/start.js scripts/screenshots.js",
     "costs": "node scripts/costs.js"
@@ -28,8 +30,14 @@
     ],
     "npmRebuild": false,
     "mac": {
-      "target": "zip",
-      "identity": null,
+      "target": [
+        "zip",
+        "dmg"
+      ],
+      "hardenedRuntime": true,
+      "signIgnore": [
+        "\\.(pak|bin|dat|car|asar|icns)$"
+      ],
       "extendInfo": {
         "NSMicrophoneUsageDescription": "Opensky listens while voice control is active."
       },
@@ -41,8 +49,10 @@
       ]
     },
     "win": {
-      "target": "zip",
-      "signExecutable": false,
+      "target": [
+        "zip",
+        "nsis"
+      ],
       "files": [
         "app/**",
         "assets/**",
@@ -73,7 +83,16 @@
     "extraResources": [
       "LICENSE"
     ],
-    "compression": "normal"
+    "compression": "normal",
+    "toolsets": {
+      "nsis": "1.2.1"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "packElevateHelper": false,
+      "artifactName": "Opensky-${version}-win-${arch}-Setup.exe"
+    }
   },
   "devDependencies": {
     "@electron/asar": "3.4.1",
