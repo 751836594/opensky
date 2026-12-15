@@ -151,10 +151,26 @@ app
       "ms",
     );
     const overlay = BrowserWindow.getAllWindows().find((w) => w !== bar);
-    assert.equal(
-      await overlay.webContents.executeJavaScript("document.body.innerText"),
-      "Hello",
-    );
+    // The bar and overlay receive separate IPC messages. The bar can display
+    // Done before the overlay renderer has inserted the label.
+    const waitForLabel = (text) =>
+      overlay.webContents.executeJavaScript(`new Promise((resolve, reject) => {
+        const expected = ${JSON.stringify(text)}
+        const observer = new MutationObserver(check)
+        const timer = setTimeout(() => {
+          observer.disconnect()
+          reject(Error("Missing overlay label " + expected))
+        }, 4000)
+        function check() {
+          if (document.body.innerText !== expected) return
+          observer.disconnect()
+          clearTimeout(timer)
+          resolve(true)
+        }
+        observer.observe(document.body, { childList: true, subtree: true })
+        check()
+      })`);
+    await waitForLabel("Hello");
     assert(
       await overlay.webContents.executeJavaScript(`
       [[500,400],[0,0],[1000,1000],[5,998],[995,1]].every(([x,y])=>{
@@ -177,10 +193,7 @@ app
     for (let i = 0; i < 20; i++) {
       const begin = performance.now();
       await send("label Test" + i);
-      await overlay.webContents.executeJavaScript(`new Promise(resolve=>{
-      const check=()=>document.body.innerText==='Test${i}'?resolve():setTimeout(check,1)
-      check()
-    })`);
+      await waitForLabel("Test" + i);
       times.push(performance.now() - begin);
     }
     if (process.env.OPENSKY_SAMPLE_TIMES)
@@ -231,6 +244,7 @@ app
     assert(!overlay.isVisible());
     await send("label مرحبًا");
     await check('$("answer").textContent==="تم"');
+    await waitForLabel("مرحبًا");
     assert.equal(
       await overlay.webContents.executeJavaScript(
         "getComputedStyle(document.querySelector('.label span')).direction",
