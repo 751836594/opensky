@@ -93,6 +93,8 @@ const {
   pointerMode,
   movedDuringAction,
   watchMovement,
+  releaseWindowsBar,
+  pauseReason,
   alignWindowsPointer,
   typeWindowsText,
 } = require("./input-guard");
@@ -466,7 +468,7 @@ async function testSharing() {
     }
   }
 }
-async function release() {
+async function release({ typed = false } = {}) {
   await share();
   if (!bar || bar.isDestroyed()) return;
   if (!bar.isFocused()) {
@@ -483,6 +485,8 @@ async function release() {
     if (driver.gnome) await driver.release();
     return;
   }
+  if (typed && process.platform === "win32")
+    return releaseWindowsBar(bar, driver, previous);
   bar.blur();
   if (previous) driver.focus?.(previous);
 }
@@ -596,9 +600,10 @@ function arm() {
       }
       if (id !== monitor) return;
       if (bar.isDestroyed()) return disarm();
-      if (moved(current) || driver.typing() || bar.isFocused()) {
+      const reason = pauseReason(moved(current), driver, bar);
+      if (reason) {
         live?.interrupt();
-        finish(tr("Paused · You took control"));
+        finish(tr(reason));
       }
     },
     driver.hypr ? 140 : 45,
@@ -729,12 +734,12 @@ async function execute(steps, localOnly, resolveStep) {
     const current = await cursor();
     if (reviewed) last = current;
     if (token !== epoch) throw Error("Cancelled");
-    if (
-      movedDuringAction(mode, last, current) ||
-      bar.isFocused() ||
-      driver.typing()
-    )
-      throw Error("Paused · You took control");
+    const reason = pauseReason(
+      movedDuringAction(mode, last, current),
+      driver,
+      bar,
+    );
+    if (reason) throw Error(tr(reason));
     return current;
   };
   for (const [index, step] of steps.entries()) {
@@ -1357,7 +1362,7 @@ ipcMain.on("command", async (event, input) => {
     const enterHeld = driver.enterHeld?.();
     // Wayland has no local control map. Don't open GNOME's screen-sharing
     // dialog just to report that a number command has no matching control.
-    if (command === undefined || !compositor) await release();
+    if (command === undefined || !compositor) await release({ typed: true });
     if (token !== epoch) return;
     if (enterHeld) {
       await waitInputRelease(token);
