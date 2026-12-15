@@ -10,6 +10,21 @@
 </p>
 
 <p align="center">
+  <a href="docs/languages/es.md">Español</a> ·
+  <a href="docs/languages/fr.md">Français</a> ·
+  <a href="docs/languages/de.md">Deutsch</a> ·
+  <a href="docs/languages/pt-BR.md">Português</a> ·
+  <a href="docs/languages/ar.md">العربية</a> ·
+  <a href="docs/languages/sw.md">Kiswahili</a> ·
+  <a href="docs/languages/hi.md">हिन्दी</a> ·
+  <a href="docs/languages/bn.md">বাংলা</a> ·
+  <a href="docs/languages/zh.md">简体中文</a> ·
+  <a href="docs/languages/ja.md">日本語</a> ·
+  <a href="docs/languages/ko.md">한국어</a> ·
+  <a href="docs/languages/README.md"><strong>All languages →</strong></a>
+</p>
+
+<p align="center">
   <a href="#download">Download</a> ·
   <a href="https://saadkamal.github.io/opensky/#demo">Watch the demo</a> ·
   <a href="#quick-start">Quick start</a> ·
@@ -62,7 +77,7 @@ To try Opensky without an account or key, choose **Skip for now**, type `label H
 
 For voice control or questions about your screen, open **Connection** during setup or in **Settings**.
 
-1. **Pick a model.** Opensky starts with **Gemini 4 Live** if you have a Google AI Studio key. It can also pick up a configured provider or an existing ChatGPT sign-in through Codex. If it finds neither, setup offers Gemini 4 Live first. You can always switch providers, change the model or [run one locally](docs/local.md). For speech, choose a model marked **Voice**.
+1. **Pick a model.** Opensky starts with **Gemini 4 Live** if you have a Google AI Studio key. It can also pick up a configured provider or an existing ChatGPT sign-in through Codex. If it finds neither, setup offers Gemini 4 Live first. You can always switch providers, change the model or [run one locally](docs/local.md). For speech, look for **Voice** or **Live audio + video** next to the model.
 2. Select **Continue → Check all permissions**. On Mac, allow Accessibility and Screen Recording, then reopen Opensky if prompted. On Windows, Opensky can’t control elevated windows. On Linux, it checks for the required desktop tools. Allow microphone access for voice.
 3. Choose **Start listening** or **Use text only**. For a text model, choose **Save changes**. The bar shows your provider and model below the input. Change either in **Settings → Connection**.
 
@@ -72,6 +87,14 @@ Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> or choose **Show Opensky** from the tra
 > Use **Stop** in the bar or tray to end the session. **Gemini Live and MiniCPM Live share your mic and primary screen even when you’re silent.** MiniCPM processes them locally. If you enable **Listen automatically on launch**, sharing starts as soon as you open Opensky. Close private windows and watch each action. [What leaves your computer?](SECURITY.md)
 
 Where global shortcuts work, press <kbd>Esc</kbd> during a task to stop. Press it again within a second to hide the bar. On Hyprland, use the [stop shortcut](packaging/omarchy/opensky.lua) or run `opensky --stop`.
+
+### Use your language
+
+[Read a quick start in your language](docs/languages/README.md). I’ve added 74 translations alongside this English guide. The settings names stay in English so you can find them in the app.
+
+In the [source build](#build-from-source), open **Settings → Connection → Language**. Leave it on **Automatic** to switch languages, or pick one for short voice commands and replies. The 0.6.0 installers predate this setting. [See the picker](docs/screenshots/languages.png).
+
+Try typing `Desplázate hacia abajo`, `مرر للأسفل`, `Sogeza chini` or `向下滚动` in Automatic mode. All four scroll down locally. More complex requests depend on your model. For offline speech, use [multilingual Whisper](docs/local.md#add-voice-with-whisper). [See which commands it recognized and how long they took](docs/benchmarks/whisper.md).
 
 ## Inside Opensky
 

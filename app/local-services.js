@@ -1,3 +1,4 @@
+const { whisperLanguage } = require("./languages");
 // The only configurable part of a local endpoint is its TCP port. Never follow
 // redirects, send API credentials or route local requests through a hosted fallback.
 const ports = { studio: 8080, whisper: 8178, minicpm: 9060, ollama: 11434 };
@@ -123,7 +124,20 @@ async function discover(provider, request = fetch) {
     speech: provider === "minicpm" ? !result.error : await speech,
   };
 }
-async function transcribe(wav, request, signal) {
+// Short utterances in these scripts are prone to homophones and romanization.
+// Use nouns only. An echoed hint must never be an executable command.
+const vocabulary = {
+  ar: "الحاسوب، الآلة الحاسبة، المتصفح، البريد، الإعدادات، التقويم.",
+  hi: "डेस्कटॉप, कैलकुलेटर, ब्राउज़र, ईमेल, सेटिंग्स, कैलेंडर।",
+  ja: "デスクトップ、電卓、ブラウザ、メール、設定、カレンダー。",
+  ko: "데스크톱, 계산기, 브라우저, 메일, 설정, 달력.",
+};
+async function transcribe(wav, request, signal, language) {
+  const token = whisperLanguage(language);
+  if (!token)
+    throw Error(
+      "Whisper has no speech model for this language. Type a command or choose another connection.",
+    );
   const form = new FormData();
   form.append(
     "file",
@@ -132,6 +146,10 @@ async function transcribe(wav, request, signal) {
   );
   form.append("response_format", "json");
   form.append("temperature", "0");
+  form.append("language", token);
+  form.append("translate", "false");
+  const hint = vocabulary[token];
+  if (hint) form.append("prompt", hint);
   const res = await request(endpoint("whisper") + "/inference", {
     method: "POST",
     body: form,
@@ -146,6 +164,7 @@ async function transcribe(wav, request, signal) {
     .trim()
     .replace(/[.!?。]+$/u, "")
     .trim();
+  if (hint && hint.replace(/[.。]+$/u, "") === trimmed) return "";
   return /^(?:\[.*\]|\(.*\)|♪.*|you|thank you|thanks for watching)$/i.test(
     trimmed,
   )

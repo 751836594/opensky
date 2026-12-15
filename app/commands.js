@@ -1,3 +1,4 @@
+const { quickCommand } = require("./languages");
 const programs = {
   calendar: ["Calendar", "outlookcal:"],
   mail: ["Mail", "mailto:"],
@@ -14,7 +15,7 @@ const programs = {
   textedit: ["TextEdit", "notepad.exe"],
   notepad: ["TextEdit", "notepad.exe"],
 };
-function local(input) {
+function local(input, language) {
   const text = input.trim();
   let match = /^open (?:my )?([a-z]+)$/i.exec(text);
   if (match && Object.hasOwn(programs, match[1].toLowerCase()))
@@ -35,6 +36,7 @@ function local(input) {
     return { action: "copy_region", x: 0, y: 0, w: 1000, h: 1000 };
   if ((match = /^record (\d+)(?: seconds?)?$/i.exec(text)))
     return { action: "record", seconds: +match[1] };
+  return quickCommand(text, language);
 }
 const actions = [
   "open",

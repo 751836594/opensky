@@ -263,7 +263,7 @@ class Gemini {
       .trim()
       .replace(/[.!?]+$/, "")
       .trim();
-    const step = local(text);
+    const step = local(text, this.language);
     turn.builtin =
       step?.action === "scroll" || /^press space$/i.test(text) ? step : null;
     turn.target = /^(?:point (?:at|to)|highlight) (?:the )?(.{1,120})$/i.exec(

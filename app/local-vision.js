@@ -108,10 +108,10 @@ class LocalVision {
       if (audio) {
         this.arm();
         this.status("Transcribing locally…");
-        text = await transcribe(audio, this.request, signal);
+        text = await transcribe(audio, this.request, signal, this.language);
         if (signal.aborted) return;
         if (!text) return this.done("Listening…");
-        const step = local(text);
+        const step = local(text, this.language);
         if (step) {
           const result = await this.act(validate([step]), true);
           if (!signal.aborted) this.done(result || "Done · " + text);

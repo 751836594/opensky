@@ -1,5 +1,6 @@
 function placeLabel(el, step) {
   const label = document.createElement("span");
+  label.dir = "auto";
   label.textContent = step.text;
   el.replaceChildren(label);
   const x = (step.x * innerWidth) / 1000;

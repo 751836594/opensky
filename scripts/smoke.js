@@ -74,6 +74,9 @@ app
       bar.getBounds(),
     );
     await check('!$("settings").hidden && $("provider").value==="gemini"');
+    await check(
+      '$("language").value==="auto" && $("language").options.length>150',
+    );
     for (let i = 0; i < 100 && bar.getBounds().height <= 300; i++)
       await wait(50);
     assert(bar.getBounds().height > 300);
@@ -194,8 +197,17 @@ app
         '!$("localPanel").hidden && $("api").hidden && !$("save").disabled',
       );
       assert.equal(await run("canSpeak()"), id !== "ollama");
-      if (id === "studio")
+      if (id === "studio") {
         assert.equal(await run("modelId()"), "Qwen Local+adapter");
+        await run('$("language").value="ig";$("language").onchange()');
+        await check(
+          '!canSpeak() && $("micRow").hidden && $("languageHint").textContent.includes("Text only")',
+        );
+        await run('$("language").value="ar";$("language").onchange()');
+        await check(
+          'canSpeak() && $("languageExamples").textContent.includes("مرر")',
+        );
+      }
       if (id === "minicpm")
         assert.equal(
           await run('$("capability").textContent'),
@@ -208,7 +220,18 @@ app
       await run('sky.invoke("settings").then(p=>p.provider)'),
       "ollama",
     );
+    await check('input.lang==="ar" && input.placeholder.includes("مرر")');
+    assert.equal(await run('sky.invoke("settings").then(p=>p.language)'), "ar");
     assert(!overlay.isVisible());
+    await send("label مرحبًا");
+    await check('$("answer").textContent==="تم"');
+    assert.equal(
+      await overlay.webContents.executeJavaScript(
+        "getComputedStyle(document.querySelector('.label span')).direction",
+      ),
+      "rtl",
+    );
+    console.log("Language selection and RTL labels passed");
     console.log("Settings, overlay and offline error passed");
     // Exercise video, downsampling, cropping and recording without capturing the user's desktop.
     bar.hide();
@@ -244,7 +267,7 @@ app
     });
     // Persist the opt-in, then reload the actual renderer to test cold initialization.
     await run(
-      'sky.invoke("save",{provider:"chatgpt",model:"test-model",preferences:"",autoListen:true})',
+      'sky.invoke("save",{provider:"chatgpt",model:"test-model",preferences:"",language:"auto",autoListen:true})',
     );
     const loaded = new Promise((resolve) =>
       bar.webContents.once("did-finish-load", resolve),
