@@ -106,11 +106,13 @@
             <label for="baseUrl">Base URL</label>
             <input
               id="baseUrl"
+              aria-describedby="baseHint"
               inputmode="url"
               autocomplete="off"
               spellcheck="false"
               placeholder="https://gateway.example.com/v1"
             />
+            <p id="baseHint" role="status"></p>
           </div>
           <div id="api" hidden>
             <div class="row">
@@ -252,6 +254,7 @@
       </form>
     </main>
     <script src="bar.js"></script>
+    <script src="gateway-url.js"></script>
     <script src="setup.js"></script>
   </body>
 </html>

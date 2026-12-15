@@ -247,7 +247,7 @@ test("a custom provider uses its own base URL and optional API key", async () =>
       readKey("custom", saved, storage, {}),
       {
         model: saved.models.custom,
-        endpoint,
+        baseUrl: saved.customBaseUrl,
         preferences: "",
         arm() {},
         cancel() {},

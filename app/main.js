@@ -42,7 +42,6 @@ const {
   modelSettings,
   credentials,
   readKey,
-  normalizeBaseUrl,
   saveConfig,
   codexModels,
   liveModels,
@@ -614,10 +613,7 @@ function connect() {
     prepare,
     provider: mode,
     model: modelSettings(config)[mode],
-    endpoint:
-      mode === "custom"
-        ? normalizeBaseUrl(config.customBaseUrl) + "/chat/completions"
-        : undefined,
+    ...(mode === "custom" ? { baseUrl: config.customBaseUrl } : {}),
     speed: config.speed,
     selected: (model) => ui("model", model),
     audioEnabled: !!config.routerAudio,

@@ -1,5 +1,6 @@
 const { languageCode } = require("./languages");
 const { localModel, studioId } = require("./local-services");
+const { normalizeBaseUrl } = require("./gateway-url");
 const names = {
   api: "OpenAI",
   vercel: "Vercel AI Gateway",
@@ -55,53 +56,62 @@ function modelSettings(config, env = process.env) {
     ...config.models,
   };
 }
+// A custom key only applies to its configured root, including any tenant path.
+function customEnvRoot(env) {
+  if (!env.OPENSKY_CUSTOM_API_KEY || !env.OPENSKY_CUSTOM_BASE_URL) return "";
+  try {
+    return normalizeBaseUrl(env.OPENSKY_CUSTOM_BASE_URL);
+  } catch {
+    return "";
+  }
+}
+function activeVariable(id, config, env) {
+  if (
+    id === "custom" &&
+    (!config.customBaseUrl || config.customBaseUrl !== customEnvRoot(env))
+  )
+    return null;
+  return env[variables[id]] ? variables[id] : null;
+}
 function credentials(config, env = process.env) {
-  return Object.fromEntries(
+  const result = Object.fromEntries(
     Object.keys(slots).map((id) => [
       id,
       {
         saved: Boolean(config[slots[id]]),
-        env: env[variables[id]] ? variables[id] : null,
+        env: activeVariable(id, config, env),
       },
     ]),
   );
+  result.custom.envBaseUrl = customEnvRoot(env);
+  return result;
 }
 function readKey(id, config, storage, env = process.env) {
   if (!Object.hasOwn(slots, id)) return null;
+  const variable = activeVariable(id, config, env);
+  if (variable) return env[variable];
   const value = config[slots[id]];
-  return (
-    env[variables[id]] ||
-    (value ? storage.decryptString(Buffer.from(value, "base64")) : "")
-  );
-}
-// Normalize the API root so the caller can append /chat/completions once.
-function normalizeBaseUrl(value) {
-  const url = typeof value === "string" ? URL.parse(value.trim()) : null;
-  if (
-    !url ||
-    !["http:", "https:"].includes(url.protocol) ||
-    url.username ||
-    url.password ||
-    url.search ||
-    url.hash
-  )
-    throw Error(
-      "Enter an HTTP or HTTPS base URL such as https://gateway.example.com/v1.",
-    );
-  return (url.origin + url.pathname).replace(/\/+$/, "");
+  if (!value) return "";
+  const secret = storage.decryptString(Buffer.from(value, "base64"));
+  if (id !== "custom") return secret;
+  // Also check at use time in case the preferences file was edited directly.
+  const prefix = config.customBaseUrl + "\n";
+  return secret.startsWith(prefix) ? secret.slice(prefix.length) : "";
 }
 
+function validModel(id, model) {
+  if (typeof model !== "string") return false;
+  if (id === "studio") return studioId(model);
+  if (id === "minicpm") return model === defaults.minicpm;
+  // A custom ID is sent as a JSON string. Gateways can use names like @org/model+vision.
+  if (id === "custom")
+    return !!model.trim() && /^[^\p{Cc}]{1,256}$/u.test(model);
+  return /^[~a-zA-Z0-9._:/-]{1,160}$/.test(model);
+}
 function saveConfig(config, prefs, storage, env = process.env) {
   const { provider: id, model, key, remove } = prefs;
   if (!Object.hasOwn(defaults, id)) throw Error("Unknown connection.");
-  if (
-    id === "studio"
-      ? !studioId(model)
-      : id === "minicpm"
-        ? model !== defaults.minicpm
-        : typeof model !== "string" || !/^[~a-zA-Z0-9._:/-]{1,160}$/.test(model)
-  )
-    throw Error("Choose a model first.");
+  if (!validModel(id, model)) throw Error("Choose a model first.");
   if (id === "ollama" && !localModel(model))
     throw Error("Use a locally installed model.");
   if (liveModels[id] && !liveModels[id].includes(model))
@@ -124,18 +134,17 @@ function saveConfig(config, prefs, storage, env = process.env) {
   };
   if (id === "custom") {
     next.customBaseUrl = normalizeBaseUrl(prefs.baseUrl);
-    // A credential saved for one origin should never be sent to another.
-    if (
-      URL.parse(config.customBaseUrl)?.origin !==
-      new URL(next.customBaseUrl).origin
-    )
+    if (config.customBaseUrl !== next.customBaseUrl) {
       delete next[slots.custom];
+      if (config.customBaseUrl) next.autoListen = false;
+    }
   }
   if (slots[id]) {
     const slot = slots[id];
     if (remove) delete next[slot];
     if (key) {
-      if (env[variables[id]]) throw Error("The environment key is active.");
+      if (activeVariable(id, next, env))
+        throw Error("The environment key is active.");
       if (id !== "vercel" && id !== "custom" && /^vck[_-]/.test(key))
         throw Error("Choose Vercel AI Gateway for this key.");
       if (id === "vercel" && /^(sk-|AIza|AQ\.|vcp_)/.test(key))
@@ -154,9 +163,12 @@ function saveConfig(config, prefs, storage, env = process.env) {
           storage.getSelectedStorageBackend() === "basic_text")
       )
         throw Error(
-          "Unlock the system key store or set " + variables[id] + ".",
+          id === "custom"
+            ? "Unlock the system key store or set both OPENSKY_CUSTOM_BASE_URL and OPENSKY_CUSTOM_API_KEY."
+            : "Unlock the system key store or set " + variables[id] + ".",
         );
-      next[slot] = storage.encryptString(key).toString("base64");
+      const secret = id === "custom" ? next.customBaseUrl + "\n" + key : key;
+      next[slot] = storage.encryptString(secret).toString("base64");
     }
     if (id !== "custom" && !env[variables[id]] && !next[slot] && !remove)
       throw Error("Enter your " + names[id] + " API key.");
@@ -202,7 +214,6 @@ module.exports = {
   modelSettings,
   credentials,
   readKey,
-  normalizeBaseUrl,
   saveConfig,
   codexModels,
   routerModels,

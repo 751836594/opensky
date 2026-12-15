@@ -1,5 +1,6 @@
 const ChatCompletions = require("./chat-completions");
 const { ready, transcribe } = require("./local-services");
+const { normalizeBaseUrl } = require("./gateway-url");
 
 const base = "https://ai-gateway.vercel.sh/v1";
 async function gatewayModels(request = fetch) {
@@ -26,16 +27,13 @@ async function gatewayModels(request = fetch) {
 class WhisperGateway extends ChatCompletions {
   static rate = 16000;
 
-  // Set the pause used to detect the end of a spoken command.
   constructor(...args) {
     super(...args);
     this.speech.pauseBlocks = 13;
   }
-  // Verify that the local Whisper service is ready for voice commands.
   voiceReady() {
     return ready("whisper", this.request);
   }
-  // Send the audio clip to local Whisper with the current language and cancellation signal.
   transcribe(audio, signal) {
     return transcribe(audio, this.request, signal, this.language);
   }
@@ -46,7 +44,12 @@ class Vercel extends WhisperGateway {
 }
 
 class CustomGateway extends WhisperGateway {
-  static label = "OpenAI-compatible API";
+  static label = "Custom gateway";
+
+  constructor(key, options, request) {
+    super(key, options, request);
+    this.endpoint = normalizeBaseUrl(options.baseUrl) + "/chat/completions";
+  }
 }
 
 module.exports = { Vercel, CustomGateway, gatewayModels };

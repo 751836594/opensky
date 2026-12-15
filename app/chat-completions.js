@@ -26,7 +26,7 @@ class ChatCompletions {
   async ask(text, audio) {
     this.turn?.abort();
     const { label } = this.constructor;
-    const endpoint = this.endpoint ?? this.constructor.endpoint;
+    const endpoint = this.constructor.endpoint ?? this.endpoint;
     const turn = new AbortController();
     this.turn = turn;
     try {

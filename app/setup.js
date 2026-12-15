@@ -21,7 +21,7 @@ const descriptions = {
   vercel:
     "Gemini 4 Neon Fast uses Vercel’s higher-priced Fast tier. Vercel and the model provider receive prompts and screenshots on demand. Voice uses local Whisper.",
   custom:
-    "Your API receives prompts and screenshots on demand. Choose a model with image input and tool calling. Voice uses local Whisper.",
+    "Choose a model that accepts images and tool calls. Your server receives prompts and screenshots on demand. Whisper keeps microphone audio on this computer.",
   openrouter:
     "OpenRouter bills your API account. Your prompts, screen images and voice clips may go to third-party model providers.",
   ollama:
@@ -156,6 +156,43 @@ function capabilities() {
     $("speed").value = prefs.speed;
   refreshVoice();
 }
+let customRoot = "";
+function updateCustomRoot() {
+  const cred = prefs.credentials.custom;
+  let root = "";
+  let hint = "Use HTTPS or a local server. Opensky adds /chat/completions.";
+  try {
+    root = normalizeBaseUrl($("baseUrl").value);
+  } catch (error) {
+    if ($("baseUrl").value.trim()) hint = error.message;
+  }
+  // Never carry a freshly typed key across a change of destination either.
+  if (customRoot !== root) $("key").value = "";
+  customRoot = root;
+  const changed = !!prefs.customBaseUrl && root !== prefs.customBaseUrl;
+  const fromEnv = !!root && root === cred.envBaseUrl;
+  const saved = cred.saved && !changed && !remove;
+  if (changed && root)
+    hint =
+      "Saving a new URL clears the previous key and turns off automatic listening.";
+  $("baseHint").textContent = hint;
+  $("key").disabled = !root || fromEnv;
+  $("key").placeholder = fromEnv
+    ? "Using OPENSKY_CUSTOM_API_KEY"
+    : saved
+      ? "Saved in your key store"
+      : remove
+        ? "Key will be removed on save"
+        : "Leave blank if no key is required";
+  $("remove").hidden = !saved || fromEnv;
+  $("autoListen").disabled = changed;
+  if (changed) $("autoListen").checked = false;
+}
+$("baseUrl").oninput = () => {
+  warning();
+  updateCustomRoot();
+  refreshVoice();
+};
 function refreshVoice() {
   updateLanguage();
   const live = prefs.liveModels[selected()] || selected() === "minicpm";
@@ -168,8 +205,9 @@ function refreshVoice() {
   $("micDetail").textContent = canSpeak()
     ? "Allow voice commands. Optional for typing."
     : "You can check access now. Choose a voice model or enable local speech to listen.";
-  $("voiceNote").textContent =
-    selected() === "minicpm"
+  $("voiceNote").textContent = $("autoListen").disabled
+    ? "Save the new API URL first. You can then turn on automatic listening here."
+    : selected() === "minicpm"
       ? "Starts streaming mic audio and screen images to the local MiniCPM server when Opensky opens."
       : usesWhisper()
         ? "Starts the microphone on launch. Whisper transcribes speech locally. Your selected vision model gets text and screen images as needed."
@@ -223,7 +261,11 @@ async function loadProvider(login = false, detect = false, refresh = false) {
   if (!refresh) {
     remove = false;
     $("key").value = "";
-    $("baseUrl").value = prefs.customBaseUrl;
+    $("autoListen").disabled = false;
+    if (id === "custom") {
+      $("baseUrl").value = prefs.customBaseUrl || cred.envBaseUrl;
+      updateCustomRoot();
+    }
   }
   warning();
   $("customBase").hidden = id !== "custom";
@@ -237,9 +279,10 @@ async function loadProvider(login = false, detect = false, refresh = false) {
   $("account").textContent = login
     ? "Finish signing in in your browser…"
     : "Checking ChatGPT…";
-  if (cred && !refresh) {
+  if (cred)
     $("keyLabel").textContent =
       id === "custom" ? "API key (optional)" : names[id] + " API key";
+  if (cred && id !== "custom" && !refresh) {
     $("key").disabled = !!cred.env;
     $("key").placeholder = cred.env
       ? "Using " + cred.env
@@ -545,11 +588,18 @@ async function save(listen) {
     $("key").focus();
     return;
   }
-  if (id === "custom" && !$("baseUrl").value.trim()) {
-    tabs("Connection");
-    warning("Enter the API base URL.");
-    $("baseUrl").focus();
-    return;
+  if (id === "custom") {
+    updateCustomRoot();
+    if (!customRoot) {
+      tabs("Connection");
+      $("baseUrl").focus();
+      warning(
+        $("baseUrl").value.trim()
+          ? $("baseHint").textContent
+          : "Enter the API base URL.",
+      );
+      return;
+    }
   }
   if (!modelId()) {
     tabs("Connection");
@@ -570,7 +620,7 @@ async function save(listen) {
     prefs = await sky.invoke("save", {
       provider: id,
       model: modelId(),
-      baseUrl: id === "custom" ? $("baseUrl").value.trim() : undefined,
+      baseUrl: id === "custom" ? customRoot : undefined,
       language: $("language").value,
       speed: $("speed").value,
       key: cred ? $("key").value.trim() : "",
