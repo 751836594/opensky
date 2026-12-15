@@ -24,7 +24,8 @@ const Live = require("./realtime");
 const { Gemini } = require("./gemini");
 const LocalVision = require("./local-vision");
 const MiniCPM = require("./minicpm");
-const { discover } = require("./local-services");
+const { Vercel, gatewayModels } = require("./vercel");
+const { ready, discover } = require("./local-services");
 const { Subscription, Server } = require("./codex");
 const { OpenRouter, catalog } = require("./openrouter");
 const {
@@ -45,7 +46,9 @@ const provider = () =>
     ? "api"
     : process.env.OPENROUTER_API_KEY || config.routerSecret
       ? "openrouter"
-      : "chatgpt");
+      : process.env.AI_GATEWAY_API_KEY || config.gatewaySecret
+        ? "vercel"
+        : "chatgpt");
 let auth;
 async function account(login) {
   auth?.close("Sign-in cancelled.");
@@ -133,6 +136,16 @@ function settings() {
     permissions: permissionState(),
   };
 }
+ipcMain.handle("gatewayModels", async () => {
+  const [models, speech] = await Promise.all([
+    gatewayModels().catch(() => []),
+    ready("whisper").then(
+      () => true,
+      () => false,
+    ),
+  ]);
+  return { models, speech };
+});
 let routerList;
 ipcMain.handle("routerModels", async () => {
   routerList = await catalog();
@@ -478,7 +491,8 @@ function configured() {
     config.provider ||
     config.secret ||
     process.env.OPENAI_API_KEY ||
-    process.env.OPENROUTER_API_KEY,
+    process.env.OPENROUTER_API_KEY ||
+    process.env.AI_GATEWAY_API_KEY,
   );
 }
 function connect() {
@@ -490,6 +504,8 @@ function connect() {
   if (live) return live;
   const mode = provider();
   const key = apiKey();
+  if (mode === "vercel" && !key)
+    throw Error("Add your Vercel AI Gateway API key in Settings.");
   if (mode === "openrouter" && !key)
     throw Error("Add your OpenRouter API key in Settings.");
   if (mode === "api" && !key)
@@ -505,6 +521,7 @@ function connect() {
     studio: LocalVision,
     minicpm: MiniCPM,
     openrouter: OpenRouter,
+    vercel: Vercel,
   }[mode];
   let settled;
   function prepare() {
@@ -559,6 +576,10 @@ ipcMain.handle("localGuide", () =>
   ),
 );
 ipcMain.handle("getKey", (_, id) => {
+  if (id === "vercel")
+    return shell.openExternal(
+      "https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys&title=AI+Gateway+API+Keys",
+    );
   if (id === "gemini")
     return shell.openExternal("https://aistudio.google.com/apikey");
   if (id === "routerlive" || id === "openrouter")

@@ -14,6 +14,7 @@ const rates = {
     output: 2.4,
     cached: { text: 0.06, image: 0.08, audio: 0.3 },
   },
+  gateway: { input: 0.75, output: 4.5 },
   router: { text: 1.5, image: 1.5, audio: 3, output: 9 },
   gemini: { text: 0.75, image: 1, audio: 3, output: 4.5, speech: 12 },
 };
@@ -55,6 +56,7 @@ function hourly(
   model = rates.realtime,
 ) {
   let realtime = 0,
+    gateway = 0,
     router = 0;
   // OpenAI accumulates conversation items until a session is stopped.
   const history = { text: 0, image: 0, audio: 0 };
@@ -73,16 +75,24 @@ function hourly(
       }
       realtime += 100 * model.output;
       history.text += 100;
+      // The gateway receives the Whisper transcript as text and one new screenshot.
+      const chatText = 1000 + 20 + Math.min(n, 4) * 120 + i * 180;
+      gateway +=
+        (chatText + 1100) * rates.gateway.input + 100 * rates.gateway.output;
       // OpenRouter resends the audio and tool history but only the newest image.
       router +=
-        (1000 + 20 + Math.min(n, 4) * 120 + i * 180) * rates.router.text +
+        chatText * rates.router.text +
         1120 * rates.router.image +
         Math.ceil((seconds + 0.6) * 32) * rates.router.audio +
         100 * rates.router.output;
     }
   }
   const scale = requests / session / 1e6;
-  return { realtime: realtime * scale, router: router * scale };
+  return {
+    realtime: realtime * scale,
+    router: router * scale,
+    gateway: gateway * scale,
+  };
 }
 function table() {
   const lines = [
@@ -90,11 +100,12 @@ function table() {
     "| --- | --- | ---: | ---: | ---: |",
   ];
   for (const s of scenarios) {
-    const { realtime, router } = hourly(s);
+    const { realtime, router, gateway } = hourly(s);
     for (const [label, price] of [
       ["OpenAI Realtime", realtime],
       ["OpenAI Realtime mini", hourly(s, 0.75, rates.mini).realtime],
       ["OpenRouter · Gemini 3.5 Flash", router],
+      ["Vercel AI Gateway · GPT-5.4 mini", gateway],
       ["Gemini Live · 20 s per request", geminiHourly(s)],
     ]) {
       lines.push(

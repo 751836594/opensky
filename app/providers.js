@@ -1,18 +1,21 @@
 const { localModel, studioId } = require("./local-services");
 const names = {
   api: "OpenAI",
+  vercel: "Vercel AI Gateway",
   openrouter: "OpenRouter",
   routerlive: "OpenRouter",
   gemini: "Google Gemini",
 };
 const slots = {
   api: "secret",
+  vercel: "gatewaySecret",
   openrouter: "routerSecret",
   routerlive: "routerSecret",
   gemini: "geminiSecret",
 };
 const variables = {
   api: "OPENAI_API_KEY",
+  vercel: "AI_GATEWAY_API_KEY",
   openrouter: "OPENROUTER_API_KEY",
   routerlive: "OPENROUTER_API_KEY",
   gemini: "GEMINI_API_KEY",
@@ -23,6 +26,7 @@ const liveModels = {
 };
 const defaults = {
   api: "gpt-realtime-2.1",
+  vercel: "openai/gpt-5.4-mini",
   openrouter: "google/gemini-3.5-flash",
   gemini: liveModels.gemini[0],
   routerlive: liveModels.routerlive[0],
@@ -94,6 +98,10 @@ function saveConfig(config, prefs, storage, env = process.env) {
     if (remove) delete next[slot];
     if (key) {
       if (env[variables[id]]) throw Error("The environment key is active.");
+      if (id !== "vercel" && /^vck[_-]/.test(key))
+        throw Error("Choose Vercel AI Gateway for this key.");
+      if (id === "vercel" && /^(sk-|AIza|AQ\.|vcp_)/.test(key))
+        throw Error("Use a Vercel AI Gateway API key.");
       if (id === "api" && key.startsWith("sk-or-"))
         throw Error("Choose OpenRouter for this key.");
       if (slot === "routerSecret" && !key.startsWith("sk-or-"))

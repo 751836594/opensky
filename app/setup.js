@@ -4,6 +4,7 @@ const names = {
   gemini: "Google Gemini",
   routerlive: "OpenRouter",
   openrouter: "OpenRouter",
+  vercel: "Vercel AI Gateway",
   ollama: "Ollama",
   studio: "MonstarX Studio",
   minicpm: "Local live",
@@ -16,6 +17,8 @@ const descriptions = {
     "While listening, Google receives mic audio and your primary screen at up to 1 frame/sec, even during silence. Free-tier data may be used to improve Google products.",
   routerlive:
     "While listening, OpenRouter and Google receive mic audio and your primary screen at up to 1 frame/sec, even during silence. Uses your OpenRouter key and credits. Realtime is in alpha.",
+  vercel:
+    "Vercel bills your gateway account. Vercel and the model provider receive prompts and screen images on demand. Optional voice uses local Whisper.",
   openrouter:
     "OpenRouter bills your API account. Your prompts, screen images and voice clips may go to third-party model providers.",
   ollama:
@@ -41,7 +44,7 @@ const modelId = () =>
 const canSpeak = () =>
   choices.some((m) => m.id === modelId() && m.audio) ||
   selected() === "api" ||
-  (selected() === "ollama" && localSpeech);
+  (["ollama", "vercel"].includes(selected()) && localSpeech);
 const message = (e) =>
   e.message.replace(/^Error invoking remote method '[^']+': Error: /, "");
 function warning(text = "") {
@@ -69,7 +72,9 @@ function buttons() {
   $("save").disabled =
     checking ||
     (!choices.length &&
-      ["chatgpt", "openrouter", "studio", "minicpm"].includes(selected()));
+      ["chatgpt", "openrouter", "vercel", "studio", "minicpm"].includes(
+        selected(),
+      ));
   $("secondary").disabled = checking;
 }
 function tabs(name) {
@@ -111,7 +116,7 @@ function capabilities() {
   $("voiceNote").textContent =
     selected() === "minicpm"
       ? "Starts streaming mic audio and screen images to the local MiniCPM server when Opensky opens."
-      : localProviders.includes(selected())
+      : localProviders.includes(selected()) || selected() === "vercel"
         ? "Starts the microphone on launch. Whisper transcribes speech locally. Your selected vision model gets text and screen images as needed."
         : live
           ? "Opening Opensky will stream your mic and primary screen to " +
@@ -146,19 +151,22 @@ $("modelList").onchange = () => {
   capabilities();
 };
 $("model").oninput = capabilities;
-async function loadProvider(login = false, detect = false) {
+async function loadProvider(login = false, detect = false, refresh = false) {
   const ticket = ++generation;
   const id = selected();
   const cred = prefs.credentials[id];
   // Switching providers must never opt someone into sharing their screen on launch.
-  $("autoListen").checked = prefs.provider === id && prefs.autoListen;
+  if (!refresh)
+    $("autoListen").checked = prefs.provider === id && prefs.autoListen;
   $("getKey").hidden = !cred || !!cred.env;
-  remove = false;
+  if (!refresh) {
+    remove = false;
+    $("key").value = "";
+  }
   warning();
-  $("key").value = "";
   $("api").hidden = !cred;
   $("plan").hidden = id !== "chatgpt";
-  $("localPanel").hidden = !localProviders.includes(id);
+  $("localPanel").hidden = !localProviders.includes(id) && id !== "vercel";
   localSpeech = false;
   $("notice").textContent = descriptions[id];
   $("fallback").hidden = true;
@@ -166,18 +174,20 @@ async function loadProvider(login = false, detect = false) {
   $("account").textContent = login
     ? "Finish signing in in your browser…"
     : "Checking ChatGPT…";
-  if (cred) {
+  if (cred && !refresh) {
     $("keyLabel").textContent = names[id] + " API key";
     $("key").disabled = !!cred.env;
     $("key").placeholder = cred.env
       ? "Using " + cred.env
       : cred.saved
         ? "Saved in your key store"
-        : id === "gemini"
-          ? "Paste your Google AI Studio key"
-          : id === "openrouter" || id === "routerlive"
-            ? "sk-or-…"
-            : "sk-…";
+        : id === "vercel"
+          ? "Paste your AI Gateway key"
+          : id === "gemini"
+            ? "Paste your Google AI Studio key"
+            : id === "openrouter" || id === "routerlive"
+              ? "sk-or-…"
+              : "sk-…";
     $("remove").hidden = !cred.saved || !!cred.env;
   }
   if (prefs.liveModels[id]) {
@@ -191,6 +201,27 @@ async function loadProvider(login = false, detect = false) {
         { id: "gpt-realtime-2.1-mini", audio: true },
         { id: "gpt-realtime", audio: true },
       ],
+      true,
+    );
+    return;
+  }
+  if (id === "vercel") {
+    $("localState").textContent = "Checking local Whisper…";
+    populate([]);
+    $("modelList").replaceChildren(new Option("Loading vision models…", ""));
+    const result = await sky.invoke("gatewayModels");
+    if (ticket !== generation) return;
+    localSpeech = result.speech;
+    $("localState").textContent = localSpeech
+      ? "Whisper ready · Voice enabled"
+      : "Text only · Start Whisper to use voice";
+    if (!result.models.length) {
+      warning(
+        "Couldn’t load the gateway catalog. Check the model ID or refresh.",
+      );
+    }
+    populate(
+      result.models.length ? result.models : [{ id: prefs.models.vercel }],
       true,
     );
     return;
@@ -240,7 +271,9 @@ async function loadProvider(login = false, detect = false) {
           ? "openrouter"
           : prefs.credentials.gemini.env || prefs.credentials.gemini.saved
             ? "gemini"
-            : "api";
+            : prefs.credentials.vercel.env || prefs.credentials.vercel.saved
+              ? "vercel"
+              : "api";
       const loading = loadProvider();
       $("fallback").hidden = false;
       $("fallback").textContent =
@@ -265,7 +298,7 @@ async function loadProvider(login = false, detect = false) {
   }
   populate(list);
 }
-$("rescan").onclick = () => loadProvider();
+$("rescan").onclick = () => loadProvider(false, false, true);
 $("localGuide").onclick = () =>
   sky.invoke("localGuide").catch((e) => warning(message(e)));
 $("login").onclick = () => loadProvider(true);

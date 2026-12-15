@@ -8,6 +8,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-gallery-"));
 app.setPath("userData", dir);
 for (const name of [
   "OPENAI_API_KEY",
+  "AI_GATEWAY_API_KEY",
   "OPENROUTER_API_KEY",
   "GEMINI_API_KEY",
   "HYPRLAND_INSTANCE_SIGNATURE",

@@ -17,6 +17,7 @@ Opensky can click and type in apps with your desktop permissions. A model can mi
 | MiniCPM Live | While listening, one second of audio and a screen image at a time go to Studio’s local MiniCPM server. Replies are text only. The server writes temporary media on disk. A crash or forced exit may leave files behind. |
 | ChatGPT via Codex | Prompts, selected screenshots and voice clips go to ChatGPT through a local Codex process. Opensky uses a temporary thread with a desktop tool. Codex manages sign-in and may keep local logs or apply its own policies. |
 | OpenAI Realtime | OpenAI receives microphone audio while Opensky is listening, plus prompts and selected screen images. |
+| Vercel AI Gateway | The model list comes from Vercel’s public catalog without credentials. Whisper transcribes speech on this computer. For model requests, Vercel and the selected upstream provider receive your text, recent conversation, tool results and a current screenshot. Exact built-in commands bypass the gateway. |
 | OpenRouter API | OpenRouter and the providers it routes to receive text, screenshots and any voice clips. Opensky uses OpenRouter’s public catalog to list models. |
 | Gemini Live · Google AI Studio | Google receives your microphone audio and updates from your primary screen throughout a listening session. |
 | Gemini Live · OpenRouter | OpenRouter and Google receive the same kinds of audio and screen updates. |
@@ -38,7 +39,7 @@ Opening Settings or pressing **Stop** ends sharing. The Google connection keeps 
 ## Where keys and settings live
 
 - Opensky ships without provider keys. It encrypts saved keys with Electron’s `safeStorage`. On Linux, it won’t save a key if the only available backend is `basic_text`. You can also use [environment variables](README.md#choose-a-connection).
-- Both OpenRouter connections use the same key. Removing it affects both. Google and OpenAI each have their own key.
+- Both OpenRouter connections use the same key. Removing it affects both. Vercel AI Gateway, Google and OpenAI each have their own key.
 - Opensky stores custom instructions and connection preferences in plain text in Electron’s user data directory. Keep secrets out of custom instructions.
 
 ## Linux permissions

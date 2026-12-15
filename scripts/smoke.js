@@ -15,6 +15,7 @@ const dir = fs.mkdtempSync(
 );
 app.setPath("userData", dir);
 delete process.env.OPENAI_API_KEY;
+delete process.env.AI_GATEWAY_API_KEY;
 delete process.env.OPENROUTER_API_KEY;
 delete process.env.GEMINI_API_KEY;
 delete process.env.HYPRLAND_INSTANCE_SIGNATURE;
@@ -26,6 +27,11 @@ require("../app/codex").Server = class {
 };
 const start = performance.now();
 require("../app/main");
+ipcMain.removeHandler("gatewayModels");
+ipcMain.handle("gatewayModels", () => ({
+  models: [{ id: "google/vision" }, { id: "openai/gpt-5.4-mini" }],
+  speech: false,
+}));
 ipcMain.removeHandler("localModels");
 ipcMain.handle("localModels", (_, id) => ({
   models: id === "studio" ? ["Qwen Local+adapter"] : ["qwen3-vl:4b-instruct"],
@@ -74,6 +80,14 @@ app
       );
     await run('$("settings").requestSubmit()');
     await check('$("setupError").textContent.includes("OpenAI API key")');
+    await run('$("provider").value="vercel";loadProvider()');
+    assert.equal(await run("modelId()"), "openai/gpt-5.4-mini");
+    assert.equal(await run("canSpeak()"), false);
+    assert.equal(await run('$("localPanel").hidden'), false);
+    await run('$("settings").requestSubmit()');
+    await check(
+      '$("setupError").textContent.includes("Vercel AI Gateway API key")',
+    );
     for (const [provider, model, label] of [
       ["gemini", "gemini-4-live", "Google Gemini"],
       ["routerlive", "google/gemini-3.8-live", "OpenRouter"],
