@@ -3,6 +3,7 @@ const { localModel, studioId } = require("./local-services");
 const names = {
   api: "OpenAI",
   vercel: "Vercel AI Gateway",
+  custom: "OpenAI-compatible API",
   openrouter: "OpenRouter",
   routerlive: "OpenRouter",
   gemini: "Google Gemini",
@@ -10,6 +11,7 @@ const names = {
 const slots = {
   api: "secret",
   vercel: "gatewaySecret",
+  custom: "customSecret",
   openrouter: "routerSecret",
   routerlive: "routerSecret",
   gemini: "geminiSecret",
@@ -17,6 +19,7 @@ const slots = {
 const variables = {
   api: "OPENAI_API_KEY",
   vercel: "AI_GATEWAY_API_KEY",
+  custom: "OPENSKY_CUSTOM_API_KEY",
   openrouter: "OPENROUTER_API_KEY",
   routerlive: "OPENROUTER_API_KEY",
   gemini: "GEMINI_API_KEY",
@@ -28,6 +31,7 @@ const liveModels = {
 const defaults = {
   api: "gpt-realtime-2.1",
   vercel: "google/gemini-4-neon-fast",
+  custom: "",
   openrouter: "google/gemini-4-neon",
   gemini: liveModels.gemini[0],
   routerlive: liveModels.routerlive[0],
@@ -70,6 +74,23 @@ function readKey(id, config, storage, env = process.env) {
     (value ? storage.decryptString(Buffer.from(value, "base64")) : "")
   );
 }
+// Normalize the API root so the caller can append /chat/completions once.
+function normalizeBaseUrl(value) {
+  const url = typeof value === "string" ? URL.parse(value.trim()) : null;
+  if (
+    !url ||
+    !["http:", "https:"].includes(url.protocol) ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash
+  )
+    throw Error(
+      "Enter an HTTP or HTTPS base URL such as https://gateway.example.com/v1.",
+    );
+  return (url.origin + url.pathname).replace(/\/+$/, "");
+}
+
 function saveConfig(config, prefs, storage, env = process.env) {
   const { provider: id, model, key, remove } = prefs;
   if (!Object.hasOwn(defaults, id)) throw Error("Unknown connection.");
@@ -101,12 +122,21 @@ function saveConfig(config, prefs, storage, env = process.env) {
     onboarded: true,
     autoListen: !!prefs.autoListen,
   };
+  if (id === "custom") {
+    next.customBaseUrl = normalizeBaseUrl(prefs.baseUrl);
+    // A credential saved for one origin should never be sent to another.
+    if (
+      URL.parse(config.customBaseUrl)?.origin !==
+      new URL(next.customBaseUrl).origin
+    )
+      delete next[slots.custom];
+  }
   if (slots[id]) {
     const slot = slots[id];
     if (remove) delete next[slot];
     if (key) {
       if (env[variables[id]]) throw Error("The environment key is active.");
-      if (id !== "vercel" && /^vck[_-]/.test(key))
+      if (id !== "vercel" && id !== "custom" && /^vck[_-]/.test(key))
         throw Error("Choose Vercel AI Gateway for this key.");
       if (id === "vercel" && /^(sk-|AIza|AQ\.|vcp_)/.test(key))
         throw Error("Use a Vercel AI Gateway API key.");
@@ -128,7 +158,7 @@ function saveConfig(config, prefs, storage, env = process.env) {
         );
       next[slot] = storage.encryptString(key).toString("base64");
     }
-    if (!env[variables[id]] && !next[slot] && !remove)
+    if (id !== "custom" && !env[variables[id]] && !next[slot] && !remove)
       throw Error("Enter your " + names[id] + " API key.");
     if (remove && !key) next.autoListen = false;
   }
@@ -172,6 +202,7 @@ module.exports = {
   modelSettings,
   credentials,
   readKey,
+  normalizeBaseUrl,
   saveConfig,
   codexModels,
   routerModels,

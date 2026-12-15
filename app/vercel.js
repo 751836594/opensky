@@ -23,20 +23,30 @@ async function gatewayModels(request = fetch) {
     .sort((a, b) => a.id.localeCompare(b.id));
 }
 
-class Vercel extends ChatCompletions {
-  static label = "Vercel AI Gateway";
-  static endpoint = base + "/chat/completions";
+class WhisperGateway extends ChatCompletions {
   static rate = 16000;
 
+  // Set the pause used to detect the end of a spoken command.
   constructor(...args) {
     super(...args);
     this.speech.pauseBlocks = 13;
   }
+  // Verify that the local Whisper service is ready for voice commands.
   voiceReady() {
     return ready("whisper", this.request);
   }
+  // Send the audio clip to local Whisper with the current language and cancellation signal.
   transcribe(audio, signal) {
     return transcribe(audio, this.request, signal, this.language);
   }
 }
-module.exports = { Vercel, gatewayModels };
+class Vercel extends WhisperGateway {
+  static label = "Vercel AI Gateway";
+  static endpoint = base + "/chat/completions";
+}
+
+class CustomGateway extends WhisperGateway {
+  static label = "OpenAI-compatible API";
+}
+
+module.exports = { Vercel, CustomGateway, gatewayModels };
