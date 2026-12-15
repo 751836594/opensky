@@ -1,7 +1,8 @@
 const WebSocket = require("ws");
 const { isDeepStrictEqual } = require("node:util");
 const { setTimeout: delay } = require("node:timers/promises");
-const { validate } = require("./commands");
+const { validate, local } = require("./commands");
+const { readLabel } = require("./pointing");
 const { isLoud } = require("./speech");
 const { google, router } = require("./gemini-wire");
 const { liveModels } = require("./providers");
@@ -224,7 +225,12 @@ class Gemini {
     }
   }
   begin() {
-    const turn = (this.turn = { rounds: 0, reply: "" });
+    this.turn?.controller.abort();
+    const turn = (this.turn = {
+      rounds: 0,
+      reply: "",
+      controller: new AbortController(),
+    });
     this.loud = 0;
     this.arm();
     this.prepare?.();
@@ -247,7 +253,32 @@ class Gemini {
     if (this.turn !== turn) return;
     if (!this.screen.previous?.startsWith(jpeg))
       throw Error("Gemini Live needs a JPEG screen frame.");
+    this.expect(turn, text);
     for (const message of this.wire.text(text, data)) this.send(message);
+  }
+  // Only constrain the next tool call. A transcript never triggers input by itself.
+  expect(turn, raw) {
+    if (turn.rounds || typeof raw !== "string") return;
+    const text = raw
+      .trim()
+      .replace(/[.!?]+$/, "")
+      .trim();
+    const step = local(text);
+    turn.builtin =
+      step?.action === "scroll" || /^press space$/i.test(text) ? step : null;
+    turn.target = /^(?:point (?:at|to)|highlight) (?:the )?(.{1,120})$/i.exec(
+      text,
+    )?.[1];
+    if (turn.target && this.screen?.previous) {
+      turn.reading = this.findLabel(
+        this.screen.previous,
+        turn.target,
+        turn.controller.signal,
+      );
+    }
+  }
+  findLabel(frame, text, signal) {
+    return readLabel(frame, text, signal);
   }
   async receive(e) {
     if (e.resume) this.handle = e.resume.resumable ? e.resume.newHandle : null;
@@ -272,6 +303,7 @@ class Gemini {
     const turn = this.turn;
     // Never let a frame, a greeting or a late response initiate desktop input.
     if (!turn) return;
+    if (e.transcript && this.streaming) this.expect(turn, e.transcript);
     if (e.delta) {
       turn.reply += e.delta;
       this.status(turn.reply);
@@ -291,6 +323,7 @@ class Gemini {
         return;
       }
       if (turn.pending) return;
+      turn.controller.abort();
       this.turn = null;
       clearTimeout(this.timer);
       this.done(turn.reply.trim() || "Done");
@@ -305,6 +338,8 @@ class Gemini {
   }
   async execute(turn, calls) {
     if (calls.every((c) => this.seen.has(c.id))) return;
+    const single = !!(turn.builtin || turn.target);
+    if (single && turn.pending) return;
     if (turn.pending || turn.rounds + calls.length > 20)
       throw Error("Paused. Ask to continue.");
     const ids = new Set();
@@ -322,6 +357,16 @@ class Gemini {
     });
     if (!this.screen.previous)
       throw Error("Waiting for a screen image. Retry your request.");
+    if (single) {
+      const first = batches[0][0];
+      if (turn.builtin) {
+        if (first.action !== turn.builtin.action)
+          throw Error("Action did not match the spoken command.");
+        batches[0] = validate([turn.builtin]);
+      } else if (!["label", "box"].includes(first.action)) {
+        throw Error("A pointing request can only draw a marker.");
+      } else batches[0] = [first];
+    }
     // Live providers can retry an action with a new call ID before the
     // updated screen arrives. Don't apply an identical input twice.
     const repeat =
@@ -343,15 +388,37 @@ class Gemini {
     const results = [];
     try {
       for (const [i, steps] of batches.entries()) {
-        const output = repeat
+        const skip = repeat || (i > 0 && single);
+        let input = steps;
+        if (!skip && turn.target && turn.reading) {
+          const point = await turn.reading;
+          if (this.turn !== turn) return;
+          if (point)
+            input = validate([
+              { action: "label", text: turn.target, ...point },
+            ]);
+        }
+        const output = skip
           ? "This action already ran. The duplicate was skipped. Stop and wait for a new request."
-          : await this.act(steps);
+          : await this.act(input);
         if (this.turn !== turn) return;
         results.push({
           id: calls[i].id,
           name: "desktop",
           response: { output: output || "Executed" },
         });
+      }
+      // The app already knows when an exact one-step request is complete.
+      // Acknowledge it without asking the model to act or narrate again.
+      if (single) {
+        for (const message of this.wire.results(results, null, true))
+          this.send(message);
+        this.turn = null;
+        turn.controller.abort();
+        clearTimeout(this.timer);
+        this.done(turn.target ? "Marked · " + turn.target : "Done");
+        this.renewIfIdle();
+        return;
       }
       this.arm();
       const data = await this.screen.update(this.direct);
@@ -366,12 +433,14 @@ class Gemini {
   }
   barge() {
     if (!this.turn) return;
+    this.turn.controller.abort();
     this.turn = null;
     clearTimeout(this.timer);
     this.cancel();
     this.done("Listening…");
   }
   interrupt() {
+    this.turn?.controller.abort();
     this.cancel();
     if (this.turn || this.speaking) {
       this.turn = null;
@@ -395,6 +464,7 @@ class Gemini {
     this.finishConnect = null;
   }
   close() {
+    this.turn?.controller.abort();
     this.closed = true;
     this.turn = null;
     this.disconnect();

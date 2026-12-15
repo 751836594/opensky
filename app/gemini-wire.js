@@ -67,9 +67,10 @@ function google(key, model, preferences) {
         },
       },
     ],
-    results: (calls, data) => {
-      const last = calls.at(-1);
-      last.parts = [{ inlineData: { mimeType: "image/jpeg", data } }];
+    results: (calls, data, finished = false) => {
+      if (finished) for (const call of calls) call.scheduling = "SILENT";
+      else
+        calls.at(-1).parts = [{ inlineData: { mimeType: "image/jpeg", data } }];
       return [{ toolResponse: { functionResponses: calls } }];
     },
     read(e) {
@@ -82,6 +83,7 @@ function google(key, model, preferences) {
         spoken:
           e.voiceActivity?.type === "ACTIVITY_END" ||
           !!content?.inputTranscription?.text?.trim(),
+        transcript: content?.inputTranscription?.text,
         interrupted: content?.interrupted,
         cancelled: e.toolCallCancellation?.ids,
         delta: content?.outputTranscription?.text,
@@ -127,7 +129,7 @@ function router(key, model, preferences) {
         image_url: "data:image/jpeg;base64," + data,
       }),
     text: (text) => [message({ type: "input_text", text }), respond],
-    results: (calls) => [
+    results: (calls, _data, finished = false) => [
       ...calls.map((c) =>
         item({
           type: "function_call_output",
@@ -135,7 +137,7 @@ function router(key, model, preferences) {
           output: c.response.output,
         }),
       ),
-      respond,
+      ...(finished ? [] : [respond]),
     ],
     read(e) {
       switch (e.type) {
@@ -148,7 +150,7 @@ function router(key, model, preferences) {
         case "input_audio_buffer.speech_stopped":
           return { spoken: true };
         case "conversation.item.input_audio_transcription.completed":
-          return { spoken: !!e.transcript?.trim() };
+          return { spoken: !!e.transcript?.trim(), transcript: e.transcript };
         case "response.output_audio_transcript.delta":
         case "response.output_text.delta":
           return { delta: e.delta };

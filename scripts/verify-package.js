@@ -27,6 +27,15 @@ module.exports = async ({
     throw Error(
       "Unexpected package contents: " + (extra || "missing app/main.js"),
     );
+  for (const file of [
+    "/app/label-worker.js",
+    "/node_modules/tesseract-wasm/dist/tesseract-core.wasm",
+    "/node_modules/tesseract-wasm/dist/tesseract-core-fallback.wasm",
+    "/node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz",
+  ]) {
+    if (!entries.includes(file))
+      throw Error("Missing local label reader file: " + file);
+  }
   if (electronPlatformName === "linux") return;
   const name = "koffi-" + electronPlatformName + "-" + cpu;
   if (

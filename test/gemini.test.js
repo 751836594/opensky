@@ -348,7 +348,7 @@ test("Gemini streams an answer to the bar before waiting for the audio turn to e
 test("a fresh tool ID cannot repeat a desktop input within a turn, but the next request can", async (t) => {
   const { bot, actions, answers } = setup(t);
   const ws = await start(bot);
-  await bot.ask("Scroll down");
+  await bot.ask("Show the next paragraph");
   const scroll = async (id, step) => {
     ws.message({
       toolCall: {
@@ -372,4 +372,134 @@ test("a fresh tool ID cannot repeat a desktop input within a turn, but the next 
   await bot.ask("Scroll down again");
   await scroll("d", step);
   assert.equal(actions.length, 2);
+});
+
+test("a final scroll transcript corrects direction, then closes the turn without a second input", async (t) => {
+  const { bot, actions, answers } = setup(t);
+  const ws = await start(bot);
+  bot.audio(Buffer.alloc(640));
+  await flush();
+  ws.message({ serverContent: { inputTranscription: { text: "Scroll up." } } });
+  ws.message({ voiceActivity: { type: "ACTIVITY_END" } });
+  assert.equal(actions.length, 0);
+  const scroll = {
+    name: "desktop",
+    id: "scroll",
+    args: {
+      steps: [
+        { action: "scroll", dy: 600 },
+        { action: "press", text: "space" },
+      ],
+    },
+  };
+  ws.message({ toolCall: { functionCalls: [scroll] } });
+  await flush();
+  assert.deepEqual(actions, [[{ action: "scroll", dy: -600 }]]);
+  assert.deepEqual(answers, ["Done"]);
+  assert.equal(
+    ws.sent.at(-1).toolResponse.functionResponses[0].scheduling,
+    "SILENT",
+  );
+  ws.message({ toolCall: { functionCalls: [{ ...scroll, id: "later" }] } });
+  assert.equal(actions.length, 1);
+});
+
+test("exact OpenRouter voice actions return a result without another response request", async (t) => {
+  const { bot, actions } = setup(t, "routerlive");
+  const ws = await start(bot);
+  bot.audio(Buffer.alloc(960));
+  await flush();
+  ws.message({
+    type: "conversation.item.input_audio_transcription.completed",
+    transcript: "Press space.",
+  });
+  ws.message({
+    type: "response.done",
+    response: {
+      status: "completed",
+      output: [
+        {
+          type: "function_call",
+          name: "desktop",
+          status: "completed",
+          call_id: "abc",
+          arguments: JSON.stringify({
+            steps: [{ action: "press", text: "enter" }],
+          }),
+        },
+      ],
+    },
+  });
+  await flush();
+  assert.deepEqual(actions, [[{ action: "press", text: "space" }]]);
+  assert.equal(ws.sent.at(-1).item.type, "function_call_output");
+  assert(!ws.sent.some((e) => e.type === "response.create"));
+});
+
+test("the label reader can relocate a mark but cannot authorize a click", async (t) => {
+  const { bot, actions, errors } = setup(t, "gemini", {
+    findLabel: async (frame, target) => {
+      assert.equal(frame, blue);
+      assert.equal(target, "Play button");
+      return { x: 400, y: 700 };
+    },
+  });
+  const ws = await start(bot);
+  await bot.ask("Point to the Play button.");
+  ws.message({ toolCall: { functionCalls: [call] } });
+  await flush();
+  assert.deepEqual(actions, [
+    [{ action: "label", text: "Play button", x: 400, y: 700 }],
+  ]);
+  await bot.ask("Point to the Play button.");
+  ws.message({
+    toolCall: {
+      functionCalls: [
+        {
+          ...call,
+          id: "two",
+          args: { steps: [{ action: "click", x: 500, y: 500 }] },
+        },
+      ],
+    },
+  });
+  await flush();
+  assert.equal(actions.length, 1);
+  assert.match(errors[0], /pointing request/);
+});
+
+test("Stop while checking a label prevents a late mark", async (t) => {
+  let release, signal;
+  const { bot, actions } = setup(t, "gemini", {
+    findLabel: (image, text, abort) => {
+      signal = abort;
+      return new Promise((resolve) => {
+        release = resolve;
+      });
+    },
+  });
+  const ws = await start(bot);
+  await bot.ask("Point to the Play button.");
+  ws.message({ toolCall: { functionCalls: [call] } });
+  bot.close();
+  assert(signal.aborted);
+  release({ x: 345, y: 123 });
+  await flush();
+  assert.equal(actions.length, 0);
+});
+
+test("only unique, confident, whole lines can refine a label", () => {
+  const { matchLabel } = require("../app/pointing");
+  const word = {
+    text: "Pause",
+    confidence: 0.91,
+    flags: 3,
+    rect: { left: 5, right: 25, top: 30, bottom: 50 },
+  };
+  const find = (words) => matchLabel(words, "the pause button", 100, 200);
+  assert.deepEqual(find([word]), { x: 150, y: 200 });
+  assert.equal(find([word, word]), null);
+  assert.equal(find([{ ...word, confidence: 0.3 }]), null);
+  assert.equal(find([{ ...word, flags: 1, text: "Press" }, word]), null);
+  assert.equal(find([{ ...word, text: "Paused" }]), null);
 });

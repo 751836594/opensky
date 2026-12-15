@@ -20,7 +20,7 @@ Opensky checks the model’s local metadata and vision support before sending an
 
 For fast responses, keep Qwen4 in memory if it fits. In the latest Studio source the 10 GB Memory Saver preset can also read screenshots with compatible Qwen4 weights. It was much slower on my Mac. The 5 GB preset is for text. With Studio 0.6.0, switch Memory Saver off for images.
 
-## Add voice to either connection
+## Add voice with Whisper
 
 I added two optional servers to the [Studio source tree](https://github.com/saadkamal/monstarx-studio/blob/main/docs/opensky.md). You can run either from a terminal without installing the Studio desktop app. They’re separate from the Studio 0.6.0 downloads. For the setup scripts you’ll need Node.js 22.18+ or 24, CMake, a C++ toolchain, curl and tar. I tested the builds on Apple silicon. Windows and Linux builds of these helpers are experimental.
 
@@ -31,7 +31,7 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-The first command after `cd` builds whisper.cpp and downloads the English `base.en` model, about 148 MB. Leave the server running. Refresh your local connection in Opensky and look for **Voice**. Allow microphone access and say “scroll down” in a test window. When the transcript matches a built-in command, Opensky skips the screenshot and the vision model. Other requests go to the selected local vision model.
+The first command after `cd` builds whisper.cpp and downloads the English `base.en` model, about 148 MB. Leave the server running. In Opensky, open **Settings → Connection**, select Ollama, MonstarX Studio or Vercel AI Gateway and choose **Refresh**. Look for **Voice enabled**. Allow microphone access and say “scroll down” in a test window. When the transcript matches a built-in command, Opensky skips the screenshot and the vision model. With Ollama and Studio, other requests go to the selected local vision model. With Vercel AI Gateway, the transcript and screenshot go to Vercel and the selected model provider. The microphone audio stays on your computer.
 
 Whisper can mishear you. A spoken command can click or type as soon as it’s recognized. Stay at the keyboard and use **Stop** to end listening.
 
