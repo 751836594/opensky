@@ -18,17 +18,23 @@ function permissions(
   env = process.env,
   has = available,
 ) {
-  if (platform === "darwin")
+  if (platform === "darwin") {
+    const mic = system.getMediaAccessStatus("microphone");
     return {
       input: system.isTrustedAccessibilityClient(false) ? "ready" : "allow",
       screen:
         system.getMediaAccessStatus("screen") === "granted" ? "ready" : "allow",
       mic:
-        system.getMediaAccessStatus("microphone") === "granted"
+        mic === "granted"
           ? "ready"
-          : "allow",
+          : mic === "denied"
+            ? "settings"
+            : mic === "restricted"
+              ? "restricted"
+              : "allow",
       detail: "Allow Accessibility to click and type.",
     };
+  }
   if (platform === "win32")
     return {
       input: "ready",
@@ -55,4 +61,18 @@ function permissions(
       hypr && !has("grim") ? "Install grim to capture your display." : null,
   };
 }
-module.exports = { permissions };
+// macOS shows the native prompt once per app identity. After a denial
+// only the user can change the switch in Privacy & Security.
+async function requestMicrophone(system, openSettings) {
+  const status = system.getMediaAccessStatus("microphone");
+  if (status === "granted") return;
+  if (status === "restricted")
+    throw Error("Microphone access is restricted by this Mac’s policy.");
+  if (status !== "denied" && (await system.askForMediaAccess("microphone")))
+    return;
+  if (status === "denied" && openSettings) await openSettings();
+  throw Error(
+    "Turn on Opensky in System Settings → Privacy & Security → Microphone. Then quit and reopen Opensky.",
+  );
+}
+module.exports = { permissions, requestMicrophone };

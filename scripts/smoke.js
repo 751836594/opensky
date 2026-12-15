@@ -220,7 +220,7 @@ app
         assert.equal(await run("modelId()"), "Qwen Local+adapter");
         await run('$("language").value="ig";$("language").onchange()');
         await check(
-          '!canSpeak() && $("micRow").hidden && $("languageHint").textContent.includes("Text only")',
+          '!canSpeak() && !$("micRow").hidden && $("languageHint").textContent.includes("Text only")',
         );
         await run('$("language").value="ar";$("language").onchange()');
         await check(
@@ -276,6 +276,13 @@ app
     assert(proof[2] > 100);
     // Route a synthetic screenshot through the real command without replacing
     // the user's clipboard. Verify the PNG carried by Electron's ClipboardItem.
+    // This test records a canvas. Keep actual pointer and keyboard activity
+    // on the developer's desktop out of this isolated media check.
+    const { screen } = require("electron");
+    const originalCursor = screen.getCursorScreenPoint;
+    const driver =
+      process.platform === "linux" ? null : require("../app/native");
+    const originalTyping = driver?.typing;
     const originalWrite = clipboard.write;
     let items;
     const intercept = async (entries) => {
@@ -283,6 +290,8 @@ app
     };
     try {
       assert.equal(typeof originalWrite, "function");
+      screen.getCursorScreenPoint = () => ({ x: 1, y: 1 });
+      if (driver) driver.typing = () => false;
       clipboard.write = intercept;
       assert.equal(clipboard.write, intercept);
       bar.hide();
@@ -295,6 +304,8 @@ app
         height: 1080,
       });
     } finally {
+      screen.getCursorScreenPoint = originalCursor;
+      if (driver) driver.typing = originalTyping;
       clipboard.write = originalWrite;
       bar.showInactive();
     }
@@ -339,6 +350,32 @@ app
       await check("!voice && !stream && !context");
     }
     console.log("Gemini Live indicators, PCM rates and Stop passed");
+    ipcMain.removeHandler("permissions");
+    let mic = "allow";
+    let prompts = 0;
+    ipcMain.handle("permissions", (_, action) => {
+      if (action === "mic") {
+        prompts++;
+        mic = "ready";
+      }
+      return { input: "ready", screen: "ready", mic, detail: "Test device" };
+    });
+    await run(
+      'prefs.platform="darwin"; $("settings").hidden=false; tabs("Permissions")',
+    );
+    await check(
+      '!$("micRow").hidden && $("micPerm").textContent.includes("Allow")',
+    );
+    await run('$("checkAll").click()');
+    await check('$("micPerm").textContent.includes("Ready")');
+    assert.equal(prompts, 1);
+    mic = "settings";
+    await run('window.dispatchEvent(new Event("focus"))');
+    await check(
+      '$("micPerm").textContent.includes("Settings") && !$("micPerm").disabled',
+    );
+    assert.equal(prompts, 1);
+    console.log("Microphone permission request and revocation refresh passed");
     console.log("Synthetic capture, crop and recording passed");
     app.exit(process.exitCode || 0);
   })

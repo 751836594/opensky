@@ -7,6 +7,14 @@ trap 'rm -rf "$work"' EXIT
 ditto -x -k "$archive" "$work"
 app="$work/Opensky.app"
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = app.opensky.desktop
+test -n "$(/usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' "$app/Contents/Info.plist")"
+for target in "$app" "$app/Contents/Frameworks/Opensky Helper.app" "$app/Contents/Frameworks/Opensky Helper (Renderer).app"; do
+  codesign --display --entitlements - --xml "$target" > "$work/entitlements.plist"
+  test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.device.audio-input' "$work/entitlements.plist")" = true || {
+    echo "Missing microphone entitlement in $target" >&2
+    exit 1
+  }
+done
 codesign --verify --deep --strict --verbose=1 "$app"
 signature=$(codesign --display --verbose=4 "$app" 2>&1)
 grep -F 'Authority=Developer ID Application:' <<< "$signature"

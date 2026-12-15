@@ -45,7 +45,7 @@ const {
   liveModels,
   defaults,
 } = require("./providers");
-const { permissions } = require("./permissions");
+const { permissions, requestMicrophone } = require("./permissions");
 const { Visibility } = require("./visibility");
 let visibility;
 const provider = () => config.provider || availableKey(config) || "chatgpt";
@@ -156,7 +156,11 @@ ipcMain.handle("routerModels", async () => {
   routerList = await catalog();
   return routerList;
 });
-ipcMain.handle("permissions", (_, action) => {
+const openMicrophone = () =>
+  shell.openExternal(
+    "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",
+  );
+ipcMain.handle("permissions", async (_, action) => {
   if (action === "input" && mac) {
     systemPreferences.isTrustedAccessibilityClient(true);
     if (!systemPreferences.isTrustedAccessibilityClient(false))
@@ -169,9 +173,7 @@ ipcMain.handle("permissions", (_, action) => {
       "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
     );
   if (action === "mic" && mac)
-    shell.openExternal(
-      "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",
-    );
+    await requestMicrophone(systemPreferences, openMicrophone);
   if (action === "mic" && process.platform === "win32")
     shell.openExternal("ms-settings:privacy-microphone");
   if (action === "help" && linux)
@@ -494,7 +496,19 @@ async function act(steps, localOnly = false) {
       );
     }
     if (a === "scroll") await driver.scroll(s.dy);
-    if (a === "press") await driver.press(s.text);
+    if (a === "press") {
+      // Otherwise our global stop shortcut intercepts Escape before it
+      // reaches the active app (e.g. leaving a text box in Excalidraw).
+      const sendEscape =
+        s.text.trim().toLowerCase() === "escape" &&
+        globalShortcut.isRegistered("Escape");
+      if (sendEscape) globalShortcut.unregister("Escape");
+      try {
+        await driver.press(s.text);
+      } finally {
+        if (sendEscape && token === epoch && (busy || voice)) watchEscape();
+      }
+    }
     if (a === "type") {
       for (const chunk of linux ? [s.text] : s.text.match(/.{1,60}/gsu)) {
         await check();
@@ -635,7 +649,7 @@ ipcMain.on("hide", () => {
 ipcMain.on("audio", (_, bytes) => {
   if (voice) live?.audio(bytes);
 });
-ipcMain.handle("voice", async () => {
+ipcMain.handle("voice", async (_, automatic = false) => {
   const requested = epoch;
   if (
     ["studio", "ollama", "vercel"].includes(provider()) &&
@@ -646,6 +660,12 @@ ipcMain.handle("voice", async () => {
     );
   if (provider() === "api" && !apiKey())
     throw Error("Add an OpenAI API key in Settings first.");
+  if (mac)
+    await requestMicrophone(
+      systemPreferences,
+      automatic ? null : openMicrophone,
+    );
+  if (requested !== epoch) return;
   let client;
   try {
     client = connect();
@@ -653,8 +673,6 @@ ipcMain.handle("voice", async () => {
     if (provider() === "chatgpt") ui("reconnect");
     throw e;
   }
-  if (mac && !(await systemPreferences.askForMediaAccess("microphone")))
-    throw Error("Allow microphone access in System Settings.");
   if (requested !== epoch) return;
   if (client.voiceReady) {
     watchEscape();

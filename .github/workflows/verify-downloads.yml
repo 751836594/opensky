@@ -8,12 +8,44 @@ on:
         description: Published tag, e.g. v0.6.0
         required: true
         type: string
+      platform:
+        description: Downloads to verify
+        type: choice
+        options: [both, mac, windows]
+        default: both
 
 permissions:
   contents: read
 
 jobs:
+  mac:
+    if: (github.event_name == 'workflow_dispatch' && inputs.platform != 'windows') || contains(join(github.event.release.assets.*.name, ','), '-mac-arm64.')
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify Mac checksums, signatures, microphone access and notarization
+        env:
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          cd "$RUNNER_TEMP"
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
+          prefix="Opensky-${TAG#v}-mac-arm64"
+          for asset in SHA256SUMS "$prefix.zip" "$prefix.dmg"; do
+            curl --fail --silent --show-error --location --retry 3 "$base/$asset" -o "$asset"
+          done
+          for file in "$prefix.zip" "$prefix.dmg"; do
+            grep -F "  $file" SHA256SUMS | shasum -a 256 -c -
+          done
+          bash "$GITHUB_WORKSPACE/scripts/verify-mac.sh" "$prefix.zip"
+          codesign --verify --strict "$prefix.dmg"
+          xcrun stapler validate "$prefix.dmg"
   windows:
+    if: (github.event_name == 'workflow_dispatch' && inputs.platform != 'mac') || contains(join(github.event.release.assets.*.name, ','), '-win-x64-Setup.exe')
     runs-on: windows-latest
     timeout-minutes: 10
     steps:

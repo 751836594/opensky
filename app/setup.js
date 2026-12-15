@@ -160,7 +160,10 @@ function refreshVoice() {
     : canSpeak()
       ? "Voice + screen"
       : "Text + screen";
-  $("voiceOptions").hidden = $("micRow").hidden = !canSpeak();
+  $("voiceOptions").hidden = !canSpeak();
+  $("micDetail").textContent = canSpeak()
+    ? "Allow voice commands. Optional for typing."
+    : "You can check access now. Choose a voice model or enable local speech to listen.";
   $("voiceNote").textContent =
     selected() === "minicpm"
       ? "Starts streaming mic audio and screen images to the local MiniCPM server when Opensky opens."
@@ -356,6 +359,10 @@ $("remove").onclick = () => {
   $("key").placeholder = "Key will be removed on save";
   $("remove").hidden = true;
 };
+function isReady(name, state) {
+  // Never let an old successful media test mask a macOS grant that was revoked.
+  return state === "ready" || (state === "test" && tested.has(name));
+}
 async function refreshPermissions() {
   const p = await sky.invoke("permissions");
   prefs.permissions = p;
@@ -365,21 +372,29 @@ async function refreshPermissions() {
   $("screenDetail").textContent =
     p.screenDetail || "Read your screen to locate controls.";
   for (const name of ["input", "screen", "mic"]) {
-    const ready = p[name] === "ready" || tested.has(name);
+    const ready = isReady(name, p[name]);
     const button = $(name + "Perm");
-    button.disabled = ready || checking;
+    button.disabled = ready || checking || p[name] === "restricted";
     button.textContent = ready
       ? "✓ Ready"
-      : p[name] === "help"
-        ? "Setup ↗"
-        : p[name] === "allow"
-          ? "Allow ↗"
-          : "Test";
+      : p[name] === "settings"
+        ? "Settings ↗"
+        : p[name] === "restricted"
+          ? "Restricted"
+          : p[name] === "help"
+            ? "Setup ↗"
+            : p[name] === "allow"
+              ? "Allow ↗"
+              : "Test";
   }
 }
 async function checkPermission(name) {
   if (prefs.permissions[name] === "help") {
     await sky.invoke("permissions", "help");
+    return;
+  }
+  if (name === "mic" && prefs.platform === "darwin") {
+    await sky.invoke("permissions", "mic");
     return;
   }
   if (name === "input") {
@@ -429,12 +444,7 @@ async function checkAccess(names) {
     await refreshPermissions();
     for (const name of names) {
       if ($("settings").hidden) break;
-      if (
-        prefs.permissions[name] === "ready" ||
-        tested.has(name) ||
-        (name === "mic" && !canSpeak())
-      )
-        continue;
+      if (isReady(name, prefs.permissions[name])) continue;
       if (prefs.permissions[name] === "help" && names.length > 1) {
         errors.push(
           name === "input"
@@ -463,7 +473,10 @@ for (const name of ["input", "screen", "mic"])
   $(name + "Perm").onclick = () => checkAccess([name]);
 $("checkAll").onclick = () => checkAccess(["input", "screen", "mic"]);
 window.addEventListener("focus", () => {
-  if (page === "Permissions" && !$("settings").hidden) refreshPermissions();
+  if (page === "Permissions" && !$("settings").hidden && !checking) {
+    tested.clear();
+    refreshPermissions();
+  }
 });
 function closeSettings() {
   generation++;
@@ -476,6 +489,7 @@ function closeSettings() {
 async function openSettings(saved, reconnect = false) {
   sky.send("stop");
   prefs = saved || (await sky.invoke("settings"));
+  tested.clear();
   first = !prefs.onboarded;
   $("title").textContent = first ? "Welcome to Opensky" : "Opensky settings";
   $("subtitle").textContent = first
@@ -562,7 +576,7 @@ sky
       return;
     }
     displayModel(saved.provider, saved.models[saved.provider]);
-    if (saved.autoListen) await beginVoice();
+    if (saved.autoListen) await beginVoice(true);
     else if (saved.provider === "chatgpt") sky.send("warm");
   })
   .catch(fail);

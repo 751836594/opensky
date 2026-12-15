@@ -1,7 +1,7 @@
 {
   "name": "opensky",
   "productName": "Opensky",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "description": "Control your desktop by voice or text",
   "author": "Saad Kamal and Opensky contributors",
@@ -38,6 +38,8 @@
         "dmg"
       ],
       "hardenedRuntime": true,
+      "entitlements": "packaging/entitlements.mac.plist",
+      "entitlementsInherit": "packaging/entitlements.mac.plist",
       "signIgnore": [
         "\\.(pak|bin|dat|car|asar|icns)$"
       ],

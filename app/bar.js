@@ -79,9 +79,9 @@ function reset() {
   voice = busy = false;
   refresh();
 }
-async function startVoice() {
+async function startVoice(automatic) {
   const v = version;
-  const session = await sky.invoke("voice");
+  const session = await sky.invoke("voice", automatic);
   if (v !== version || !session) return;
   voice = true;
   refresh();
@@ -120,13 +120,13 @@ $("command").onsubmit = async (e) => {
   } else if (voice) sky.send("stop");
   else await beginVoice();
 };
-async function beginVoice() {
+async function beginVoice(automatic = false) {
   try {
     if (!prefs?.onboarded) {
       await openSettings();
       return;
     }
-    await startVoice();
+    await startVoice(automatic);
   } catch (e) {
     sky.send("stop");
     setTimeout(() => fail(e), 60);

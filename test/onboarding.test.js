@@ -9,7 +9,7 @@ const {
   routerModels,
   codexModels,
 } = require("../app/providers");
-const { permissions } = require("../app/permissions");
+const { permissions, requestMicrophone } = require("../app/permissions");
 const { Visibility } = require("../app/visibility");
 const { OpenRouter } = require("../app/openrouter");
 test("Gemini 4 defaults respect explicit model choices and provider credentials", () => {
@@ -126,7 +126,7 @@ test("permission checks represent the active OS and missing Omarchy tools", () =
   });
   assert.deepEqual(
     [mac.input, mac.screen, mac.mic],
-    ["allow", "ready", "allow"],
+    ["allow", "ready", "settings"],
   );
   const win = permissions("win32");
   assert.deepEqual([win.input, win.screen, win.mic], ["ready", "test", "test"]);
@@ -245,4 +245,57 @@ test("voice preparation overlaps the pause without submitting partial speech", (
   assert(!events.includes("submit"));
   push(1, 0);
   assert.equal(events.at(-1), "submit");
+});
+
+test("macOS requests the microphone once and respects each permission state", async () => {
+  const prompts = [];
+  const settings = [];
+  let status = "not-determined";
+  const system = {
+    getMediaAccessStatus(name) {
+      assert.equal(name, "microphone");
+      return status;
+    },
+    async askForMediaAccess(name) {
+      prompts.push(name);
+      return status === "not-determined";
+    },
+  };
+  const open = () => settings.push("open");
+  await requestMicrophone(system, open);
+  status = "granted";
+  await requestMicrophone(system, open);
+  status = "restricted";
+  await assert.rejects(requestMicrophone(system, open), /restricted/);
+  status = "denied";
+  await assert.rejects(requestMicrophone(system), /Privacy & Security/);
+  assert.deepEqual(settings, []);
+  await assert.rejects(requestMicrophone(system, open), /Microphone/);
+  assert.deepEqual(settings, ["open"]);
+  assert.deepEqual(prompts, ["microphone"]);
+});
+
+test("declining the native prompt does not bounce the user into Settings", async () => {
+  const system = {
+    getMediaAccessStatus: () => "not-determined",
+    askForMediaAccess: async () => false,
+  };
+  await assert.rejects(
+    requestMicrophone(system, assert.fail),
+    /Privacy & Security/,
+  );
+});
+
+test("Mac builds include microphone usage text and an audio-input entitlement for app and helpers", () => {
+  const { readFileSync } = require("node:fs");
+  const { join } = require("node:path");
+  const { mac } = require("../package.json").build;
+  assert.ok(mac.extendInfo.NSMicrophoneUsageDescription);
+  for (const file of [mac.entitlements, mac.entitlementsInherit]) {
+    const plist = readFileSync(join(__dirname, "..", file), "utf8");
+    assert.match(
+      plist,
+      /<key>com\.apple\.security\.device\.audio-input<\/key>\s*<true\s*\/>/,
+    );
+  }
 });
