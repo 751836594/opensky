@@ -14,16 +14,16 @@ Opensky は macOS、Windows、Linux のデスクトップを音声やテキス�
 
 macOS · Linux · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-Windows · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+Windows · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-Mac と Linux では **Language**、**Vercel AI Gateway**、新しいショートカットを使える 0.6.2 を選んでください。Mac ではマイクも使えます。Windows の配布版は 0.6.0 です。Windows で新機能を使うには[ソースからビルド](#build-from-source)してください。
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 **Settings → Preferences → Check for Updates** またはトレイで更新を確認できます。**Check GitHub daily for updates** を有効にすると GitHub を毎日確認します。Mac 版と Linux の AppImage 版ではアプリからインストールでき、`tar.gz` 版は手動で更新します。
 
 | OS | ダウンロード | インストール |
 | --- | --- | --- |
 | macOS · Apple Silicon · 0.6.2 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | DMG を開き、Opensky を **Applications** にドラッグします。 |
-| Windows · x64 · 0.6.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | セットアップを実行します。ZIP の場合はフォルダー全体を展開し、`Opensky.exe` を開きます。 |
+| Windows · x64 · 0.6.3 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | セットアップを実行します。ZIP の場合はフォルダー全体を展開し、`Opensky.exe` を開きます。 |
 | Linux · x64 · 0.6.2 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | AppImage の場合 `chmod +x Opensky-0.6.2-linux-x64.AppImage && ./Opensky-0.6.2-linux-x64.AppImage`. **tar.gz** · [デスクトップ用ツール](../linux.md)を導入し、展開したフォルダーで `./opensky` を実行します。 |
 
 Mac と Windows の配布物は署名済みです。Mac のアプリとディスクイメージは Apple の公証も済んでいます。X11 では `xdotool` が必要です。Omarchy / Hyprland の対応は実験段階で、有効なディスプレイは 1 台にしてください。
@@ -57,7 +57,7 @@ Mac では **Settings → Permissions → Microphone → Allow** を選択しま
 
 ### 日本語で使う
 
-Mac・Linux 版 0.6.2 または[ソース版](#build-from-source)では **Settings → Connection → Language** の **Automatic** で言語を切り替えながら使えます。日本語を選ぶと短い発話と返答の言語を指定できます。`下にスクロールして` · `上にスクロール` · `電卓を開いて` · `ブラウザを開いて` を文字で入力するとモデルを呼ばずに実行できます。音声の対応言語は接続先により異なります。
+**Settings → Connection → Language** の **Automatic** で言語を切り替えながら使えます。日本語を選ぶと短い発話と返答の言語を指定できます。`下にスクロールして` · `上にスクロール` · `電卓を開いて` · `ブラウザを開いて` を文字で入力するとモデルを呼ばずに実行できます。音声の対応言語は接続先により異なります。
 
 [**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
@@ -82,7 +82,7 @@ macOS でサンプルデータを表示しています。権限チェックは O
 | Gemini Live · Google AI Studio | `gemini-4-live` が既定です。音声と画面を連続送信し、返答をバーに表示します。テキストのみでは必要なときに画像を送ります。 | [Google AI Studio](https://aistudio.google.com/apikey) |
 | Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
 | OpenAI API · Realtime | `gpt-realtime-2.1` が既定です。短い指示には mini も選べます。発話開始時と、発話後に画面が変わっていればその時点の画像を送ります。ChatGPT とは別課金です。 | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | テキストと必要に応じた画像を送信します。既定は上位料金の `google/gemini-4-neon-fast` です。画像とツール呼び出しに対応するモデルか独自の `provider/model` を選べます。音声は Whisper で文字起こしし、テキストと画像が Vercel とモデル提供元に渡ります。Mac・Linux 版 0.6.2 またはソース版が必要です。 | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
+| Vercel AI Gateway | テキストと必要に応じた画像を送信します。既定は上位料金の `google/gemini-4-neon-fast` です。画像とツール呼び出しに対応するモデルか独自の `provider/model` を選べます。音声は Whisper で文字起こしし、テキストと画像が Vercel とモデル提供元に渡ります。 | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
 | OpenRouter API | 既定は利用可能なら `google/gemini-4-neon` です。画像とツール呼び出しに対応するモデルを選びます。音声には **Voice** を確認してください。 | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
 | Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
 | MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |

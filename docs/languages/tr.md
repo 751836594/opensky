@@ -11,17 +11,17 @@ Opensky macOS, Windows ve Linux’ta uygulama açabilir, farklı pencerelerde t�
 ## İndirme
 
 - macOS / Linux · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS) · [Linux / Omarchy](../linux.md)
-- Windows · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS)
+- Windows · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS)
 
 | İşletim sistemi | İndirme | Kurulum |
 | --- | --- | --- |
 | macOS · Apple Silicon · 0.6.2 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | DMG dosyasını açıp Opensky’ı **Applications** klasörüne sürükleyin. |
-| Windows · x64 · 0.6.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | `Setup.exe` dosyasını çalıştırın. ZIP kullanırsanız klasörün tamamını çıkarıp `Opensky.exe` dosyasını açın. |
+| Windows · x64 · 0.6.3 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | `Setup.exe` dosyasını çalıştırın. ZIP kullanırsanız klasörün tamamını çıkarıp `Opensky.exe` dosyasını açın. |
 | Linux · x64 · 0.6.2 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | [Gerekli masaüstü araçlarını](../linux.md) kurun. Arşivi açıp `./opensky` komutunu çalıştırın. AppImage’ı çalıştırmak için (`chmod +x Opensky-0.6.2-linux-x64.AppImage && ./Opensky-0.6.2-linux-x64.AppImage`). |
 
 Mac ve Windows paketleri imzalıdır. Mac uygulaması ve disk görüntüsü Apple tarafından noter onayından geçirilmiştir. X11’de `xdotool` kullanılır. Omarchy’de paneli yüzer yapmak ve kısayol atamak için Hyprland kılavuzunu izleyin. Deneysel Hyprland desteği tek etkin ekran gerektirir.
 
-Mac ve Linux için 0.6.2 paketleri **Language** ayarını ve **Vercel AI Gateway** bağlantısını içerir. Windows’ta bu özellikleri kullanmak için kaynak koddan derleyin.
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 **Settings → Preferences → Check for Updates** bölümünden veya sistem tepsisinden güncellemeleri denetleyin. Dilerseniz **Check GitHub daily for updates** seçeneğini açın. Mac ve Linux AppImage güncellemelerini uygulamadan yükleyebilirsiniz. tar.gz paketini elle güncelleyin.
 

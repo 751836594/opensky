@@ -16,17 +16,19 @@ Palūdziet Opensky parādīt videozvana mikrofona izslēgšanas pogu vai lejupie
 
 macOS / Linux · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-Windows · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+Windows · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Sistēma | Lejupielāde | Instalēšana |
 | --- | --- | --- |
 | macOS · Apple Silicon | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | Mac datorā atveriet DMG failu un ievelciet Opensky mapē **Applications**. |
-| Windows · x64 | [**Setup.exe**](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | Windows vidē palaidiet `Setup.exe`. Ja izmantojat ZIP, izpakojiet visu mapi un palaidiet `Opensky.exe`. |
+| Windows · x64 | [**Setup.exe**](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | Windows vidē palaidiet `Setup.exe`. Ja izmantojat ZIP, izpakojiet visu mapi un palaidiet `Opensky.exe`. |
 | Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | **AppImage** · `chmod +x Opensky-0.6.2-linux-x64.AppImage` → `./Opensky-0.6.2-linux-x64.AppImage` · **tar.gz** · Linux vidē instalējiet nepieciešamos rīkus, izpakojiet arhīvu un palaidiet `./opensky`. |
 
 Mac un Windows lejupielādes ir digitāli parakstītas. Apple ir pārbaudījis un apstiprinājis Mac lietotni un diska attēlu. X11 vidē instalējiet `xdotool`. Eksperimentālajam Hyprland atbalstam nepieciešams tikai viens aktīvs ekrāns. [Omarchy / Hyprland](../linux.md)
 
-Mac un Linux AppImage versijā izvēlieties **Check for Updates** sistēmas teknē vai sadaļā **Settings → Preferences**. Pēc izvēles pārbaudi GitHub var veikt ik dienu. Arhīvs tar.gz jāatjaunina manuāli. Windows vidē jaunajām iespējām izmantojiet pirmkodu.
+Windows, Mac un Linux AppImage versijā izvēlieties **Check for Updates** sistēmas teknē vai sadaļā **Settings → Preferences**. Pēc izvēles pārbaudi GitHub var veikt ik dienu. Arhīvs tar.gz jāatjaunina manuāli.
+
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Mac datorā izvēlieties **Settings → Permissions → Microphone → Allow**. Ja iepriekš atteicāt piekļuvi, ieslēdziet Opensky sadaļā **Privacy & Security → Microphone**, aizveriet un atkal atveriet lietotni.
 
@@ -89,7 +91,7 @@ Vispirms pārtrauciet kopīgošanu ar **Stop**. Ievadiet pa vienai komandai. Atp
 | `screenshot` | Aizstāj starpliktuves saturu ar ekrānuzņēmumu. |
 | `record 3` | Saglabā 1–15 sekunžu WebM video bez skaņas mapē Videos vai Movies. |
 
-Mac un Linux versijā 0.6.2 un no pirmkoda būvētajā lietotnē izmēģiniet arī šīs komandas angļu valodā. [`open downloads` · `next tab` · `zoom in` · `a little more`](../commands.md)
+Izmēģiniet arī šīs komandas angļu valodā. [`open downloads` · `next tab` · `zoom in` · `a little more`](../commands.md)
 
 <a id="models"></a>
 
@@ -101,7 +103,7 @@ Mac un Linux versijā 0.6.2 un no pirmkoda būvētajā lietotnē izmēģiniet ar
 | Gemini Live · Google AI Studio | [Google AI Studio](https://aistudio.google.com/apikey) · `gemini-4-live` | Pārraida audio un attēlus. Teksta režīmā attēlus nosūta pēc vajadzības. |
 | Gemini Live · OpenRouter | [OpenRouter](https://openrouter.ai/settings/keys) · `google/gemini-3.8-live` | Nepieciešama reāllaika piekļuve (alfa). |
 | OpenAI API · Realtime | [OpenAI](https://platform.openai.com/api-keys) · `gpt-realtime-2.1` | Runas laikā pārraida skaņu un ekrānuzņēmumus. Maksa ir atsevišķa no ChatGPT. |
-| Vercel AI Gateway | [Vercel](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) · `google/gemini-4-neon-fast` | Mac un Linux 0.6.2 vai pirmkods. Whisper apstrādā skaņu lokāli. Ja vajadzīgs modelis, nosūta atšifrējumu un ekrānuzņēmumu. Noklusējuma modelis ir dārgāks. |
+| Vercel AI Gateway | [Vercel](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) · `google/gemini-4-neon-fast` | Whisper apstrādā skaņu lokāli. Ja vajadzīgs modelis, nosūta atšifrējumu un ekrānuzņēmumu. Noklusējuma modelis ir dārgāks. |
 | OpenRouter API | [OpenRouter](https://openrouter.ai/settings/keys) · `google/gemini-4-neon` | Izvēlieties modeli ar attēlu un rīku atbalstu. Skaņai meklējiet **Voice**. |
 | [Ollama](https://ollama.com/download) | `127.0.0.1:11434` | Lokāls attēlu modelis, pēc izvēles ar Whisper. |
 | [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) | `127.0.0.1:8080` | Izmanto Studio ielādēto attēlu modeli. |

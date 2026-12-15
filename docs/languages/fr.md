@@ -16,17 +16,19 @@ Demandez à Opensky de vous montrer le bouton de coupure du micro lors d’un ap
 
 macOS / Linux · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-Windows · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+Windows · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Système | Téléchargement | Installation |
 | --- | --- | --- |
 | macOS · Apple Silicon | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | Sur Mac, glissez Opensky du DMG vers **Applications**. |
-| Windows · x64 | [**Setup.exe**](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | Sous Windows, lancez `Setup.exe`. Si vous choisissez le ZIP, extrayez tout le dossier avant d’ouvrir `Opensky.exe`. |
+| Windows · x64 | [**Setup.exe**](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | Sous Windows, lancez `Setup.exe`. Si vous choisissez le ZIP, extrayez tout le dossier avant d’ouvrir `Opensky.exe`. |
 | Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | **AppImage** · `chmod +x Opensky-0.6.2-linux-x64.AppImage` → `./Opensky-0.6.2-linux-x64.AppImage` · **tar.gz** · Sous Linux, installez les outils, décompressez l’archive et lancez `./opensky`. |
 
 Nous avons signé les fichiers pour Mac et Windows. Apple a notarié l’application Mac et l’image disque. Sous X11, installez `xdotool`. La prise en charge expérimentale de Hyprland exige un seul écran actif. [Omarchy / Hyprland](../linux.md)
 
-Sur Mac et avec l’AppImage Linux, choisissez **Check for Updates** dans la zone de notification ou dans **Settings → Preferences**. La vérification quotidienne sur GitHub est facultative. Mettez à jour le fichier tar.gz manuellement. Pour les nouveautés sous Windows, compilez les sources.
+Sous Windows, sur Mac et avec l’AppImage Linux, choisissez **Check for Updates** dans la zone de notification ou dans **Settings → Preferences**. La vérification quotidienne sur GitHub est facultative. Mettez à jour le fichier tar.gz manuellement.
+
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Sur Mac, ouvrez **Settings → Permissions → Microphone** et cliquez sur **Allow**. Si vous avez refusé l’accès, activez Opensky dans **Privacy & Security → Microphone**, quittez l’application et relancez-la.
 
@@ -89,7 +91,7 @@ Cliquez sur **Stop** pour terminer le partage en direct. Saisissez une commande 
 | `screenshot` | Remplace le contenu du presse-papiers par une capture d’écran. |
 | `record 3` | Enregistre une vidéo WebM sans son dans Vidéos ou Films, de 1 à 15 secondes. |
 
-Sur Mac et Linux à partir de la version 0.6.2, ou avec une compilation locale, essayez aussi ces commandes en anglais. [`open downloads` · `next tab` · `zoom in` · `a little more`](../commands.md)
+Essayez aussi ces commandes en anglais. [`open downloads` · `next tab` · `zoom in` · `a little more`](../commands.md)
 
 <a id="models"></a>
 
@@ -101,7 +103,7 @@ Sur Mac et Linux à partir de la version 0.6.2, ou avec une compilation locale, 
 | Gemini Live · Google AI Studio | [Google AI Studio](https://aistudio.google.com/apikey) · `gemini-4-live` | Transmet le son et l’image. En mode texte, les images sont envoyées à la demande. |
 | Gemini Live · OpenRouter | [OpenRouter](https://openrouter.ai/settings/keys) · `google/gemini-3.8-live` | Nécessite l’accès temps réel (alpha). |
 | OpenAI API · Realtime | [OpenAI](https://platform.openai.com/api-keys) · `gpt-realtime-2.1` | Audio en continu et captures pendant la parole. Facturation distincte de ChatGPT. |
-| Vercel AI Gateway | [Vercel](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) · `google/gemini-4-neon-fast` | Mac et Linux 0.6.2 ou compilation depuis les sources. Whisper traite l’audio localement. Si le modèle est sollicité, il reçoit la transcription et la capture. Le modèle par défaut coûte plus cher. |
+| Vercel AI Gateway | [Vercel](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) · `google/gemini-4-neon-fast` | Whisper traite l’audio localement. Si le modèle est sollicité, il reçoit la transcription et la capture. Le modèle par défaut coûte plus cher. |
 | OpenRouter API | [OpenRouter](https://openrouter.ai/settings/keys) · `google/gemini-4-neon` | Choisissez un modèle acceptant images et outils. Cherchez **Voice** pour le son. |
 | [Ollama](https://ollama.com/download) | `127.0.0.1:11434` | Modèle visuel local, Whisper en option. |
 | [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) | `127.0.0.1:8080` | Utilise le modèle visuel chargé dans Studio. |

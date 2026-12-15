@@ -14,16 +14,16 @@ Opensky 係個實驗性開源應用程式，可以用把聲或者打字操作 ma
 
 macOS · Linux · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-Windows · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+Windows · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-Mac 同 Linux 用 0.6.2，就有 **Language**、**Vercel AI Gateway** 同新快捷指令。Mac 版仲可以開咪高峰權限。Windows 安裝版仲係 0.6.0，想用新功能就要[用原始碼建置](#build-from-source)。
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 去 **Settings → Preferences → Check for Updates** 或者系統匣睇有冇更新。想每日去 GitHub 查，可以開 **Check GitHub daily for updates**。Mac 同 Linux AppImage 可以喺應用程式直接更新，`tar.gz` 就要自己更新。
 
 | OS | 下載 | 安裝 |
 | --- | --- | --- |
 | macOS · Apple Silicon · 0.6.2 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | 打開 DMG，將 Opensky 拖入「應用程式」（**Applications**）。 |
-| Windows · x64 · 0.6.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | 執行安裝程式。用 ZIP 嘅話就解壓成個資料夾，再開 `Opensky.exe`。 |
+| Windows · x64 · 0.6.3 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | 執行安裝程式。用 ZIP 嘅話就解壓成個資料夾，再開 `Opensky.exe`。 |
 | Linux · x64 · 0.6.2 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | 用 AppImage 就行 `chmod +x Opensky-0.6.2-linux-x64.AppImage && ./Opensky-0.6.2-linux-x64.AppImage`. **tar.gz** · 裝好[桌面工具](../linux.md)，解壓後喺個資料夾入面執行 `./opensky`。 |
 
 Mac 同 Windows 嘅下載檔都有簽署。Apple 已經公證 Mac 應用程式同磁碟映像檔。Omarchy / Hyprland 仲係實驗功能，要得一個啟用咗嘅螢幕。X11 用 `xdotool`。
@@ -57,7 +57,7 @@ Mac 同 Windows 嘅下載檔都有簽署。Apple 已經公證 Mac 應用程式�
 
 ### 用廣東話
 
-喺 Mac 同 Linux 0.6.2 或[用原始碼建置嘅版本](#build-from-source)入面，去 **Settings → Connection → Language** 揀廣東話做短語音指令同答覆，用 **Automatic** 就可以轉嚟轉去。打入 `向下碌` · `向上碌` · `打開計數機` · `打開瀏覽器` 就唔使叫模型做。語音同複雜問題要睇個模型識唔識。本機 Whisper 冇廣東話語言代碼，揀廣東話時可以打字，或者用支援廣東話嘅語音供應商。
+去 **Settings → Connection → Language** 揀廣東話做短語音指令同答覆，用 **Automatic** 就可以轉嚟轉去。打入 `向下碌` · `向上碌` · `打開計數機` · `打開瀏覽器` 就唔使叫模型做。語音同複雜問題要睇個模型識唔識。本機 Whisper 冇廣東話語言代碼，揀廣東話時可以打字，或者用支援廣東話嘅語音供應商。
 
 [**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
@@ -82,7 +82,7 @@ Mac 同 Windows 嘅下載檔都有簽署。Apple 已經公證 Mac 應用程式�
 | Gemini Live · Google AI Studio | 預設 `gemini-4-live`，一路上傳把聲同畫面更新，文字答覆會喺指令列出現。純文字模式有需要先傳畫面。 | [Google AI Studio](https://aistudio.google.com/apikey) |
 | Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
 | OpenAI API · Realtime | 預設 `gpt-realtime-2.1`，短指令都可以試 mini。你開始講嗰陣傳一張圖，停口時畫面有變就再傳。費用同 ChatGPT 分開。 | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | 傳送文字同有需要嘅截圖。預設係收費較高嘅 `google/gemini-4-neon-fast`，可以揀支援圖片同工具呼叫嘅模型或輸入 `provider/model`。Whisper 喺本機轉錄把聲，文字同截圖會傳畀 Vercel 同模型供應商。要 Mac 同 Linux 0.6.2 或用原始碼建置嘅版本。 | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
+| Vercel AI Gateway | 傳送文字同有需要嘅截圖。預設係收費較高嘅 `google/gemini-4-neon-fast`，可以揀支援圖片同工具呼叫嘅模型或輸入 `provider/model`。Whisper 喺本機轉錄把聲，文字同截圖會傳畀 Vercel 同模型供應商。 | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
 | OpenRouter API | 有得用嘅話預設係 `google/gemini-4-neon`。揀支援圖片同工具嘅模型。用語音要睇有冇 **Voice**。 | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
 | Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
 | MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |

@@ -14,16 +14,16 @@ Opensky — macOS, Windows va Linux ish stolini ovoz yoki yozma buyruq bilan bos
 
 macOS · Linux · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-Windows · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+Windows · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-Mac va Linux’da **Language**, **Vercel AI Gateway** va yangi tezkor buyruqlar uchun 0.6.2 ishlating. Bu versiyada Mac mikrofoniga ham ruxsat beriladi. Windows o‘rnatkichi 0.6.0 da qolgan. Windows’da yangi imkoniyatlar uchun [manba kodidan yig‘ing](#build-from-source).
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Yangilanishlarni **Settings → Preferences → Check for Updates** yoki tizim tepsisidan tekshiring. Xohlasangiz **Check GitHub daily for updates** ni yoqing. Mac va Linux AppImage’da yangilanish ilovadan o‘rnatiladi. `tar.gz` faylini qo‘lda yangilang.
 
 | OS | Yuklab olish | O‘rnatish |
 | --- | --- | --- |
 | macOS · Apple Silicon · 0.6.2 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | DMG faylini ochib, Opensky’ni **Applications** jildiga torting. |
-| Windows · x64 · 0.6.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | O‘rnatkichni ishga tushiring. ZIP arxivini to‘liq ochib, `Opensky.exe` faylini ishga tushiring. |
+| Windows · x64 · 0.6.3 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | O‘rnatkichni ishga tushiring. ZIP arxivini to‘liq ochib, `Opensky.exe` faylini ishga tushiring. |
 | Linux · x64 · 0.6.2 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | AppImage uchun `chmod +x Opensky-0.6.2-linux-x64.AppImage && ./Opensky-0.6.2-linux-x64.AppImage`. **tar.gz** · [Ish stoli vositalarini](../linux.md) o‘rnating, arxivni oching va `./opensky` buyrug‘ini bajaring. |
 
 Mac va Windows yuklamalari raqamli imzolangan. Apple Mac ilovasi va disk tasvirini notarial tekshiruvdan o‘tkazgan. Omarchy / Hyprland yordami tajribaviy va bitta faol ekran kerak. X11 uchun `xdotool` ishlatiladi.
@@ -57,7 +57,7 @@ Mac’da **Settings → Permissions → Microphone → Allow** ni tanlang. Avval
 
 ### O‘zbek tilida ishlash
 
-Mac va Linux 0.6.2 yoki [manba kodidan yig‘ilgan versiyada](#build-from-source) **Settings → Connection → Language** bo‘limiga o‘ting. Til avtomatik aniqlanishi uchun **Automatic**, qisqa ovozli buyruqlar va javoblar uchun o‘zbek tilini tanlang. `Pastga aylantir` · `Yuqoriga aylantir` · `Kalkulyatorni och` · `Brauzerni och` buyruqlari mahalliy bajariladi. Nutq va murakkab so‘rovlarni tushunish modelga bog‘liq.
+**Settings → Connection → Language** bo‘limiga o‘ting. Til avtomatik aniqlanishi uchun **Automatic**, qisqa ovozli buyruqlar va javoblar uchun o‘zbek tilini tanlang. `Pastga aylantir` · `Yuqoriga aylantir` · `Kalkulyatorni och` · `Brauzerni och` buyruqlari mahalliy bajariladi. Nutq va murakkab so‘rovlarni tushunish modelga bog‘liq.
 
 [**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
@@ -82,7 +82,7 @@ Rasmlarda macOS va namunaviy ma’lumotlar bor. Ruxsat tekshiruvi operatsion tiz
 | Gemini Live · Google AI Studio | Ovoz va ekran yangilanishlarini uzatadi. Standart model `gemini-4-live`. Matn rejimida tasvir zarur paytda yuboriladi. | [Google AI Studio](https://aistudio.google.com/apikey) |
 | Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
 | OpenAI API · Realtime | Standart model `gpt-realtime-2.1`, qisqa buyruq uchun mini variantini sinang. Gap boshlanganda va gap oxirida ekran o‘zgargan bo‘lsa, ekran tasviri yuboriladi. To‘lov ChatGPT’dan alohida. | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | Matn va kerakli ekran tasvirini yuboradi. Standart `google/gemini-4-neon-fast` qimmatroq. Tasvir va vositalarni qo‘llaydigan modelni tanlang yoki `provider/model` kiriting. Whisper ovozni shu kompyuterda yozuvga aylantiradi, Vercel va model provayderi matn va tasvirni oladi. Mac va Linux 0.6.2 yoki manba kodidan yig‘ilgan versiya talab qilinadi. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
+| Vercel AI Gateway | Matn va kerakli ekran tasvirini yuboradi. Standart `google/gemini-4-neon-fast` qimmatroq. Tasvir va vositalarni qo‘llaydigan modelni tanlang yoki `provider/model` kiriting. Whisper ovozni shu kompyuterda yozuvga aylantiradi, Vercel va model provayderi matn va tasvirni oladi. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
 | OpenRouter API | Mavjud bo‘lsa, standart model `google/gemini-4-neon`. Tasvir va vositalarni qo‘llovchi modelni tanlang. Ovoz uchun **Voice** belgisini qidiring. | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
 | Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
 | MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |

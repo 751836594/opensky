@@ -14,16 +14,16 @@ Opensky adalah aplikasi sumber terbuka eksperimental untuk mengendalikan desktop
 
 macOS · Linux · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-Windows · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+Windows · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-Gunakan 0.6.2 di Mac dan Linux untuk **Language**, **Vercel AI Gateway**, dan pintasan baru. Versi ini juga menyediakan akses mikrofon di Mac. Pemasang Windows masih 0.6.0. Untuk fitur baru di Windows, gunakan [versi kode sumber](#build-from-source).
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Periksa melalui **Settings → Preferences → Check for Updates** atau baki sistem. **Check GitHub daily for updates** bersifat opsional. Pembaruan bisa dipasang dari aplikasi di Mac dan Linux AppImage. Perbarui `tar.gz` secara manual.
 
 | OS | Unduh | Pemasangan |
 | --- | --- | --- |
 | macOS · Apple Silicon · 0.6.2 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | Buka DMG dan seret Opensky ke **Applications**. |
-| Windows · x64 · 0.6.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | Jalankan pemasang. Untuk ZIP, ekstrak seluruh folder dan jalankan `Opensky.exe`. |
+| Windows · x64 · 0.6.3 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | Jalankan pemasang. Untuk ZIP, ekstrak seluruh folder dan jalankan `Opensky.exe`. |
 | Linux · x64 · 0.6.2 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | Untuk AppImage `chmod +x Opensky-0.6.2-linux-x64.AppImage && ./Opensky-0.6.2-linux-x64.AppImage`. **tar.gz** · Pasang [alat desktop](../linux.md), ekstrak arsip, lalu jalankan `./opensky`. |
 
 Paket Mac dan Windows sudah ditandatangani. Apple juga menotariskan aplikasi dan citra disk Mac. Omarchy dengan Hyprland masih eksperimental dan perlu satu layar aktif. X11 memakai `xdotool`.
@@ -57,7 +57,7 @@ Di Mac, pilih **Settings → Permissions → Microphone → Allow**. Jika akses 
 
 ### Gunakan bahasa Anda
 
-Di Mac dan Linux 0.6.2 atau [versi kode sumber](#build-from-source), buka **Settings → Connection → Language**. Pilih **Automatic** untuk berganti bahasa atau bahasa Indonesia untuk perintah suara pendek dan jawaban. Ketik `Gulir ke bawah` · `Gulir ke atas` · `Buka kalkulator` · `Buka peramban` untuk menjalankan perintah lokal. Permintaan rumit dan dukungan suara bergantung pada model.
+Buka **Settings → Connection → Language**. Pilih **Automatic** untuk berganti bahasa atau bahasa Indonesia untuk perintah suara pendek dan jawaban. Ketik `Gulir ke bawah` · `Gulir ke atas` · `Buka kalkulator` · `Buka peramban` untuk menjalankan perintah lokal. Permintaan rumit dan dukungan suara bergantung pada model.
 
 [**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
@@ -82,7 +82,7 @@ Gambar menggunakan data contoh di macOS. Pemeriksaan izin berbeda menurut sistem
 | Gemini Live · Google AI Studio | Mengalirkan audio dan pembaruan layar. Model awal `gemini-4-live`. Pada mode teks, gambar dikirim saat diperlukan. | [Google AI Studio](https://aistudio.google.com/apikey) |
 | Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
 | OpenAI API · Realtime | Model awal `gpt-realtime-2.1`, dengan mini untuk perintah pendek. Tangkapan layar dikirim saat mulai bicara dan dikirim ulang jika berubah setelah jeda. Tagihan terpisah dari ChatGPT. | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | Mengirim teks dan gambar sesuai kebutuhan, dengan `google/gemini-4-neon-fast` sebagai model awal bertarif lebih tinggi. Pilih dukungan gambar dan alat atau masukkan `provider/model`. Whisper memproses suara secara lokal, Vercel dan penyedia model menerima transkrip dan tangkapan layar. Koneksi ini memerlukan Mac dan Linux 0.6.2 atau versi kode sumber. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
+| Vercel AI Gateway | Mengirim teks dan gambar sesuai kebutuhan, dengan `google/gemini-4-neon-fast` sebagai model awal bertarif lebih tinggi. Pilih dukungan gambar dan alat atau masukkan `provider/model`. Whisper memproses suara secara lokal, Vercel dan penyedia model menerima transkrip dan tangkapan layar. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
 | OpenRouter API | Model awal `google/gemini-4-neon` jika tersedia. Pilih model yang mendukung gambar dan alat. Cari **Voice** untuk audio. | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
 | Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
 | MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |

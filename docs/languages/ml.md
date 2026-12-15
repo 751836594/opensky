@@ -14,16 +14,16 @@ Opensky എന്നത് macOS, Windows, Linux ഡെസ്ക്ടോപ്�
 
 macOS · Linux · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-Windows · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+Windows · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-Mac-ലും Linux-ലും **Language**, **Vercel AI Gateway**, പുതിയ ഷോർട്ട്കട്ടുകൾ എന്നിവയ്ക്ക് 0.6.2 ഉപയോഗിക്കുക. Mac-ൽ മൈക്രോഫോൺ അനുമതിയും ഇതിലുണ്ട്. Windows ഇൻസ്റ്റാളർ 0.6.0 ആണ്. അതിൽ പുതിയ സൗകര്യങ്ങൾക്ക് [സോഴ്സിൽനിന്ന് നിർമിക്കുക](#build-from-source).
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 **Settings → Preferences → Check for Updates** വഴിയോ ട്രേ വഴിയോ അപ്ഡേറ്റ് പരിശോധിക്കുക. വേണമെങ്കിൽ **Check GitHub daily for updates** ഓൺ ചെയ്യുക. Mac-ലും Linux AppImage-ലും ആപ്പിൽനിന്ന് അപ്ഡേറ്റ് ചെയ്യാം. `tar.gz` കൈയോടെ അപ്ഡേറ്റ് ചെയ്യുക.
 
 | OS | ഡൗൺലോഡ് | ഇൻസ്റ്റാൾ ചെയ്യുക |
 | --- | --- | --- |
 | macOS · Apple Silicon · 0.6.2 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | DMG തുറന്ന് Opensky **Applications** ഫോൾഡറിലേക്ക് വലിച്ചിടുക. |
-| Windows · x64 · 0.6.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | ഇൻസ്റ്റാളർ പ്രവർത്തിപ്പിക്കുക. ZIP ഉപയോഗിച്ചാൽ ഫോൾഡർ മുഴുവൻ അൺസിപ്പ് ചെയ്ത് `Opensky.exe` തുറക്കുക. |
+| Windows · x64 · 0.6.3 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | ഇൻസ്റ്റാളർ പ്രവർത്തിപ്പിക്കുക. ZIP ഉപയോഗിച്ചാൽ ഫോൾഡർ മുഴുവൻ അൺസിപ്പ് ചെയ്ത് `Opensky.exe` തുറക്കുക. |
 | Linux · x64 · 0.6.2 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | AppImage-ന് `chmod +x Opensky-0.6.2-linux-x64.AppImage && ./Opensky-0.6.2-linux-x64.AppImage`. **tar.gz** · [ഡെസ്ക്ടോപ്പ് ഉപകരണങ്ങൾ](../linux.md) ഇൻസ്റ്റാൾ ചെയ്ത് ആർക്കൈവ് പുറത്തെടുത്ത് `./opensky` പ്രവർത്തിപ്പിക്കുക. |
 
 Mac, Windows ഡൗൺലോഡുകൾ ഡിജിറ്റൽ ഒപ്പിട്ടവയാണ്. Mac ആപ്പും ഡിസ്ക് ഇമേജും Apple നോട്ടറൈസ് ചെയ്തു. Omarchy / Hyprland പിന്തുണ പരീക്ഷണഘട്ടത്തിലാണ്. ഒരു ഡിസ്പ്ലേ മാത്രം സജീവമാക്കുക. X11-ൽ `xdotool` ഉപയോഗിക്കുന്നു.
@@ -57,7 +57,7 @@ Mac-ൽ **Settings → Permissions → Microphone → Allow** തിരഞ്ഞ
 
 ### മലയാളത്തിൽ ഉപയോഗിക്കുക
 
-Mac, Linux 0.6.2-ലോ [സോഴ്സിൽനിന്ന് നിർമിച്ച ആപ്പിലോ](#build-from-source) **Settings → Connection → Language** തുറക്കുക. ഭാഷകൾ മാറിമാറി ഉപയോഗിക്കുന്നെങ്കിൽ **Automatic** വെക്കുക. ഹ്രസ്വ ശബ്ദനിർദേശങ്ങൾക്കും മറുപടികൾക്കും മലയാളം തിരഞ്ഞെടുക്കാം. `താഴേക്ക് സ്ക്രോൾ ചെയ്യൂ` · `മുകളിലേക്ക് സ്ക്രോൾ ചെയ്യൂ` · `കാൽക്കുലേറ്റർ തുറക്കൂ` · `ബ്രൗസർ തുറക്കൂ` ടൈപ്പ് ചെയ്താൽ പ്രാദേശികമായി പ്രവർത്തിക്കും. സങ്കീർണ അഭ്യർഥനകളും ശബ്ദഭാഷയും മോഡലിനെ ആശ്രയിക്കുന്നു.
+**Settings → Connection → Language** തുറക്കുക. ഭാഷകൾ മാറിമാറി ഉപയോഗിക്കുന്നെങ്കിൽ **Automatic** വെക്കുക. ഹ്രസ്വ ശബ്ദനിർദേശങ്ങൾക്കും മറുപടികൾക്കും മലയാളം തിരഞ്ഞെടുക്കാം. `താഴേക്ക് സ്ക്രോൾ ചെയ്യൂ` · `മുകളിലേക്ക് സ്ക്രോൾ ചെയ്യൂ` · `കാൽക്കുലേറ്റർ തുറക്കൂ` · `ബ്രൗസർ തുറക്കൂ` ടൈപ്പ് ചെയ്താൽ പ്രാദേശികമായി പ്രവർത്തിക്കും. സങ്കീർണ അഭ്യർഥനകളും ശബ്ദഭാഷയും മോഡലിനെ ആശ്രയിക്കുന്നു.
 
 [**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
@@ -82,7 +82,7 @@ Mac, Linux 0.6.2-ലോ [സോഴ്സിൽനിന്ന് നിർമി
 | Gemini Live · Google AI Studio | ഓഡിയോയും സ്ക്രീൻ മാറ്റങ്ങളും സ്ട്രീം ചെയ്യും. ഡിഫോൾട്ട് `gemini-4-live`. എഴുത്ത് മോഡിൽ ആവശ്യമുള്ളപ്പോൾ ചിത്രം അയക്കും. | [Google AI Studio](https://aistudio.google.com/apikey) |
 | Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
 | OpenAI API · Realtime | ഡിഫോൾട്ട് `gpt-realtime-2.1`; ചെറിയ നിർദേശങ്ങൾക്ക് mini പരീക്ഷിക്കുക. സംസാരിച്ചു തുടങ്ങിയപ്പോൾ സ്ക്രീൻഷോട്ട് അയക്കും. നിർത്തുമ്പോഴേക്കും സ്ക്രീൻ മാറിയാൽ പുതിയത് അയക്കും. ChatGPT-യിൽനിന്ന് വേറെ ബിൽ. | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | വാചകവും ആവശ്യമായ സ്ക്രീൻഷോട്ടും അയക്കും. ഡിഫോൾട്ട് `google/gemini-4-neon-fast`-ന് ഉയർന്ന നിരക്കാണ്. ചിത്രവും ടൂൾ കോളുകളും സ്വീകരിക്കുന്ന മോഡൽ അല്ലെങ്കിൽ `provider/model` തിരഞ്ഞെടുക്കുക. Whisper ശബ്ദം ഈ കമ്പ്യൂട്ടറിൽ എഴുത്താക്കും. വാചകവും ചിത്രങ്ങളും Vercel-നും മോഡൽ ദാതാവിനും ലഭിക്കും. Mac, Linux 0.6.2 അല്ലെങ്കിൽ സോഴ്സ് ബിൽഡ് വേണം. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
+| Vercel AI Gateway | വാചകവും ആവശ്യമായ സ്ക്രീൻഷോട്ടും അയക്കും. ഡിഫോൾട്ട് `google/gemini-4-neon-fast`-ന് ഉയർന്ന നിരക്കാണ്. ചിത്രവും ടൂൾ കോളുകളും സ്വീകരിക്കുന്ന മോഡൽ അല്ലെങ്കിൽ `provider/model` തിരഞ്ഞെടുക്കുക. Whisper ശബ്ദം ഈ കമ്പ്യൂട്ടറിൽ എഴുത്താക്കും. വാചകവും ചിത്രങ്ങളും Vercel-നും മോഡൽ ദാതാവിനും ലഭിക്കും. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
 | OpenRouter API | ലഭ്യമെങ്കിൽ ഡിഫോൾട്ട് `google/gemini-4-neon`. ചിത്രങ്ങളും ടൂൾ കോളുകളും സ്വീകരിക്കുന്ന മോഡൽ തിരഞ്ഞെടുക്കുക. ശബ്ദത്തിന് **Voice** നോക്കുക. | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
 | Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
 | MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |

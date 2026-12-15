@@ -14,15 +14,15 @@ Prosi Opensky, naj ti med videoklicem pokaže gumb za izklop mikrofona ali prene
 
 **macOS / Linux** · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-**Windows** · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Gradnja iz izvorne kode](#build-from-source)
+**Windows** · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Gradnja iz izvorne kode](#build-from-source)
 
 | Platforma | Prenesite | Vgradnja |
 | --- | --- | --- |
 | macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | Na Macu povleci Opensky iz datoteke DMG v mapo **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | V sistemu Windows zaženi `Setup.exe`. Za prenosni ZIP, izvleči celoten map in zagnati `Opensky.exe`. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | V sistemu Windows zaženi `Setup.exe`. Za prenosni ZIP, izvleči celoten map in zagnati `Opensky.exe`. |
 | Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.6.2-linux-x64.AppImage` → `./Opensky-0.6.2-linux-x64.AppImage`. **tar.gz** — V Linuxu namesti orodja, razširi arhiv in zaženi `./opensky`. [Vodnik za Linux](../linux.md) |
 
-Različica 0.6.2 za macOS in Linux vključuje izbiro jezika, Vercel AI Gateway in dodatne bližnjice. Namestitvena datoteka za Windows ostaja na različici 0.6.0. Za nove funkcije v Windowsu zgradi program iz izvorne kode.
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Preveri posodobitve v **Settings → Preferences → Check for Updates** ali v sistemski vrstici. Omogočiš lahko dnevno preverjanje na GitHubu. Namestitev iz aplikacije deluje v macOS in z Linux AppImage. Arhiv `tar.gz` posodobi ročno.
 
@@ -57,7 +57,7 @@ Na Macu izberi **Settings → Permissions → Microphone → Allow**. Če si zav
 
 ### Jezik in lokalni ukazi
 
-**Settings → Connection → Language** — Izbira jezika je na voljo v različici 0.6.2 za macOS in Linux. V Windowsu je potrebna gradnja iz izvorne kode. Izberite jezik za kratke glasovne ukaze in odgovore ali uporabite samodejno odkrivanje za izmenjavo jezikov. **Automatic** · [Gradnja iz izvorne kode](#build-from-source) · [Izbirnik jezikov](../screenshots/languages.png)
+**Settings → Connection → Language** — Izberite jezik za kratke glasovne ukaze in odgovore ali uporabite samodejno odkrivanje za izmenjavo jezikov. **Automatic** · [Gradnja iz izvorne kode](#build-from-source) · [Izbirnik jezikov](../screenshots/languages.png)
 
 Vpiši te primere v vrstico, da jih izvedeš brez modela. `Pomakni se navzdol` · `Pomakni se navzgor` · `Odpri kalkulator` · `Odpri brskalnik`
 

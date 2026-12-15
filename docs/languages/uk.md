@@ -14,15 +14,15 @@
 
 **macOS / Linux** · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-**Windows** · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Збирання з вихідного коду](#build-from-source)
+**Windows** · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Збирання з вихідного коду](#build-from-source)
 
 | Платформа | Завантаження | Інсталяція |
 | --- | --- | --- |
 | macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | На Mac відкрийте файл DMG і перетягніть Opensky до папки **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | У Windows запустіть `Setup.exe`. Для портативного ZIP витягнути всю папку і запустити `Opensky.exe`. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | У Windows запустіть `Setup.exe`. Для портативного ZIP витягнути всю папку і запустити `Opensky.exe`. |
 | Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.6.2-linux-x64.AppImage` → `./Opensky-0.6.2-linux-x64.AppImage`. **tar.gz** — У Linux установіть потрібні інструменти, розпакуйте архів і виконайте `./opensky`. [Руководство Linux](../linux.md) |
 
-Версія 0.6.2 для macOS і Linux містить вибір мови, Vercel AI Gateway і додаткові сполучення клавіш. Інсталятор Windows залишається на версії 0.6.0. Для нових функцій у Windows зберіть застосунок із вихідного коду.
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Перевірте оновлення через **Settings → Preferences → Check for Updates** або меню в області сповіщень. Можна ввімкнути щоденну перевірку в GitHub. Встановлення із застосунку працює на macOS і в Linux із пакетом AppImage. Архів `tar.gz` оновлюйте вручну.
 
@@ -57,7 +57,7 @@
 
 ### Мова та локальні команди
 
-**Settings → Connection → Language** — Вибір мови доступний у версії 0.6.2 для macOS і Linux. У Windows потрібно зібрати застосунок із вихідного коду. Виберіть свою мову для коротких голосових команд і відповідей або використовуйте автоматичне виявлення для обміну мовами. **Automatic** · [Збирання з вихідного коду](#build-from-source) · [Вибір мови](../screenshots/languages.png)
+**Settings → Connection → Language** — Виберіть свою мову для коротких голосових команд і відповідей або використовуйте автоматичне виявлення для обміну мовами. **Automatic** · [Збирання з вихідного коду](#build-from-source) · [Вибір мови](../screenshots/languages.png)
 
 Введіть ці приклади в панель, щоб виконати команди без моделі. `Прокрути вниз` · `Прокрути вгору` · `Відкрий калькулятор` · `Відкрий браузер`
 

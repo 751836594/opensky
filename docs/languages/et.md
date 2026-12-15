@@ -16,17 +16,19 @@ Palu Opensky'l osutada videokõne vaigistusnupule või laadida alla rõngastega 
 
 macOS / Linux · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-Windows · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+Windows · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Süsteem | Allalaadimine | Paigaldamine |
 | --- | --- | --- |
 | macOS · Apple Silicon | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | Macis ava DMG-fail ja lohista Opensky kausta **Applications**. |
-| Windows · x64 | [**Setup.exe**](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | Windowsis käivita `Setup.exe`. ZIP-faili puhul paki kogu kaust lahti ja ava `Opensky.exe`. |
+| Windows · x64 | [**Setup.exe**](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | Windowsis käivita `Setup.exe`. ZIP-faili puhul paki kogu kaust lahti ja ava `Opensky.exe`. |
 | Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | **AppImage** · `chmod +x Opensky-0.6.2-linux-x64.AppImage` → `./Opensky-0.6.2-linux-x64.AppImage` · **tar.gz** · Linuxis paigalda vajalikud tööriistad, paki arhiiv lahti ja käivita `./opensky`. |
 
 Maci ja Windowsi failid on digiallkirjastatud. Apple on Maci rakenduse ja kettatõmmise kontrollinud ja kinnitanud. X11 vajab tööriista `xdotool`. Hyprlandi tugi on katseline ja korraga saab kasutada üht ekraani. [Omarchy / Hyprland](../linux.md)
 
-Macis ja Linuxi AppImage’is vali süsteemisalvest või menüüst **Settings → Preferences** valik **Check for Updates**. Soovi korral kontrollib Opensky GitHubi iga päev. Arhiivi tar.gz uuenda käsitsi. Uute funktsioonide jaoks Windowsis käivita rakendus lähtekoodist.
+Windowsis, Macis ja Linuxi AppImage’is vali süsteemisalvest või menüüst **Settings → Preferences** valik **Check for Updates**. Soovi korral kontrollib Opensky GitHubi iga päev. Arhiivi tar.gz uuenda käsitsi.
+
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Macis vali **Settings → Permissions → Microphone → Allow**. Kui oled loa juba keelanud, luba Opensky menüüs **Privacy & Security → Microphone**, sulge rakendus ja ava see uuesti.
 
@@ -89,7 +91,7 @@ Lõpeta jagamine nupuga **Stop**. Sisesta korraga üks käsk. Tuvastatud käsud 
 | `screenshot` | Asendab lõikepuhvri sisu ekraanipildiga. |
 | `record 3` | Salvestab kausta Videos või Movies helita WebM-video pikkusega 1–15 sekundit. |
 
-Macis ja Linuxis alates versioonist 0.6.2 ning lähtekoodist käivitades saad proovida ka neid ingliskeelseid käske. [`open downloads` · `next tab` · `zoom in` · `a little more`](../commands.md)
+Saad proovida ka neid ingliskeelseid käske. [`open downloads` · `next tab` · `zoom in` · `a little more`](../commands.md)
 
 <a id="models"></a>
 
@@ -101,7 +103,7 @@ Macis ja Linuxis alates versioonist 0.6.2 ning lähtekoodist käivitades saad pr
 | Gemini Live · Google AI Studio | [Google AI Studio](https://aistudio.google.com/apikey) · `gemini-4-live` | Edastab heli ja pilti. Tekstirežiimis saadab pilte ainult vajaduse korral. |
 | Gemini Live · OpenRouter | [OpenRouter](https://openrouter.ai/settings/keys) · `google/gemini-3.8-live` | Vajab reaalajaliidese juurdepääsu (alfa). |
 | OpenAI API · Realtime | [OpenAI](https://platform.openai.com/api-keys) · `gpt-realtime-2.1` | Helivoog ja ekraanipildid rääkimise ajal. Arveldatakse ChatGPT-st eraldi. |
-| Vercel AI Gateway | [Vercel](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) · `google/gemini-4-neon-fast` | Mac ja Linux 0.6.2 või lähtekood. Whisper töötleb heli kohapeal. Mudeli kasutamisel saadetakse tekst ja ekraanipilt. Vaikemudeli hind on kõrgem. |
+| Vercel AI Gateway | [Vercel](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) · `google/gemini-4-neon-fast` | Whisper töötleb heli kohapeal. Mudeli kasutamisel saadetakse tekst ja ekraanipilt. Vaikemudeli hind on kõrgem. |
 | OpenRouter API | [OpenRouter](https://openrouter.ai/settings/keys) · `google/gemini-4-neon` | Vali pilte ja tööriistu toetav mudel. Heli jaoks otsi märget **Voice**. |
 | [Ollama](https://ollama.com/download) | `127.0.0.1:11434` | Kohalik nägemismudel, soovi korral koos Whisperiga. |
 | [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) | `127.0.0.1:8080` | Kasutab Studios laaditud nägemismudelit. |

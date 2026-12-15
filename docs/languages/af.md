@@ -11,17 +11,17 @@ Op macOS, Windows en Linux kan Opensky programme oopmaak, oor vensters heen klik
 ## Aflaaie
 
 - macOS / Linux · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS) · [Linux / Omarchy](../linux.md)
-- Windows · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS)
+- Windows · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS)
 
 | Bedryfstelsel | Aflaaie | Installasie |
 | --- | --- | --- |
 | macOS · Apple Silicon · 0.6.2 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | Maak die DMG oop en sleep Opensky na **Applications**. |
-| Windows · x64 · 0.6.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | Voer `Setup.exe` uit. Pak die hele gids uit as jy die ZIP kies en open dan `Opensky.exe`. |
+| Windows · x64 · 0.6.3 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | Voer `Setup.exe` uit. Pak die hele gids uit as jy die ZIP kies en open dan `Opensky.exe`. |
 | Linux · x64 · 0.6.2 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | Installeer die [lessenaargereedskap](../linux.md), pak die argief uit en voer `./opensky` uit. Vir die AppImage (`chmod +x Opensky-0.6.2-linux-x64.AppImage && ./Opensky-0.6.2-linux-x64.AppImage`). |
 
 Die Mac- en Windows-aflaaie is onderteken. Apple het die Mac-app en die skyfbeeld genotariseer. Vir X11 is `xdotool` nodig. Volg die Hyprland-gids om die balk op Omarchy te laat sweef en kortpaaie te stel. Hyprland-ondersteuning is eksperimenteel en vereis een aktiewe skerm.
 
-**Language** en **Vercel AI Gateway** is beskikbaar in die Mac- en Linux-pakkette van 0.6.2. Bou uit bronkode op Windows om dié nuwe funksies te gebruik.
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Soek opdaterings met **Settings → Preferences → Check for Updates** of die stelselarea, of aktiveer **Check GitHub daily for updates**. Jy kan die opdatering vanuit die app op Mac en Linux AppImage installeer. Werk ’n tar.gz-installasie met die hand by.
 

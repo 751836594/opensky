@@ -14,16 +14,16 @@ Ang Opensky ay eksperimental na open-source app para kontrolin ang desktop sa ma
 
 macOS · Linux · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-Windows · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+Windows · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-Gamitin ang 0.6.2 sa Mac at Linux para sa **Language**, **Vercel AI Gateway**, at mga bagong shortcut. Sa Mac, kasama rin ang access sa mikropono. Nasa 0.6.0 pa ang Windows. Gamitin ang [source build](#build-from-source) para sa mga bagong feature doon.
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Gamitin ang **Settings → Preferences → Check for Updates** o ang system tray. Opsyonal ang **Check GitHub daily for updates**. Puwedeng mag-update sa loob ng app sa Mac at Linux AppImage. Manu-manong i-update ang `tar.gz`.
 
 | OS | I-download | Pag-install |
 | --- | --- | --- |
 | macOS · Apple Silicon · 0.6.2 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | Buksan ang DMG at i-drag ang Opensky sa **Applications**. |
-| Windows · x64 · 0.6.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | Patakbuhin ang installer. Kung ZIP ang gamit, i-extract ang buong folder at buksan ang `Opensky.exe`. |
+| Windows · x64 · 0.6.3 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | Patakbuhin ang installer. Kung ZIP ang gamit, i-extract ang buong folder at buksan ang `Opensky.exe`. |
 | Linux · x64 · 0.6.2 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | Para sa AppImage `chmod +x Opensky-0.6.2-linux-x64.AppImage && ./Opensky-0.6.2-linux-x64.AppImage`. **tar.gz** · I-install ang [desktop tools](../linux.md), i-extract ang archive at patakbuhin ang `./opensky`. |
 
 May digital signature ang mga download para sa Mac at Windows. Na-notaryo rin ng Apple ang Mac app at disk image. Eksperimental ang Omarchy / Hyprland at kailangan ng iisang aktibong display. Gumagamit ang X11 ng `xdotool`.
@@ -57,7 +57,7 @@ Sa Mac, piliin ang **Settings → Permissions → Microphone → Allow**. Kung t
 
 ### Gamitin ang sariling wika
 
-Sa Mac at Linux 0.6.2 o sa [source build](#build-from-source), buksan ang **Settings → Connection → Language**. Piliin ang **Automatic** kung nagpapalit-palit ng wika, o Filipino para sa maiikling utos at tugon. I-type ang `Mag-scroll pababa` · `Mag-scroll pataas` · `Buksan ang calculator` · `Buksan ang browser` para patakbuhin ito nang lokal. Nakadepende sa modelo ang mas kumplikadong utos at pagsasalita.
+Buksan ang **Settings → Connection → Language**. Piliin ang **Automatic** kung nagpapalit-palit ng wika, o Filipino para sa maiikling utos at tugon. I-type ang `Mag-scroll pababa` · `Mag-scroll pataas` · `Buksan ang calculator` · `Buksan ang browser` para patakbuhin ito nang lokal. Nakadepende sa modelo ang mas kumplikadong utos at pagsasalita.
 
 [**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
@@ -82,7 +82,7 @@ Galing sa macOS ang mga screenshot at halimbawa lang ang data. Iba-iba ang pagsu
 | Gemini Live · Google AI Studio | Ini-stream ang audio at pagbabago sa screen. Default ang `gemini-4-live`. Nagpapadala lang ng larawan kapag kailangan sa text-only mode. | [Google AI Studio](https://aistudio.google.com/apikey) |
 | Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
 | OpenAI API · Realtime | Default ang `gpt-realtime-2.1`. Para sa maiikling utos, subukan ang mini. May screenshot sa pagsisimula ng pagsasalita at panibago kung nagbago ang screen nang huminto ka. Hiwalay ang singil sa ChatGPT. | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | Nagpapadala ng text at screenshot kung kailangan. Mas mataas ang presyo ng default na `google/gemini-4-neon-fast`. Pumili ng modelong tumatanggap ng larawan at tool calls o maglagay ng `provider/model`. Lokal ang transcription ng Whisper. Natatanggap ng Vercel at model provider ang text at screenshot. Kailangan ang Mac at Linux 0.6.2 o ang source build. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
+| Vercel AI Gateway | Nagpapadala ng text at screenshot kung kailangan. Mas mataas ang presyo ng default na `google/gemini-4-neon-fast`. Pumili ng modelong tumatanggap ng larawan at tool calls o maglagay ng `provider/model`. Lokal ang transcription ng Whisper. Natatanggap ng Vercel at model provider ang text at screenshot. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
 | OpenRouter API | Default ang `google/gemini-4-neon` kung available. Pumili ng modelong sumusuporta sa larawan at tool calls. Hanapin ang **Voice** para sa audio. | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
 | Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
 | MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |

@@ -14,16 +14,16 @@ Opensky là ứng dụng mã nguồn mở thử nghiệm giúp điều khiển m
 
 macOS · Linux · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-Windows · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+Windows · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-Dùng 0.6.2 trên Mac và Linux để dùng **Language**, **Vercel AI Gateway** và các lệnh tắt mới. Bản này cũng cho phép cấp quyền mic trên Mac. Bộ cài Windows vẫn ở 0.6.0. Nếu muốn dùng tính năng mới trên Windows, hãy dùng [bản biên dịch từ mã nguồn](#build-from-source).
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Kiểm tra qua **Settings → Preferences → Check for Updates** hoặc khay hệ thống. Có thể bật **Check GitHub daily for updates**. Mac và Linux AppImage cài bản cập nhật ngay trong ứng dụng. Với `tar.gz`, hãy cập nhật thủ công.
 
 | OS | Tải xuống | Cài đặt |
 | --- | --- | --- |
 | macOS · Apple Silicon · 0.6.2 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | Mở DMG rồi kéo Opensky vào thư mục **Applications**. |
-| Windows · x64 · 0.6.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | Chạy trình cài đặt. Nếu dùng ZIP, giải nén toàn bộ thư mục rồi mở `Opensky.exe`. |
+| Windows · x64 · 0.6.3 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | Chạy trình cài đặt. Nếu dùng ZIP, giải nén toàn bộ thư mục rồi mở `Opensky.exe`. |
 | Linux · x64 · 0.6.2 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | Với AppImage, chạy `chmod +x Opensky-0.6.2-linux-x64.AppImage && ./Opensky-0.6.2-linux-x64.AppImage`. **tar.gz** · Cài [công cụ màn hình nền](../linux.md), giải nén rồi chạy `./opensky`. |
 
 Gói tải cho Mac và Windows đã được ký số. Apple đã công chứng ứng dụng và ảnh đĩa Mac. Hỗ trợ Omarchy / Hyprland đang thử nghiệm và cần một màn hình hoạt động. X11 dùng `xdotool`.
@@ -57,7 +57,7 @@ Trên Mac, chọn **Settings → Permissions → Microphone → Allow**. Nếu �
 
 ### Dùng tiếng Việt
 
-Trong bản 0.6.2 cho Mac và Linux hoặc [bản biên dịch từ mã nguồn](#build-from-source), mở **Settings → Connection → Language**. Giữ **Automatic** để đổi qua lại giữa các tiếng, hoặc chọn tiếng Việt cho lệnh nói ngắn và câu trả lời. Gõ `Cuộn xuống` · `Cuộn lên` · `Mở máy tính` · `Mở trình duyệt` để chạy lệnh cục bộ. Khả năng hiểu yêu cầu dài và nhận dạng giọng nói tùy mô hình.
+Mở **Settings → Connection → Language**. Giữ **Automatic** để đổi qua lại giữa các tiếng, hoặc chọn tiếng Việt cho lệnh nói ngắn và câu trả lời. Gõ `Cuộn xuống` · `Cuộn lên` · `Mở máy tính` · `Mở trình duyệt` để chạy lệnh cục bộ. Khả năng hiểu yêu cầu dài và nhận dạng giọng nói tùy mô hình.
 
 [**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
@@ -82,7 +82,7 @@ Trong bản 0.6.2 cho Mac và Linux hoặc [bản biên dịch từ mã nguồn]
 | Gemini Live · Google AI Studio | Truyền liên tục âm thanh và cập nhật màn hình, mặc định `gemini-4-live`. Chế độ văn bản chỉ gửi ảnh khi cần. | [Google AI Studio](https://aistudio.google.com/apikey) |
 | Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
 | OpenAI API · Realtime | Mặc định `gpt-realtime-2.1`, có thể thử mini cho lệnh ngắn. Gửi ảnh khi bạn bắt đầu nói và gửi ảnh mới nếu màn hình đổi lúc bạn ngừng. Tính phí riêng với ChatGPT. | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | Gửi văn bản và ảnh khi cần. Mặc định dùng `google/gemini-4-neon-fast` với giá cao hơn. Chọn mô hình hỗ trợ ảnh và công cụ, hoặc nhập `provider/model`. Whisper chuyển giọng nói thành chữ ngay trên máy. Vercel và nhà cung cấp mô hình nhận bản chép lời và ảnh màn hình. Cần bản 0.6.2 cho Mac và Linux hoặc bản biên dịch từ mã nguồn. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
+| Vercel AI Gateway | Gửi văn bản và ảnh khi cần. Mặc định dùng `google/gemini-4-neon-fast` với giá cao hơn. Chọn mô hình hỗ trợ ảnh và công cụ, hoặc nhập `provider/model`. Whisper chuyển giọng nói thành chữ ngay trên máy. Vercel và nhà cung cấp mô hình nhận bản chép lời và ảnh màn hình. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
 | OpenRouter API | Mặc định dùng `google/gemini-4-neon` nếu có. Chọn mô hình hỗ trợ ảnh và gọi công cụ. Tìm **Voice** để dùng âm thanh. | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
 | Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
 | MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |

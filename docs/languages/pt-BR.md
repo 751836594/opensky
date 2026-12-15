@@ -14,15 +14,15 @@ Peça ao Opensky para indicar o botão de silenciar o microfone em uma videocham
 
 **macOS / Linux** · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-**Windows** · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Compilação a partir do código-fonte](#build-from-source)
+**Windows** · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Compilação a partir do código-fonte](#build-from-source)
 
 | Plataforma | Descarregar | Instalação |
 | --- | --- | --- |
 | macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | No Mac, arraste o Opensky do DMG para **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | No Windows, execute `Setup.exe`. Para o ZIP portátil, extrair toda a pasta e iniciar `Opensky.exe`. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | No Windows, execute `Setup.exe`. Para o ZIP portátil, extrair toda a pasta e iniciar `Opensky.exe`. |
 | Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.6.2-linux-x64.AppImage` → `./Opensky-0.6.2-linux-x64.AppImage`. **tar.gz** — No Linux, instale as ferramentas, extraia o arquivo e execute `./opensky`. [Guia de Linux](../linux.md) |
 
-A versão 0.6.2 para macOS e Linux inclui o seletor de idioma, o Vercel AI Gateway e os atalhos adicionais. O instalador para Windows continua na versão 0.6.0. Para usar os recursos novos no Windows, compile a partir do código-fonte.
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Verifique as atualizações em **Settings → Preferences → Check for Updates** ou na bandeja do sistema. Você pode ativar uma verificação diária no GitHub. A instalação pelo aplicativo funciona no macOS e com o AppImage no Linux. Atualize o `tar.gz` manualmente.
 
@@ -57,7 +57,7 @@ No Mac, abra **Settings → Permissions → Microphone → Allow**. Se tiver neg
 
 ### Idioma e comandos locais
 
-**Settings → Connection → Language** — O seletor de idioma está disponível na versão 0.6.2 para macOS e Linux. No Windows, compile o Opensky a partir do código-fonte. Escolha a sua língua para comandos de voz curtos e respostas, ou use detecção automática para trocar de idioma. **Automatic** · [Compilação a partir do código-fonte](#build-from-source) · [Selector de línguas](../screenshots/languages.png)
+**Settings → Connection → Language** — Escolha a sua língua para comandos de voz curtos e respostas, ou use detecção automática para trocar de idioma. **Automatic** · [Compilação a partir do código-fonte](#build-from-source) · [Selector de línguas](../screenshots/languages.png)
 
 Digite estes exemplos na barra para executá-los sem usar um modelo. `Role para baixo` · `Role para cima` · `Abra a calculadora` · `Abra o navegador`
 

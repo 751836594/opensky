@@ -14,16 +14,16 @@ Opensky — экспериментальное приложение с откр�
 
 macOS · Linux · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-Windows · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+Windows · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-На Mac и Linux версия 0.6.2 включает **Language**, **Vercel AI Gateway** и новые команды, а на Mac также даёт доступ к микрофону. Установщик Windows остаётся на 0.6.0. Для новых функций в Windows нужна [сборка из исходников](#build-from-source).
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Проверяйте обновления в **Settings → Preferences → Check for Updates** или через значок в трее. При желании включите **Check GitHub daily for updates**. На Mac и в Linux AppImage обновления устанавливаются из приложения. Для `tar.gz` обновление выполняется вручную.
 
 | OS | Скачать | Установка |
 | --- | --- | --- |
 | macOS · Apple Silicon · 0.6.2 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | Откройте DMG и перетащите Opensky в **Applications**. |
-| Windows · x64 · 0.6.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | Запустите установщик. Если скачали ZIP, распакуйте всю папку и откройте `Opensky.exe`. |
+| Windows · x64 · 0.6.3 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | Запустите установщик. Если скачали ZIP, распакуйте всю папку и откройте `Opensky.exe`. |
 | Linux · x64 · 0.6.2 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | Для AppImage выполните `chmod +x Opensky-0.6.2-linux-x64.AppImage && ./Opensky-0.6.2-linux-x64.AppImage`. **tar.gz** · Установите [утилиты для рабочего стола](../linux.md), распакуйте архив и запустите `./opensky`. |
 
 Загрузки для Mac и Windows подписаны. Apple также нотариально заверила приложение и образ диска Mac. Поддержка Omarchy с Hyprland экспериментальная и рассчитана на один активный дисплей. В X11 используется `xdotool`.
@@ -57,7 +57,7 @@ Windows · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.
 
 ### Язык команд
 
-В версии 0.6.2 для Mac и Linux или [сборке из исходников](#build-from-source) откройте **Settings → Connection → Language**. Выберите **Automatic** для переключения языков или русский для коротких голосовых запросов и ответов. Наберите `Прокрути вниз` · `Прокрути вверх` · `Открой калькулятор` · `Открой браузер`, чтобы выполнить команды локально. Языки речи и сложных запросов зависят от модели.
+Откройте **Settings → Connection → Language**. Выберите **Automatic** для переключения языков или русский для коротких голосовых запросов и ответов. Наберите `Прокрути вниз` · `Прокрути вверх` · `Открой калькулятор` · `Открой браузер`, чтобы выполнить команды локально. Языки речи и сложных запросов зависят от модели.
 
 [**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
@@ -82,7 +82,7 @@ Windows · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.
 | Gemini Live · Google AI Studio | Передаёт звук и обновления экрана. По умолчанию `gemini-4-live`. Ответы появляются в строке, а в текстовом режиме снимки отправляются по необходимости. | [Google AI Studio](https://aistudio.google.com/apikey) |
 | Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
 | OpenAI API · Realtime | По умолчанию `gpt-realtime-2.1`, для коротких команд можно попробовать mini. Снимок передаётся в начале речи и повторно, если экран изменился к концу фразы. Оплачивается отдельно от ChatGPT. | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | Отправляет текст и снимок по запросу. По умолчанию `google/gemini-4-neon-fast` стоит дороже. Выберите модель с поддержкой изображений и вызова инструментов или укажите `provider/model`. Whisper расшифровывает звук локально, Vercel и поставщик модели получают текст и снимки. Нужна версия 0.6.2 для Mac и Linux или сборка из исходников. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
+| Vercel AI Gateway | Отправляет текст и снимок по запросу. По умолчанию `google/gemini-4-neon-fast` стоит дороже. Выберите модель с поддержкой изображений и вызова инструментов или укажите `provider/model`. Whisper расшифровывает звук локально, Vercel и поставщик модели получают текст и снимки. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
 | OpenRouter API | По умолчанию `google/gemini-4-neon`, если модель доступна. Выберите поддержку изображений и инструментов. Для аудио нужна отметка **Voice**. | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
 | Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
 | MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |

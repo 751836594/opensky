@@ -14,15 +14,15 @@ Cere-i lui Opensky să-ți arate butonul de dezactivare a microfonului într-un 
 
 **macOS / Linux** · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-**Windows** · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Compilare din codul sursă](#build-from-source)
+**Windows** · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Compilare din codul sursă](#build-from-source)
 
 | Platforma | Descărcați | Instalarea |
 | --- | --- | --- |
 | macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | Pe Mac, deschide fișierul DMG și trage Opensky în **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | Pe Windows, rulează `Setup.exe`. Pentru ZIP portabil, extrage întregul dosar și lansează `Opensky.exe`. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | Pe Windows, rulează `Setup.exe`. Pentru ZIP portabil, extrage întregul dosar și lansează `Opensky.exe`. |
 | Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.6.2-linux-x64.AppImage` → `./Opensky-0.6.2-linux-x64.AppImage`. **tar.gz** — Pe Linux, instalează instrumentele, dezarhivează fișierul și rulează `./opensky`. [Ghidul Linux](../linux.md) |
 
-Versiunea 0.6.2 pentru macOS și Linux include selectorul de limbă, Vercel AI Gateway și scurtăturile suplimentare. Pachetul pentru Windows rămâne la versiunea 0.6.0. Pentru funcțiile noi pe Windows, compilează din codul sursă.
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Verifică actualizările din **Settings → Preferences → Check for Updates** sau din zona de notificare. Poți activa o verificare zilnică în GitHub. Instalarea din aplicație funcționează pe macOS și cu AppImage pe Linux. Actualizează manual arhiva `tar.gz`.
 
@@ -57,7 +57,7 @@ Pe Mac, alege **Settings → Permissions → Microphone → Allow**. Dacă ai re
 
 ### Limbă și comenzi locale
 
-**Settings → Connection → Language** — Selectorul de limbă este disponibil în versiunea 0.6.2 pentru macOS și Linux. Pe Windows trebuie să compilezi Opensky din codul sursă. Alegeţi limba pentru comenzile şi răspunsurile vocale scurte sau utilizaţi detecţia automată pentru a schimba limba. **Automatic** · [Compilare din codul sursă](#build-from-source) · [Selector de limbi](../screenshots/languages.png)
+**Settings → Connection → Language** — Alegeţi limba pentru comenzile şi răspunsurile vocale scurte sau utilizaţi detecţia automată pentru a schimba limba. **Automatic** · [Compilare din codul sursă](#build-from-source) · [Selector de limbi](../screenshots/languages.png)
 
 Scrie aceste exemple în bară pentru a le executa fără model. `Derulează în jos` · `Derulează în sus` · `Deschide calculatorul` · `Deschide browserul`
 

@@ -14,16 +14,16 @@ Opensky เป็นแอปโอเพนซอร์สขั้นทดล
 
 macOS · Linux · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-Windows · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+Windows · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-ใช้ 0.6.2 บน Mac และ Linux สำหรับ **Language**, **Vercel AI Gateway** และคำสั่งลัดใหม่ รุ่นนี้เปิดให้ใช้ไมโครโฟนบน Mac ด้วย ตัวติดตั้ง Windows ยังเป็น 0.6.0 หากต้องการฟีเจอร์ใหม่บน Windows ให้ใช้[รุ่นที่สร้างจากซอร์ส](#build-from-source)
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 ตรวจอัปเดตจาก **Settings → Preferences → Check for Updates** หรือถาดระบบ เปิด **Check GitHub daily for updates** ได้ตามต้องการ Mac และ Linux AppImage ติดตั้งอัปเดตจากแอปได้ ส่วน `tar.gz` ให้อัปเดตเอง
 
 | OS | ดาวน์โหลด | ติดตั้ง |
 | --- | --- | --- |
 | macOS · Apple Silicon · 0.6.2 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | เปิดไฟล์ DMG แล้วลาก Opensky ไปที่ **Applications** |
-| Windows · x64 · 0.6.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | เรียกใช้ตัวติดตั้ง ถ้าใช้ ZIP ให้แตกไฟล์ทั้งโฟลเดอร์แล้วเปิด `Opensky.exe` |
+| Windows · x64 · 0.6.3 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | เรียกใช้ตัวติดตั้ง ถ้าใช้ ZIP ให้แตกไฟล์ทั้งโฟลเดอร์แล้วเปิด `Opensky.exe` |
 | Linux · x64 · 0.6.2 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | สำหรับ AppImage ให้รัน `chmod +x Opensky-0.6.2-linux-x64.AppImage && ./Opensky-0.6.2-linux-x64.AppImage`. **tar.gz** · ติดตั้ง[เครื่องมือเดสก์ท็อป](../linux.md) แตกไฟล์ แล้วเรียกใช้ `./opensky` |
 
 ไฟล์ดาวน์โหลด Mac และ Windows มีลายเซ็นดิจิทัล และ Apple รับรองแอปกับอิมเมจดิสก์ Mac แล้ว การรองรับ Omarchy / Hyprland ยังเป็นขั้นทดลอง ใช้จอที่เปิดอยู่เพียงจอเดียว ส่วน X11 ใช้ `xdotool`
@@ -57,7 +57,7 @@ Windows · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.
 
 ### ใช้งานภาษาไทย
 
-ใน Mac และ Linux 0.6.2 หรือ[รุ่นที่สร้างจากซอร์ส](#build-from-source) ไปที่ **Settings → Connection → Language** เลือก **Automatic** เพื่อสลับภาษา หรือเลือกภาษาไทยสำหรับคำสั่งเสียงสั้น ๆ และคำตอบ พิมพ์ `เลื่อนลง` · `เลื่อนขึ้น` · `เปิดเครื่องคิดเลข` · `เปิดเบราว์เซอร์` เพื่อให้ทำงานบนเครื่อง ภาษาเสียงและคำขอซับซ้อนขึ้นอยู่กับโมเดล
+ไปที่ **Settings → Connection → Language** เลือก **Automatic** เพื่อสลับภาษา หรือเลือกภาษาไทยสำหรับคำสั่งเสียงสั้น ๆ และคำตอบ พิมพ์ `เลื่อนลง` · `เลื่อนขึ้น` · `เปิดเครื่องคิดเลข` · `เปิดเบราว์เซอร์` เพื่อให้ทำงานบนเครื่อง ภาษาเสียงและคำขอซับซ้อนขึ้นอยู่กับโมเดล
 
 [**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
@@ -82,7 +82,7 @@ Windows · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.
 | Gemini Live · Google AI Studio | สตรีมเสียงกับภาพหน้าจอ ค่าเริ่มต้นคือ `gemini-4-live` โหมดข้อความจะส่งรูปเมื่อจำเป็น | [Google AI Studio](https://aistudio.google.com/apikey) |
 | Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
 | OpenAI API · Realtime | ค่าเริ่มต้น `gpt-realtime-2.1` ลองรุ่น mini สำหรับคำสั่งสั้น ส่งภาพเมื่อเริ่มพูด และส่งใหม่เมื่อหยุดถ้าภาพเปลี่ยน คิดค่าบริการแยกจาก ChatGPT | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | ส่งข้อความและภาพหน้าจอตามต้องการ โมเดลเริ่มต้น `google/gemini-4-neon-fast` มีราคาสูงกว่า เลือกโมเดลที่รองรับรูปและการเรียกเครื่องมือ หรือกรอก `provider/model` Whisper ถอดเสียงบนเครื่อง ส่วน Vercel และผู้ให้บริการโมเดลจะได้รับข้อความและภาพ ต้องใช้ Mac และ Linux 0.6.2 หรือรุ่นจากซอร์ส | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
+| Vercel AI Gateway | ส่งข้อความและภาพหน้าจอตามต้องการ โมเดลเริ่มต้น `google/gemini-4-neon-fast` มีราคาสูงกว่า เลือกโมเดลที่รองรับรูปและการเรียกเครื่องมือ หรือกรอก `provider/model` Whisper ถอดเสียงบนเครื่อง ส่วน Vercel และผู้ให้บริการโมเดลจะได้รับข้อความและภาพ | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
 | OpenRouter API | ค่าเริ่มต้น `google/gemini-4-neon` หากมีให้ใช้ เลือกโมเดลที่รองรับภาพและเครื่องมือ มองหา **Voice** หากใช้เสียง | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
 | Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
 | MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |

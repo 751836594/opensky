@@ -14,15 +14,15 @@ Požádejte Opensky, aby při videohovoru ukázal na tlačítko ztlumení mikrof
 
 **macOS / Linux** · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-**Windows** · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Sestavení ze zdrojového kódu](#build-from-source)
+**Windows** · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Sestavení ze zdrojového kódu](#build-from-source)
 
 | Platforma | Stáhnout | Instalace |
 | --- | --- | --- |
 | macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | Na Macu otevřete soubor DMG a přetáhněte Opensky do složky **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | Ve Windows spusťte `Setup.exe`. Pro přenosný ZIP vytáhněte celý složku a spuštějte `Opensky.exe`. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | Ve Windows spusťte `Setup.exe`. Pro přenosný ZIP vytáhněte celý složku a spuštějte `Opensky.exe`. |
 | Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.6.2-linux-x64.AppImage` → `./Opensky-0.6.2-linux-x64.AppImage`. **tar.gz** — V Linuxu nainstalujte potřebné nástroje, rozbalte archiv a spusťte `./opensky`. [Linuxový průvodce](../linux.md) |
 
-Verze 0.6.2 pro macOS a Linux obsahuje výběr jazyka, Vercel AI Gateway a rozšířené zkratky. Instalační balíček pro Windows zůstává ve verzi 0.6.0. Pro nové funkce ve Windows sestavte Opensky ze zdrojového kódu.
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Aktualizace zkontrolujete v **Settings → Preferences → Check for Updates** nebo v oznamovací oblasti. Lze zapnout denní kontrolu na GitHubu. Aplikace dokáže aktualizaci nainstalovat na macOS a v Linuxu při použití AppImage. Balíček `tar.gz` aktualizujte ručně.
 
@@ -57,7 +57,7 @@ Na Macu vyberte **Settings → Permissions → Microphone → Allow**. Pokud jst
 
 ### Jazyk a místní příkazy
 
-**Settings → Connection → Language** — Výběr jazyka je dostupný ve verzi 0.6.2 pro macOS a Linux. Ve Windows potřebujete sestavení ze zdrojového kódu. Vyberte si svůj jazyk pro krátké hlasové příkazy a odpovědi nebo použijte automatické detekci pro změnu jazyka. **Automatic** · [Sestavení ze zdrojového kódu](#build-from-source) · [Výběr jazyka](../screenshots/languages.png)
+**Settings → Connection → Language** — Vyberte si svůj jazyk pro krátké hlasové příkazy a odpovědi nebo použijte automatické detekci pro změnu jazyka. **Automatic** · [Sestavení ze zdrojového kódu](#build-from-source) · [Výběr jazyka](../screenshots/languages.png)
 
 Zadejte tyto příklady do lišty a vyzkoušejte si příkazy bez modelu. `Posuň stránku dolů` · `Přejdi nahoru` · `Otevři kalkulačku` · `Otevři prohlížeč`
 

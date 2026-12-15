@@ -14,16 +14,16 @@ Opensky అనేది macOS, Windows, Linux డెస్క్‌టాప్�
 
 macOS · Linux · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-Windows · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+Windows · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-Mac, Linuxలో **Language**, **Vercel AI Gateway**, కొత్త షార్ట్‌కట్‌ల కోసం 0.6.2 వాడండి. Macలో మైక్రోఫోన్ అనుమతి కూడా అందుబాటులో ఉంటుంది. Windows ఇన్‌స్టాలర్ 0.6.0లో ఉంది. అందులో కొత్త సదుపాయాలకు [సోర్స్ నుంచి నిర్మించిన యాప్](#build-from-source) వాడండి.
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 **Settings → Preferences → Check for Updates** లేదా ట్రే ద్వారా అప్‌డేట్‌లు చూడండి. కావాలంటే **Check GitHub daily for updates** ఆన్ చేయండి. Mac, Linux AppImageలో యాప్ నుంచే ఇన్‌స్టాల్ చేయవచ్చు. `tar.gz`ను చేతితో అప్‌డేట్ చేయండి.
 
 | OS | డౌన్‌లోడ్ | ఇన్‌స్టాల్ చేయండి |
 | --- | --- | --- |
 | macOS · Apple Silicon · 0.6.2 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | DMG తెరిచి Openskyని **Applications** ఫోల్డర్‌లోకి లాగండి. |
-| Windows · x64 · 0.6.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | ఇన్‌స్టాలర్ నడపండి. ZIP అయితే ఫోల్డర్ మొత్తాన్ని బయటకు తీసి `Opensky.exe` తెరవండి. |
+| Windows · x64 · 0.6.3 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | ఇన్‌స్టాలర్ నడపండి. ZIP అయితే ఫోల్డర్ మొత్తాన్ని బయటకు తీసి `Opensky.exe` తెరవండి. |
 | Linux · x64 · 0.6.2 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | AppImage కోసం `chmod +x Opensky-0.6.2-linux-x64.AppImage && ./Opensky-0.6.2-linux-x64.AppImage`. **tar.gz** · [డెస్క్‌టాప్ సాధనాలు](../linux.md) ఇన్‌స్టాల్ చేసి, ఆర్కైవ్‌ను విడదీసి `./opensky` నడపండి. |
 
 Mac, Windows డౌన్‌లోడ్‌లకు డిజిటల్ సంతకం ఉంది. Mac యాప్, డిస్క్ ఇమేజ్‌ను Apple నోటరైజ్ చేసింది. Omarchy / Hyprland మద్దతు ప్రయోగాత్మకం, ఒకే డిస్‌ప్లే క్రియాశీలంగా ఉండాలి. X11 కోసం `xdotool` వాడుతుంది.
@@ -57,7 +57,7 @@ Macలో **Settings → Permissions → Microphone → Allow** ఎంచుక�
 
 ### తెలుగులో వాడండి
 
-Mac, Linux 0.6.2 లేదా [సోర్స్ నుంచి నిర్మించిన యాప్‌లో](#build-from-source) **Settings → Connection → Language** తెరవండి. భాషలు మారితే **Automatic** ఉంచండి లేదా చిన్న మాట ఆదేశాలకు, జవాబులకు తెలుగు ఎంచుకోండి. `కిందికి స్క్రోల్ చేయి` · `పైకి స్క్రోల్ చేయి` · `కాలిక్యులేటర్ తెరువు` · `బ్రౌజర్ తెరువు` టైప్ చేస్తే స్థానికంగా నడుస్తాయి. క్లిష్టమైన అభ్యర్థనలు, మాట్లాడే భాష మోడల్‌పై ఆధారపడతాయి.
+**Settings → Connection → Language** తెరవండి. భాషలు మారితే **Automatic** ఉంచండి లేదా చిన్న మాట ఆదేశాలకు, జవాబులకు తెలుగు ఎంచుకోండి. `కిందికి స్క్రోల్ చేయి` · `పైకి స్క్రోల్ చేయి` · `కాలిక్యులేటర్ తెరువు` · `బ్రౌజర్ తెరువు` టైప్ చేస్తే స్థానికంగా నడుస్తాయి. క్లిష్టమైన అభ్యర్థనలు, మాట్లాడే భాష మోడల్‌పై ఆధారపడతాయి.
 
 [**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
@@ -82,7 +82,7 @@ Mac, Linux 0.6.2 లేదా [సోర్స్ నుంచి నిర్�
 | Gemini Live · Google AI Studio | ఆడియో, తెర మార్పులను స్ట్రీమ్ చేస్తుంది. డిఫాల్ట్ `gemini-4-live`. టెక్స్ట్ మోడ్‌లో అవసరమైనప్పుడు చిత్రం పంపుతుంది. | [Google AI Studio](https://aistudio.google.com/apikey) |
 | Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
 | OpenAI API · Realtime | డిఫాల్ట్ `gpt-realtime-2.1`; చిన్న ఆదేశాలకు mini ప్రయత్నించండి. మాట మొదలయ్యాక, ఆగేటప్పటికి తెర మారితే మళ్లీ చిత్రం పంపుతుంది. ChatGPTకి వేరుగా బిల్లు వస్తుంది. | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | టెక్స్ట్, అవసరమైన తెర చిత్రాన్ని పంపుతుంది. డిఫాల్ట్ `google/gemini-4-neon-fast` ధర ఎక్కువ. చిత్రాలు, టూల్ కాల్స్ తీసుకునే మోడల్ లేదా `provider/model` ఎంచుకోండి. Whisper మాటను ఈ కంప్యూటర్‌లోనే టెక్స్ట్ చేస్తుంది, Vercel, మోడల్ ప్రదాతకు టెక్స్ట్, చిత్రాలు అందుతాయి. Mac, Linux 0.6.2 లేదా సోర్స్ బిల్డ్ కావాలి. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
+| Vercel AI Gateway | టెక్స్ట్, అవసరమైన తెర చిత్రాన్ని పంపుతుంది. డిఫాల్ట్ `google/gemini-4-neon-fast` ధర ఎక్కువ. చిత్రాలు, టూల్ కాల్స్ తీసుకునే మోడల్ లేదా `provider/model` ఎంచుకోండి. Whisper మాటను ఈ కంప్యూటర్‌లోనే టెక్స్ట్ చేస్తుంది, Vercel, మోడల్ ప్రదాతకు టెక్స్ట్, చిత్రాలు అందుతాయి. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
 | OpenRouter API | అందుబాటులో ఉంటే డిఫాల్ట్ `google/gemini-4-neon`. చిత్రాలు, టూల్ కాల్స్ తీసుకునే మోడల్ ఎంచుకోండి. ఆడియో కోసం **Voice** చూడండి. | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
 | Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
 | MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |

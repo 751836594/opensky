@@ -14,16 +14,16 @@ Opensky — macOS, Windows және Linux жұмыс үстелін дауысп
 
 macOS · Linux · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-Windows · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+Windows · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-Mac пен Linux жүйелерінде **Language**, **Vercel AI Gateway** және жаңа қысқа пәрмендер үшін 0.6.2 қолданыңыз. Mac-та микрофонға да қолдау бар. Windows орнатқышы 0.6.0 күйінде қалды. Онда жаңа мүмкіндіктер үшін [бастапқы кодтан жинаңыз](#build-from-source).
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Жаңартуды **Settings → Preferences → Check for Updates** немесе жүйелік науа арқылы тексеріңіз. Қаласаңыз, **Check GitHub daily for updates** опциясын қосыңыз. Mac пен Linux AppImage жаңартуларды қолданба ішінен орнатады. `tar.gz` нұсқасын қолмен жаңартыңыз.
 
 | OS | Жүктеп алу | Орнату |
 | --- | --- | --- |
 | macOS · Apple Silicon · 0.6.2 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | DMG файлын ашып, Opensky қолданбасын **Applications** бумасына сүйреңіз. |
-| Windows · x64 · 0.6.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | Орнатқышты іске қосыңыз. ZIP қолдансаңыз, буманы түгел ашып, `Opensky.exe` файлын іске қосыңыз. |
+| Windows · x64 · 0.6.3 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | Орнатқышты іске қосыңыз. ZIP қолдансаңыз, буманы түгел ашып, `Opensky.exe` файлын іске қосыңыз. |
 | Linux · x64 · 0.6.2 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | AppImage үшін `chmod +x Opensky-0.6.2-linux-x64.AppImage && ./Opensky-0.6.2-linux-x64.AppImage`. **tar.gz** · [Жұмыс үстелі құралдарын](../linux.md) орнатып, архивті ашыңыз да `./opensky` іске қосыңыз. |
 
 Mac пен Windows файлдарына цифрлық қолтаңба қойылған. Apple Mac қолданбасы мен диск кескінін нотариаттық тексеруден өткізген. Omarchy / Hyprland қолдауы тәжірибелік және бір белсенді дисплейді қажет етеді. X11 үшін `xdotool` керек.
@@ -57,7 +57,7 @@ Mac жүйесінде **Settings → Permissions → Microphone → Allow** т�
 
 ### Қазақша пайдалану
 
-Mac және Linux жүйелеріндегі 0.6.2 немесе [бастапқы кодтан жиналған нұсқада](#build-from-source) **Settings → Connection → Language** ашыңыз. Тіл ауыстырсаңыз **Automatic** қалдырыңыз немесе қысқа дауыстық пәрмен мен жауап үшін қазақ тілін таңдаңыз. `Төмен айналдыр` · `Жоғары айналдыр` · `Калькуляторды аш` · `Браузерді аш` терсеңіз, пәрмен жергілікті орындалады. Күрделі сұраулар мен дауыс тілдері модельге байланысты.
+**Settings → Connection → Language** ашыңыз. Тіл ауыстырсаңыз **Automatic** қалдырыңыз немесе қысқа дауыстық пәрмен мен жауап үшін қазақ тілін таңдаңыз. `Төмен айналдыр` · `Жоғары айналдыр` · `Калькуляторды аш` · `Браузерді аш` терсеңіз, пәрмен жергілікті орындалады. Күрделі сұраулар мен дауыс тілдері модельге байланысты.
 
 [**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
@@ -82,7 +82,7 @@ Mac және Linux жүйелеріндегі 0.6.2 немесе [бастапқ
 | Gemini Live · Google AI Studio | Аудио мен экран үздіксіз жіберіледі. Әдепкі модель — `gemini-4-live`. Мәтін режимінде кескін қажет кезде жіберіледі. | [Google AI Studio](https://aistudio.google.com/apikey) |
 | Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
 | OpenAI API · Realtime | Әдепкі модель — `gpt-realtime-2.1`. Қысқа пәрмендерге mini нұсқасын көріңіз. Сөйлей бастағанда экран кескіні жіберіледі, кідіргенде экран өзгерген болса, жаңа кескін жіберіледі. ChatGPT-тен бөлек есептеледі. | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | Қажет кезде мәтін мен экран кескінін жібереді. Әдепкі `google/gemini-4-neon-fast` тарифі жоғарырақ. Кескін мен құралдарды қолдайтын модельді таңдаңыз немесе `provider/model` енгізіңіз. Whisper дыбысты осы компьютерде мәтінге айналдырады, Vercel мен модель қызметі мәтін мен кескінді алады. Mac және Linux жүйелеріндегі 0.6.2 немесе бастапқы кодтан жиналған нұсқа қажет. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
+| Vercel AI Gateway | Қажет кезде мәтін мен экран кескінін жібереді. Әдепкі `google/gemini-4-neon-fast` тарифі жоғарырақ. Кескін мен құралдарды қолдайтын модельді таңдаңыз немесе `provider/model` енгізіңіз. Whisper дыбысты осы компьютерде мәтінге айналдырады, Vercel мен модель қызметі мәтін мен кескінді алады. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
 | OpenRouter API | Қолжетімді болса `google/gemini-4-neon` таңдалады. Модель кескін мен құралдарды қолдауы қажет. Дауыс үшін **Voice** белгісін қараңыз. | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
 | Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
 | MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |

@@ -14,15 +14,15 @@ Vraag Opensky om de knop voor het dempen van je microfoon in een videogesprek aa
 
 **macOS / Linux** · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-**Windows** · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Bouwen vanuit de broncode](#build-from-source)
+**Windows** · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Bouwen vanuit de broncode](#build-from-source)
 
 | Plattform | Download | Installatie |
 | --- | --- | --- |
 | macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | Sleep op de Mac Opensky vanuit het DMG-bestand naar **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | Start onder Windows `Setup.exe`. Voor de draagbare ZIP, haal de hele map uit en start `Opensky.exe`. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | Start onder Windows `Setup.exe`. Voor de draagbare ZIP, haal de hele map uit en start `Opensky.exe`. |
 | Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.6.2-linux-x64.AppImage` → `./Opensky-0.6.2-linux-x64.AppImage`. **tar.gz** — Installeer onder Linux de hulpmiddelen, pak het archief uit en voer `./opensky` uit. [Linux gids](../linux.md) |
 
-Versie 0.6.2 voor macOS en Linux bevat de taalkeuze, Vercel AI Gateway en de extra sneltoetsen. Het installatiepakket voor Windows blijft op versie 0.6.0. Bouw op Windows vanuit de broncode voor de nieuwe functies.
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Controleer op updates via **Settings → Preferences → Check for Updates** of in het systeemvak. Je kunt een dagelijkse controle op GitHub inschakelen. Updates installeren vanuit de app werkt op macOS en met de Linux-AppImage. Werk de `tar.gz` handmatig bij.
 
@@ -57,7 +57,7 @@ Kies op de Mac **Settings → Permissions → Microphone → Allow**. Als je de 
 
 ### Taal en lokale opdrachten
 
-**Settings → Connection → Language** — De taalkeuze is beschikbaar in versie 0.6.2 voor macOS en Linux. Op Windows moet je vanuit de broncode bouwen. Kies je taal voor korte stemopdrachten en antwoorden, of gebruik automatische detectie om van taal te wisselen. **Automatic** · [Bouwen vanuit de broncode](#build-from-source) · [Taalverkiezer](../screenshots/languages.png)
+**Settings → Connection → Language** — Kies je taal voor korte stemopdrachten en antwoorden, of gebruik automatische detectie om van taal te wisselen. **Automatic** · [Bouwen vanuit de broncode](#build-from-source) · [Taalverkiezer](../screenshots/languages.png)
 
 Typ deze voorbeelden in de balk om ze zonder model uit te voeren. `Scroll omlaag` · `Scroll omhoog` · `Open de rekenmachine` · `Open de browser`
 

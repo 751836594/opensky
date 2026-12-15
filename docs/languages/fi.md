@@ -14,15 +14,15 @@ Pyydä Openskyä osoittamaan videopuhelun mykistyspainiketta tai lataamaan kuva,
 
 **macOS / Linux** · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-**Windows** · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Kääntäminen lähdekoodista](#build-from-source)
+**Windows** · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Kääntäminen lähdekoodista](#build-from-source)
 
 | Alusto | Lasketaan | Asennus |
 | --- | --- | --- |
 | macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | Avaa Macissa DMG-tiedosto ja vedä Opensky kansioon **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | Suorita Windowsissa `Setup.exe`. Lähetettävän ZIP:n osalta otetaan koko kansion ja käynnistetään `Opensky.exe`. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | Suorita Windowsissa `Setup.exe`. Lähetettävän ZIP:n osalta otetaan koko kansion ja käynnistetään `Opensky.exe`. |
 | Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.6.2-linux-x64.AppImage` → `./Opensky-0.6.2-linux-x64.AppImage`. **tar.gz** — Asenna Linuxissa tarvittavat työkalut, pura paketti ja suorita `./opensky`. [Linux-ohje](../linux.md) |
 
-Versio 0.6.2 macOS:lle ja Linuxille sisältää kielivalitsimen, Vercel AI Gatewayn ja uudet pikanäppäimet. Windowsin asennuspaketti on edelleen versiossa 0.6.0. Windowsissa saat uudet toiminnot kääntämällä Opensky-sovelluksen lähdekoodista.
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Tarkista päivitykset kohdasta **Settings → Preferences → Check for Updates** tai ilmaisinalueelta. Halutessasi voit ottaa käyttöön päivittäisen GitHub-tarkistuksen. Sovellus voi asentaa päivityksen macOS:ssä ja Linuxin AppImage-paketissa. Päivitä `tar.gz` käsin.
 
@@ -57,7 +57,7 @@ Valitse Macissa **Settings → Permissions → Microphone → Allow**. Jos olet 
 
 ### Kieli ja paikalliset komennot
 
-**Settings → Connection → Language** — Kielivalitsin on mukana macOS:n ja Linuxin versiossa 0.6.2. Windowsissa se edellyttää kääntämistä lähdekoodista. Valitse kielesi lyhyille ääniohjeille ja vastauksille tai käytä automaattista havaintoa kieleen vaihtamiseksi. **Automatic** · [Kääntäminen lähdekoodista](#build-from-source) · [Kielivalinta](../screenshots/languages.png)
+**Settings → Connection → Language** — Valitse kielesi lyhyille ääniohjeille ja vastauksille tai käytä automaattista havaintoa kieleen vaihtamiseksi. **Automatic** · [Kääntäminen lähdekoodista](#build-from-source) · [Kielivalinta](../screenshots/languages.png)
 
 Kokeile näitä komentoja kirjoittamalla ne palkkiin. Niihin ei tarvita mallia. `Vieritä alas` · `Vieritä ylös` · `Avaa laskin` · `Avaa selain`
 

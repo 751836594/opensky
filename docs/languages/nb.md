@@ -14,15 +14,15 @@ Be Opensky om å vise deg dempeknappen i en videosamtale eller laste ned bildet 
 
 **macOS / Linux** · [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.2/SHA256SUMS)
 
-**Windows** · [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Bygg fra kildekoden](#build-from-source)
+**Windows** · [Opensky 0.6.3](https://github.com/saadkamal/opensky/releases/tag/v0.6.3) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.3/SHA256SUMS) · [Bygg fra kildekoden](#build-from-source)
 
 | Platformen | Last ned | Installering |
 | --- | --- | --- |
 | macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-mac-arm64.zip) | Åpne DMG-filen på Mac og dra Opensky til **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | Kjør `Setup.exe` på Windows. For den bærbare ZIP, trekke ut hele mappen og starte `Opensky.exe`. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.3/Opensky-0.6.3-win-x64.zip) | Kjør `Setup.exe` på Windows. For den bærbare ZIP, trekke ut hele mappen og starte `Opensky.exe`. |
 | Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.2/Opensky-0.6.2-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.6.2-linux-x64.AppImage` → `./Opensky-0.6.2-linux-x64.AppImage`. **tar.gz** — På Linux må du installere verktøyene, pakke ut arkivet og kjøre `./opensky`. [Linux-guide](../linux.md) |
 
-Versjon 0.6.2 for macOS og Linux har språkvalg, Vercel AI Gateway og de utvidede hurtigtastene. Installasjonspakken for Windows er fortsatt på 0.6.0. Bygg fra kildekoden på Windows for å få de nye funksjonene.
+**Windows 0.6.3** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Se etter oppdateringer i **Settings → Preferences → Check for Updates** eller i systemstatusfeltet. Du kan slå på en daglig sjekk mot GitHub. Appen kan installere oppdateringen på macOS og når du bruker AppImage på Linux. Oppdater `tar.gz` manuelt.
 
@@ -57,7 +57,7 @@ På Mac velger du **Settings → Permissions → Microphone → Allow**. Hvis du
 
 ### Språk og lokale kommandoer
 
-**Settings → Connection → Language** — Språkvelgeren finnes i versjon 0.6.2 for macOS og Linux. På Windows må du bygge fra kildekoden. Velg språket ditt for korte røstkommandoer og svar, eller bruk automatisk oppdagelse for å skifte språk. **Automatic** · [Bygg fra kildekoden](#build-from-source) · [Språkvalg](../screenshots/languages.png)
+**Settings → Connection → Language** — Velg språket ditt for korte røstkommandoer og svar, eller bruk automatisk oppdagelse for å skifte språk. **Automatic** · [Bygg fra kildekoden](#build-from-source) · [Språkvalg](../screenshots/languages.png)
 
 Skriv disse eksemplene i linjen for å kjøre dem uten en modell. `Rull ned` · `Rull opp` · `Åpne kalkulatoren` · `Åpne nettleseren`
 

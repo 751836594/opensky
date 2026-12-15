@@ -87,7 +87,7 @@ Choose one of 74 translated READMEs below, or [read in English](../../README.md)
 
 ## Voice and text
 
-On Mac or Linux 0.6.2, or in a [source build](../../README.md#build-from-source), go to **Settings → Connection → Language**. Choose **Automatic** if you switch languages, or select one to help with short spoken requests. Save your changes. The signed Windows 0.6.0 installer predates this picker.
+In [the current downloads](../../README.md#download), go to **Settings → Connection → Language**. Choose **Automatic** if you switch languages, or select one to help with short spoken requests. Save your changes.
 
 - You can type a request in any language your model understands. The picker sets a preference for replies. It doesn’t install a language pack.
 - For [local speech](../local.md#add-voice-with-whisper), install multilingual Whisper. A model with `.en` in its name only recognizes English. Each cloud model has its own voice coverage.
