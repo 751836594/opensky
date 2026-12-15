@@ -22,9 +22,9 @@
 
 # An open-source alternative to [OpenAI Skydive](https://openai.com/index/meet-skydive/)
 
-**“Put a box around the Export button.”**
+**Opensky lets you control your desktop by voice or text on macOS, Windows and Linux.**
 
-Say it out loud or type it into Opensky. It can highlight a button, click, scroll or type in the app you’re using on **macOS, Windows or Linux**.
+Hands covered in flour and the next step of the recipe is off screen? Say **“Scroll down.”** On a video call with an unfamiliar toolbar? Try **“Point to the mute button.”** Opensky can also click, type and open apps.
 
 What caught my eye in [OpenAI’s Skydive demo](https://openai.com/index/meet-skydive/) was the speed. If I can find the button and click it myself before the assistant responds, I’ll just use the mouse. I started Opensky as an experiment to see how close I could get with public APIs.
 
@@ -40,7 +40,7 @@ I built Opensky with **[GPT-6.3 Astra](https://developers.openai.com/api/docs/mo
 | Windows · x64 | [**Windows installer (.exe)**](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | Run Setup. For the ZIP, extract the whole folder and open `Opensky.exe`. |
 | Linux · x64 | [Linux tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-linux-x64.tar.gz) | Install the [desktop tools](docs/linux.md), extract the archive and run `./opensky`. |
 
-Monstar Lab Pte Ltd signed the Mac and Windows downloads. Apple notarized the Mac app and disk image. If you saw “Opensky Not Opened” on an earlier download, get a fresh copy above.
+We signed the Mac and Windows downloads. Apple notarized the Mac app and disk image.
 
 **Using Omarchy?** Follow the [Hyprland guide](docs/linux.md) to float the bar and bind shortcuts to show and stop it. Hyprland support is experimental and requires one active display. X11 uses `xdotool`.
 
@@ -70,6 +70,8 @@ Where global shortcuts work, press <kbd>Esc</kbd> during a task to stop. Press i
 <tr><td align="center">Choose your connection and model</td><td align="center">Check permissions before listening</td></tr>
 <tr><td><img src="docs/screenshots/gemini.png" alt="Google Gemini Live connection with the model and screen sharing notice"></td><td><img src="docs/screenshots/openrouter.png" alt="OpenRouter API connection and model selector"></td></tr>
 <tr><td align="center">Stream with Gemini Live</td><td align="center">Choose an OpenRouter model</td></tr>
+<tr><td><img src="docs/screenshots/studio.png" alt="MonstarX Studio with its local Qwen4 model and Whisper ready"></td><td><img src="docs/screenshots/minicpm.png" alt="MiniCPM Live showing the local server and screen sharing notice"></td></tr>
+<tr><td align="center">Use a model loaded in Studio</td><td align="center">Ask MiniCPM about your screen offline</td></tr>
 </table>
 
 <details>

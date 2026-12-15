@@ -8,7 +8,7 @@ Once the models are downloaded, all three routes can run with the internet disco
 
 1. Install [Ollama](https://ollama.com/download), disable its cloud features and start it. Keep the server on this computer.
 2. Run `ollama pull qwen3-vl:2b-instruct`. This was the quickest model in my [pointing test](latency.md#local-models).
-3. Open **Settings → Connection** in Opensky. Select **Ollama**, choose the installed model, and save. Try `point to the Export button` with an Export button visible. This phrasing draws a label. It won’t click a guessed coordinate.
+3. Open **Settings → Connection** in Opensky. Select **Ollama**, choose the installed model, and save. Try `point to the mute button` while the call controls are visible. This phrasing draws a label. It won’t click a guessed coordinate.
 
 Opensky checks the model’s local metadata and vision support before sending an image. A text-only model, a cloud tag or an alias that points to a remote model won’t work. For speech, add Whisper below.
 
