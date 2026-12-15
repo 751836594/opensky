@@ -13,7 +13,7 @@ reset zoom
 open downloads
 ```
 
-The extended English commands below require a [source build](../README.md#build-from-source). The 0.6.0 downloads include the original commands such as `open calculator`, `scroll down`, `press primary+a` and `label Hello`.
+The extended English commands below require Mac 0.6.1 or a [source build](../README.md#build-from-source). The 0.6.0 downloads include the original commands such as `open calculator`, `scroll down`, `press primary+a` and `label Hello`.
 
 ## What runs locally?
 

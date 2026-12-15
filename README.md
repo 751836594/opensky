@@ -49,15 +49,17 @@ I built Opensky with **[GPT-6.3 Astra](https://developers.openai.com/api/docs/mo
 
 ## Download
 
-[Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256 checksums](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Build from source](#build-from-source)
+[Mac 0.6.1](https://github.com/saadkamal/opensky/releases/tag/v0.6.1) · [Mac SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.6.1/SHA256SUMS) · [Windows and Linux 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256 checksums](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Build from source](#build-from-source)
 
 | Desktop | Download | First launch |
 | --- | --- | --- |
-| macOS · Apple Silicon | [**Mac installer (.dmg)**](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-mac-arm64.zip) | Open the DMG and drag Opensky to Applications. |
+| macOS · Apple Silicon | [**Mac installer (.dmg)**](https://github.com/saadkamal/opensky/releases/download/v0.6.1/Opensky-0.6.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.1/Opensky-0.6.1-mac-arm64.zip) | Open the DMG and drag Opensky to Applications. |
 | Windows · x64 | [**Windows installer (.exe)**](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | Run Setup. For the ZIP, extract the whole folder and open `Opensky.exe`. |
 | Linux · x64 | [Linux tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-linux-x64.tar.gz) | Install the [desktop tools](docs/linux.md), extract the archive and run `./opensky`. |
 
 We signed the Mac and Windows downloads. Apple notarized the Mac app and disk image.
+
+**Using voice on Mac?** Install 0.6.1 or later. Open **Settings → Permissions → Microphone** and click **Allow**. If the button says **Settings**, enable Opensky in **Privacy & Security → Microphone**, then quit and reopen the app. Choose a model marked **Voice** or **Live audio + video** in **Connection**.
 
 **Using Omarchy?** Follow the [Hyprland guide](docs/linux.md) to float the bar and bind shortcuts to show and stop it. Hyprland support is experimental and requires one active display. X11 uses `xdotool`.
 
@@ -92,7 +94,7 @@ Where global shortcuts work, press <kbd>Esc</kbd> during a task to stop. Press i
 
 [Read a quick start in your language](docs/languages/README.md). I’ve added 74 translations alongside this English guide. The settings names stay in English so you can find them in the app.
 
-In the [source build](#build-from-source), open **Settings → Connection → Language**. Leave it on **Automatic** to switch languages, or pick one for short voice commands and replies. The 0.6.0 installers predate this setting. [See the picker](docs/screenshots/languages.png).
+On Mac 0.6.1 or in the [source build](#build-from-source), open **Settings → Connection → Language**. Leave it on **Automatic** to switch languages, or pick one for short voice commands and replies. The 0.6.0 installers predate this setting. [See the picker](docs/screenshots/languages.png).
 
 Try typing `Desplázate hacia abajo`, `مرر للأسفل`, `Sogeza chini` or `向下滚动` in Automatic mode. All four scroll down locally. More complex requests depend on your model. For offline speech, use [multilingual Whisper](docs/local.md#add-voice-with-whisper). [See which commands it recognized and how long they took](docs/benchmarks/whisper.md).
 
@@ -177,7 +179,7 @@ If your screen changes while you talk, I’d start with **Gemini Live**. Already
 - **ChatGPT.** Select **Sign in** or run `codex login`. Opensky keeps Codex ready between requests. On supported models such as [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra), choosing **Fast** or **Ultrafast** also shortens the pause that ends a command from 360 to 260 ms. Both can use more of your allowance. If you pause mid-sentence, stick with **Use Codex settings**. A failed request never switches you to API billing.
 - **Gemini Live.** Use the mic to start sharing. **Stop** ends both streams. In text-only mode, Opensky sends images on demand. Replies appear as text in the bar.
 - **OpenAI Realtime.** Try [GPT-Realtime-2.1 mini](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini) for short commands. Opensky uploads a screenshot when you start speaking and sends a fresh one if the screen has changed by the time you pause. Select a model or enter its ID. A saved choice overrides `OPENSKY_MODEL`.
-- **Vercel AI Gateway.** In **Settings → Connection**, choose **Vercel AI Gateway**, paste your gateway key and [pick a model](docs/screenshots/vercel.png). The default is [Gemini 4 Neon Fast](https://vercel.com/ai-gateway/models/google/gemini-4-neon-fast). It uses a higher-priced tier. For continuous voice and video, use **Gemini Live · Google AI Studio** with a Google key. The list shows models that advertise image input and tool calls. You can also enter a custom `provider/model` ID. For voice, start [Whisper](docs/local.md#add-voice-with-whisper) and click **Refresh**. Audio stays on your computer. Vercel and the model provider receive the transcript and screen images when you need the model. This connection requires a [build from source](#build-from-source) while the installers are on v0.6.0.
+- **Vercel AI Gateway.** In **Settings → Connection**, choose **Vercel AI Gateway**, paste your gateway key and [pick a model](docs/screenshots/vercel.png). The default is [Gemini 4 Neon Fast](https://vercel.com/ai-gateway/models/google/gemini-4-neon-fast). It uses a higher-priced tier. For continuous voice and video, use **Gemini Live · Google AI Studio** with a Google key. The list shows models that advertise image input and tool calls. You can also enter a custom `provider/model` ID. For voice, start [Whisper](docs/local.md#add-voice-with-whisper) and click **Refresh**. Audio stays on your computer. Vercel and the model provider receive the transcript and screen images when you need the model. Use Mac 0.6.1 or [build from source](#build-from-source) on Windows or Linux.
 - **API keys.** Paste your key in Settings or set `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `AI_GATEWAY_API_KEY` or `OPENAI_API_KEY` before launch. Both OpenRouter options share one key. Switching providers turns off automatic listening until you enable it again.
 - **Ollama.** Start Ollama, run `ollama pull qwen3-vl:2b-instruct` and select the model in Settings. Opensky connects to `127.0.0.1:11434`. Disable Ollama’s cloud features for offline use.
 
@@ -204,7 +206,7 @@ Both Gemini Live estimates cover the same 30 commands. The difference is how lon
 
 Type one command at a time to skip the model. If you’re already sharing your screen or mic, press **Stop** first to end that stream.
 
-The [source build](#build-from-source) also understands `open downloads`, `next tab`, `zoom in`, `double click` and `bold the selection`. Try `scroll down a bit`, then `a little more` within 15 seconds. With local Whisper, the same shortcuts work by voice in Ollama, MonstarX Studio and Vercel AI Gateway.
+Mac 0.6.1 and the [source build](#build-from-source) also understand `open downloads`, `next tab`, `zoom in`, `double click` and `bold the selection`. Try `scroll down a bit`, then `a little more` within 15 seconds. With local Whisper, the same shortcuts work by voice in Ollama, MonstarX Studio and Vercel AI Gateway.
 
 [Browse the local commands and see what stays on your computer →](docs/commands.md)
 
