@@ -25,6 +25,8 @@ delete process.env.AI_GATEWAY_API_KEY;
 delete process.env.OPENROUTER_API_KEY;
 delete process.env.GEMINI_API_KEY;
 delete process.env.HYPRLAND_INSTANCE_SIGNATURE;
+// The screen is simulated here. Don’t ask GNOME to share the real one.
+delete process.env.WAYLAND_DISPLAY;
 require("../app/codex").Server = class {
   async account() {
     return false;
