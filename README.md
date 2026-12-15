@@ -36,11 +36,11 @@ I built Opensky with **[GPT-6.3 Astra](https://developers.openai.com/api/docs/mo
 
 | Desktop | Download | First launch |
 | --- | --- | --- |
-| macOS · Apple Silicon | [Mac ZIP](https://github.com/saadkamal/opensky/releases/download/v0.5.0/Opensky-0.5.0-mac-arm64.zip) | Unzip and open `Opensky.app`. |
-| Windows · x64 | [Windows ZIP](https://github.com/saadkamal/opensky/releases/download/v0.5.0/Opensky-0.5.0-win-x64.zip) | Extract the whole folder, then run `Opensky.exe` inside it. |
+| macOS · Apple Silicon | [**Mac installer (.dmg)**](https://github.com/saadkamal/opensky/releases/download/v0.5.0/Opensky-0.5.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.5.0/Opensky-0.5.0-mac-arm64.zip) | Open the DMG and drag Opensky to Applications. |
+| Windows · x64 | [**Windows installer (.exe)**](https://github.com/saadkamal/opensky/releases/download/v0.5.0/Opensky-0.5.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.5.0/Opensky-0.5.0-win-x64.zip) | Run Setup. For the ZIP, extract the whole folder and open `Opensky.exe`. |
 | Linux · x64 | [Linux tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.5.0/Opensky-0.5.0-linux-x64.tar.gz) | Install the [desktop tools](docs/linux.md), extract the archive and run `./opensky`. |
 
-**Mac download updated.** Monstar Lab Pte Ltd signed the Mac app and Apple notarized it. If you saw “Opensky Not Opened,” download the ZIP again and drag Opensky to Applications. The Windows ZIP is currently unsigned.
+Monstar Lab Pte Ltd signed the Mac and Windows downloads. Apple notarized the Mac app and disk image. If you saw “Opensky Not Opened” on an earlier download, get a fresh copy above.
 
 **Using Omarchy?** Follow the [Hyprland guide](docs/linux.md) to float the bar and bind shortcuts to show and stop it. Hyprland support is experimental and requires one active display. X11 uses `xdotool`.
 
