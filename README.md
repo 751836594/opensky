@@ -40,7 +40,7 @@ I built Opensky with **[GPT-6.3 Astra](https://developers.openai.com/api/docs/mo
 | Windows · x64 | [Windows ZIP](https://github.com/saadkamal/opensky/releases/download/v0.5.0/Opensky-0.5.0-win-x64.zip) | Extract the whole folder, then run `Opensky.exe` inside it. |
 | Linux · x64 | [Linux tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.5.0/Opensky-0.5.0-linux-x64.tar.gz) | Install the [desktop tools](docs/linux.md), extract the archive and run `./opensky`. |
 
-macOS or Windows may block the download. The Mac build is ad hoc signed and hasn’t been notarized. The Windows build is unsigned.
+**Mac download updated.** Monstar Lab Pte Ltd signed the Mac app and Apple notarized it. If you saw “Opensky Not Opened,” download the ZIP again and drag Opensky to Applications. The Windows ZIP is currently unsigned.
 
 **Using Omarchy?** Follow the [Hyprland guide](docs/linux.md) to float the bar and bind shortcuts to show and stop it. Hyprland support is experimental and requires one active display. X11 uses `xdotool`.
 
