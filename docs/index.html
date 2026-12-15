@@ -133,63 +133,64 @@
     </header>
     <main>
       <section id="demo" aria-labelledby="demo-title">
-        <div class="eyebrow">30-second demo &nbsp; / &nbsp; Gemini 4 Live</div>
-        <h2 id="demo-title">Pizza night, hands full.</h2>
+        <div class="eyebrow">40-second demo &nbsp; / &nbsp; Linux</div>
+        <h2 id="demo-title">A change of scenery.</h2>
         <video
           controls
           playsinline
           preload="none"
-          poster="demo/poster.jpg"
+          poster="demo/desktop.jpg"
           width="1920"
           height="1080"
-          aria-label="Opensky follows a pizza recipe by voice"
+          aria-label="Opensky finds and sets a wallpaper by voice"
         >
-          <source src="demo/opensky.mp4" type="video/mp4" />
+          <source src="demo/desktop.mp4" type="video/mp4" />
           <track
             kind="captions"
-            src="demo/opensky.vtt"
+            src="demo/desktop.vtt"
             srclang="en"
             label="English"
           />
-          <a href="demo/opensky.mp4">Watch the 30-second demo</a>
+          <a href="demo/desktop.mp4">Watch the edited film</a>
         </video>
         <p>
-          I used a fictional recipe and a generated voice. Opensky sent the page
-          and audio to Gemini 4 Live. The model read the ingredients and found
-          the timer. The actions stayed inside the demo.
+          “Can you download the one with the rings?” Opensky found it in
+          Chromium, copied it to Pictures and set it as my wallpaper. I ran this
+          on a fresh Linux desktop with GPT-6.3 Astra Fast through ChatGPT.
         </p>
         <details id="replay">
           <summary>
-            Watch all ten commands at 1× speed &nbsp;·&nbsp; 1 min
+            Watch the uncut recording at 1× speed &nbsp;·&nbsp; 54 seconds
           </summary>
           <video
             controls
             playsinline
             preload="none"
-            poster="demo/replay.jpg"
-            width="1440"
-            height="810"
-            aria-label="A full minute of Gemini 4 Live with response timings"
+            poster="demo/desktop-1x.jpg"
+            width="1600"
+            height="900"
+            aria-label="Six voice requests on the Linux desktop in real time"
           >
-            <source src="demo/replay.mp4" type="video/mp4" />
+            <source src="demo/desktop-1x.mp4" type="video/mp4" />
             <track
               kind="captions"
-              src="demo/replay.vtt"
+              src="demo/desktop-1x.vtt"
               srclang="en"
               label="English"
             />
-            <a href="demo/replay.mp4">Watch the timed replay</a>
+            <a href="demo/desktop-1x.mp4">Watch the uncut desktop recording</a>
           </video>
           <p>
-            The clock shows the wait from the last sound in each command to the
-            first action request or the start of an answer. Opensky checked the
-            button text locally. A real app still needs time to react.
+            I used a generated voice. The film cuts out some waiting and puts
+            the recording on a 3D monitor. This version shows the full desktop
+            and every pause between the six requests.
           </p>
         </details>
         <div class="demo-links">
-          <a href="demo/opensky.mp4" download>Download the film</a
-          ><a href="https://github.com/saadkamal/opensky/tree/main/demo"
-            >Compare the models and see the test</a
+          <a href="demo/desktop.mp4" download>Download the film</a>
+          <a href="wallpapers/#space">Get the wallpapers</a>
+          <a href="https://github.com/saadkamal/opensky/tree/main/demo/desktop"
+            >See the actions and timings</a
           >
         </div>
       </section>

@@ -1,10 +1,10 @@
 # Opensky
 
-[Watch the Gemini 4 Live demo](https://saadkamal.github.io/opensky/#demo) · [Recipe test, event logs and method](https://github.com/saadkamal/opensky/tree/main/demo)
+[Watch the Linux voice demo](https://saadkamal.github.io/opensky/#demo) · [Desktop recording and actions](https://github.com/saadkamal/opensky/tree/main/demo/desktop) · [Gemini Live and four other model runs](https://github.com/saadkamal/opensky/tree/main/demo)
 
 > Opensky is an experimental open-source alternative to [OpenAI Skydive](https://openai.com/index/meet-skydive/) for macOS, Windows and Linux. I built it with [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) in Codex. It’s an independent project under the MIT license.
 
-You can speak or type a request to highlight a button, click, scroll or type in the current app. Built-in commands run locally. Gemini Live streams microphone audio and changes on the primary screen during actions, with up to one video frame per second. ChatGPT through Codex uses voice clips and screenshots. Vercel AI Gateway supports on-demand screenshots and text with optional local Whisper transcription. Hosted services have their own prices and terms. Supervise desktop actions and use Stop to end sharing.
+You can speak or type a request to highlight a button, click, scroll or type in the current app. Built-in commands run locally. Gemini Live streams microphone audio and changes on the primary screen during actions, with up to one video frame per second. ChatGPT through Codex uses voice clips and screenshots. Google AI Studio defaults to Gemini 4 Live. Standard OpenRouter defaults to Gemini 4 Neon. Vercel AI Gateway defaults to Gemini 4 Neon Fast and supports on-demand screenshots and text with optional local Whisper transcription. Hosted services have their own prices and terms. Supervise desktop actions and use Stop to end sharing.
 
 ## Project resources
 

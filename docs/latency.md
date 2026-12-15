@@ -4,6 +4,10 @@ In eight tests with Gemini Live, Opensky had its first action ready **0.91 to 1.
 
 [Read the engineering post](https://saadkamal.github.io/opensky/inside-opensky/) · [Local models](#local-models) · [Run the test](#run-it-yourself) · [Raw timings](#raw-timings) · [What Opensky streams](#what-opensky-streams) · [API costs](costs.md)
 
+## A browser, a file copy and a new wallpaper
+
+I recorded [six requests on a real Linux desktop](https://saadkamal.github.io/opensky/demo/desktop-1x.mp4) using GPT-6.3 Astra Fast through my ChatGPT subscription. I measured **3.47 seconds** at the median from the end of speech to the first action request. Applying the wallpaper took longer because Opensky had to open a menu, inspect it and choose the right item. [See every action and how I measured the waits](../demo/desktop/README.md).
+
 ## Ten commands on a recipe page
 
 [Watch the full minute with timings](https://saadkamal.github.io/opensky/demo/replay.mp4) · [Compare all five setups and inspect the event logs](../demo/README.md)
