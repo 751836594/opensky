@@ -326,3 +326,50 @@ test("OpenRouter uses its existing key and Google uses a separate key", () => {
     /model/,
   );
 });
+
+test("Gemini streams an answer to the bar before waiting for the audio turn to end", async (t) => {
+  const previews = [];
+  const { bot, answers, status } = setup(t, "gemini", {
+    preview: (s) => previews.push(s),
+  });
+  const ws = await start(bot);
+  await bot.ask("How much flour?");
+  ws.message({ serverContent: { outputTranscription: { text: "500" } } });
+  ws.message({ serverContent: { outputTranscription: { text: " grams." } } });
+  assert.deepEqual(previews, ["500"]);
+  assert.equal(status.at(-1), "500 grams.");
+  assert.deepEqual(answers, []);
+  ws.message({ serverContent: { turnComplete: true } });
+  assert.deepEqual(answers, ["500 grams."]);
+  ws.message({ serverContent: { outputTranscription: { text: "late" } } });
+  assert.deepEqual(previews, ["500"]);
+});
+
+test("a fresh tool ID cannot repeat a desktop input within a turn, but the next request can", async (t) => {
+  const { bot, actions, answers } = setup(t);
+  const ws = await start(bot);
+  await bot.ask("Scroll down");
+  const scroll = async (id, step) => {
+    ws.message({
+      toolCall: {
+        functionCalls: [{ id, name: "desktop", args: { steps: [step] } }],
+      },
+    });
+    await flush();
+    ws.message({ serverContent: { turnComplete: true } });
+  };
+  const step = { action: "scroll", dy: 600 };
+  await scroll("a", step);
+  await scroll("b", { dy: 600, action: "scroll" });
+  assert.equal(actions.length, 1);
+  assert.match(
+    ws.sent.at(-1).toolResponse.functionResponses[0].response.output,
+    /duplicate was skipped/,
+  );
+  await scroll("c", step);
+  assert.equal(actions.length, 1);
+  assert.match(answers.at(-1), /Paused/);
+  await bot.ask("Scroll down again");
+  await scroll("d", step);
+  assert.equal(actions.length, 2);
+});

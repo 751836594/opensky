@@ -9,6 +9,7 @@ const dir = fs.mkdtempSync(
 );
 app.setPath("userData", dir);
 delete process.env.OPENAI_API_KEY;
+delete process.env.AI_GATEWAY_API_KEY;
 delete process.env.OPENROUTER_API_KEY;
 delete process.env.GEMINI_API_KEY;
 // Disable the direct grim path too. This test must never share the real desktop.

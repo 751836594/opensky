@@ -1,4 +1,5 @@
 const WebSocket = require("ws");
+const { isDeepStrictEqual } = require("node:util");
 const { setTimeout: delay } = require("node:timers/promises");
 const { validate } = require("./commands");
 const { isLoud } = require("./speech");
@@ -274,6 +275,11 @@ class Gemini {
     if (e.delta) {
       turn.reply += e.delta;
       this.status(turn.reply);
+      // Audio playback can outlast the transcript by more than a second.
+      if (!turn.previewed && !turn.rounds && turn.reply.trim()) {
+        turn.previewed = true;
+        this.preview?.(turn.reply);
+      }
       this.deadline(turn);
     }
     if (e.calls?.length) return this.execute(turn, e.calls);
@@ -316,6 +322,20 @@ class Gemini {
     });
     if (!this.screen.previous)
       throw Error("Waiting for a screen image. Retry your request.");
+    // Live providers can retry an action with a new call ID before the
+    // updated screen arrives. Don't apply an identical input twice.
+    const repeat =
+      batches.flat().some((s) => s.action !== "wait") &&
+      isDeepStrictEqual(turn.previous, batches);
+    if (repeat && turn.skipped) {
+      this.turn = null;
+      clearTimeout(this.timer);
+      this.done("Paused a repeated action. Ask to continue.");
+      this.renewIfIdle();
+      return;
+    }
+    turn.previous = batches;
+    turn.skipped = repeat;
     turn.pending = ids;
     turn.toolTurn = this.direct;
     turn.rounds += calls.length;
@@ -323,7 +343,9 @@ class Gemini {
     const results = [];
     try {
       for (const [i, steps] of batches.entries()) {
-        const output = await this.act(steps);
+        const output = repeat
+          ? "This action already ran. The duplicate was skipped. Stop and wait for a new request."
+          : await this.act(steps);
         if (this.turn !== turn) return;
         results.push({
           id: calls[i].id,

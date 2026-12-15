@@ -17,6 +17,7 @@ sky.on("mark", (s) => {
     el.append(line);
   }
   document.body.append(el);
+  if (s.action === "label") return placeLabel(el, s);
   if (s.text) {
     const label = document.createElement("span");
     label.textContent = s.text;

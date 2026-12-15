@@ -541,6 +541,7 @@ function connect() {
     cancel,
     act,
     done: finish,
+    preview: () => visibility?.restore(),
     error: (message) => {
       stop(message);
       if (

@@ -135,6 +135,24 @@ app
       await overlay.webContents.executeJavaScript("document.body.innerText"),
       "Hello",
     );
+    assert(
+      await overlay.webContents.executeJavaScript(`
+      [[500,400],[0,0],[1000,1000],[5,998],[995,1]].every(([x,y])=>{
+        const el=document.createElement("div");
+        el.className="label";
+        el.style.left=x/10+"vw";
+        el.style.top=y/10+"vh";
+        document.body.append(el);
+        placeLabel(el,{x,y,text:"Start timer"});
+        const label=el.firstChild.getBoundingClientRect();
+        const inside=label.left>=7 && label.right<=innerWidth-7 &&
+          label.top>=7 && label.bottom<=innerHeight-7;
+        const visible=label.bottom<y*innerHeight/1000 ||
+          label.top>y*innerHeight/1000;
+        el.remove();
+        return inside && visible;
+      })`),
+    );
     const times = [];
     for (let i = 0; i < 20; i++) {
       const begin = performance.now();
