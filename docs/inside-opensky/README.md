@@ -1,4 +1,6 @@
-# Where the milliseconds go in Opensky
+# [![Where the milliseconds go in Opensky](cover.png)](https://saadkamal.github.io/opensky/inside-opensky/)
+
+**[Read the interactive article →](https://saadkamal.github.io/opensky/inside-opensky/)** &nbsp; · &nbsp; [Explore the 35 predictions](https://saadkamal.github.io/opensky/inside-opensky/#try-title)
 
 *Saad Kamal · December 15, 2026 · Opensky 0.6.0*
 

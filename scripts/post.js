@@ -10,12 +10,36 @@ const save = (name, data) => fs.writeFileSync(path.join(folder, name), data);
 for (const [name, render] of Object.entries(figures))
   save(name + ".svg", render());
 const content = fs.readFileSync(path.join(folder, "README.md"), "utf8");
-const [heading, byline, first, ...sections] = content.trim().split(/\n\n/);
-const title = heading.replace(/^# /, "");
+const [heading, , byline, first, ...sections] = content.trim().split(/\n\n/);
+const title = heading.match(/!\[([^\]]+)\]\(cover\.png\)/)?.[1];
+if (!title) throw Error("Use the article title as the cover alt text.");
 const date = byline.replaceAll("*", "");
 const repo = "https://github.com/saadkamal/opensky";
 const base = "https://saadkamal.github.io/opensky/";
 const url = base + "inside-opensky/";
+const { Resvg } = require("@resvg/resvg-js");
+// GitHub renders Markdown with its own styles. Reuse the site's illustration
+// for a linked cover there and as the article's social preview.
+const skyline = fs.readFileSync(path.join(folder, "../skyline.svg"), "utf8");
+const titleBreak = title.indexOf(" go in ");
+if (titleBreak < 0) throw Error("Choose a line break for the cover title.");
+const cover = skyline.replace(
+  "</svg>",
+  `
+<rect width="1280" height="640" fill="#051e51" opacity=".22"/>
+<g font-family="Arial, sans-serif" text-anchor="middle" fill="white">
+<text x="640" y="146" fill="#bfdeff" font-weight="700" font-size="23" letter-spacing="4">ENGINEERING  /  DESKTOP AI</text>
+<g font-weight="700" font-size="90" letter-spacing="-4">
+<text x="640" y="263">${title.slice(0, titleBreak)}</text>
+<text x="640" y="356">${title.slice(titleBreak + 1)}</text>
+</g>
+<text x="640" y="419" font-size="27">${date}</text>
+</g></svg>`,
+);
+save(
+  "cover.png",
+  new Resvg(cover, { font: { defaultFontFamily: "Arial" } }).render().asPng(),
+);
 const description =
   "How Opensky handles desktop commands, streams audio and screen updates, and measures latency with Gemini Live, Whisper, MiniCPM, Ollama and MonstarX Studio.";
 const names = [
@@ -93,16 +117,19 @@ save(
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${base}social.png">
+<meta property="og:image" content="${url}cover.png">
+<meta property="og:image:alt" content="${title}">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icon.svg">
 <link rel="stylesheet" href="post.css">
 <script defer src="explorer.js"></script>
-<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "BlogPosting", headline: title, description, author: { "@type": "Person", name: "Saad Kamal", url: "https://github.com/saadkamal" }, datePublished: "2026-12-15", image: base + "social.png", url, mainEntityOfPage: url })}</script>
+<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "BlogPosting", headline: title, description, author: { "@type": "Person", name: "Saad Kamal", url: "https://github.com/saadkamal" }, datePublished: "2026-12-15", image: url + "cover.png", url, mainEntityOfPage: url })}</script>
 </head>
 <body>
 <header>
-<nav aria-label="Site">${brand}<a href="${repo}/tree/main/docs/inside-opensky">Read on GitHub ↗</a></nav>
+<nav aria-label="Site">${brand}<a href="${repo}/tree/main/docs/inside-opensky">View source ↗</a></nav>
 <div class="mast"><div class="kicker">Engineering &nbsp; / &nbsp; Desktop AI</div><h1>${title}</h1><div class="byline">${date}</div></div>
 </header>
 <main>
