@@ -1,3 +1,4 @@
+const { quickCommand } = require("./languages");
 const programs = {
   calendar: ["Calendar", "outlookcal:"],
   mail: ["Mail", "mailto:"],
@@ -14,7 +15,7 @@ const programs = {
   textedit: ["TextEdit", "notepad.exe"],
   notepad: ["TextEdit", "notepad.exe"],
 };
-function local(input) {
+function local(input, language) {
   const text = input.trim();
   let match = /^open (?:my )?([a-z]+)$/i.exec(text);
   if (match && Object.hasOwn(programs, match[1].toLowerCase()))
@@ -35,6 +36,7 @@ function local(input) {
     return { action: "copy_region", x: 0, y: 0, w: 1000, h: 1000 };
   if ((match = /^record (\d+)(?: seconds?)?$/i.exec(text)))
     return { action: "record", seconds: +match[1] };
+  return quickCommand(text, language);
 }
 const actions = [
   "open",
@@ -53,11 +55,11 @@ const actions = [
   "wait",
 ];
 const number = { type: "number", minimum: 0, maximum: 1000 };
+const maxSteps = 8;
 const tool = {
   type: "function",
   name: "desktop",
-  description:
-    "Perform ordered actions on the primary screen. All positions and dimensions use 0 to 1000 on each axis. Return to inspect the new screen after a change.",
+  description: `Perform 1–${maxSteps} ordered actions per call, including waits. All positions and dimensions use 0 to 1000 on each axis. Inspect the new screen before the next batch.`,
   parameters: {
     type: "object",
     required: ["steps"],
@@ -65,7 +67,7 @@ const tool = {
       steps: {
         type: "array",
         minItems: 1,
-        maxItems: 8,
+        maxItems: maxSteps,
         items: {
           type: "object",
           required: ["action"],
@@ -96,8 +98,8 @@ const tool = {
   },
 };
 function validate(steps) {
-  if (!Array.isArray(steps) || !steps.length || steps.length > 8)
-    throw Error("Expected 1–8 actions");
+  if (!Array.isArray(steps) || !steps.length || steps.length > maxSteps)
+    throw Error(`Expected 1–${maxSteps} actions`);
   for (const s of steps) {
     if (!s || !actions.includes(s.action)) throw Error("Unsupported action");
     const { action: a, x, y, w, h } = s;
@@ -133,4 +135,4 @@ function validate(steps) {
   }
   return steps;
 }
-module.exports = { local, programs, validate, tool };
+module.exports = { local, programs, validate, tool, maxSteps };

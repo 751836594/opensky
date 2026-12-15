@@ -108,6 +108,7 @@ const korean = {
   "Paste your Google AI Studio key": "Google AI Studio 키를 붙여넣으세요",
   "Checking local Whisper…": "로컬 Whisper 확인 중…",
   "Loading vision models…": "비전 모델 불러오는 중…",
+  "Whisper ready": "Whisper 준비됨",
   "Whisper ready · Voice enabled": "Whisper 준비됨 · 음성 사용 가능",
   "Text only · Start Whisper to use voice":
     "텍스트만 사용 가능 · 음성을 사용하려면 Whisper를 시작하세요",

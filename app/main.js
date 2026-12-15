@@ -9,6 +9,7 @@ const {
   systemPreferences,
   safeStorage,
   clipboard,
+  ClipboardItem,
   nativeImage,
   shell,
   Menu,
@@ -19,6 +20,12 @@ const path = require("node:path");
 const { execFile } = require("node:child_process");
 const { promisify } = require("node:util");
 const { setTimeout: delay } = require("node:timers/promises");
+const {
+  languageCatalog,
+  languageCode,
+  languageInstructions,
+  whisperLanguage,
+} = require("./languages");
 const { local, programs, validate } = require("./commands");
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
@@ -124,6 +131,8 @@ function settings() {
     models: modelSettings(config),
     liveModels,
     credentials: credentials(config),
+    language: languageCode(config.language),
+    languages: languageCatalog(),
     preferences: config.preferences || "",
     slow: !!config.slow,
     speed: config.speed || "",
@@ -405,7 +414,15 @@ async function act(steps, localOnly = false) {
     if (a === "copy_region") {
       const data = await media("crop", s);
       await check();
-      clipboard.writeImage(nativeImage.createFromDataURL(data));
+      const prefix = "data:image/png;base64,";
+      if (!data.startsWith(prefix)) throw Error("Expected a PNG screenshot");
+      const image = new Blob(
+        [Buffer.from(data.slice(prefix.length), "base64")],
+        {
+          type: "image/png",
+        },
+      );
+      await clipboard.write([new ClipboardItem({ "image/png": image })]);
       result = localOnly ? tr("Screenshot copied") : "Screenshot copied";
       continue;
     }
@@ -530,7 +547,10 @@ function connect() {
     speed: config.speed,
     selected: (model) => ui("model", model),
     audioEnabled: !!config.routerAudio,
-    preferences: config.preferences || "",
+    language: languageCode(config.language),
+    preferences: [languageInstructions(config.language), config.preferences]
+      .filter(Boolean)
+      .join("\n"),
     cancel,
     act,
     done: finish,
@@ -612,6 +632,13 @@ ipcMain.on("audio", (_, bytes) => {
 });
 ipcMain.handle("voice", async () => {
   const requested = epoch;
+  if (
+    ["studio", "ollama", "vercel"].includes(provider()) &&
+    !whisperLanguage(config.language)
+  )
+    throw Error(
+      "Whisper cannot transcribe this language. Use text or change your connection or language.",
+    );
   if (provider() === "api" && !apiKey())
     throw Error("Add an OpenAI API key in Settings first.");
   let client;
@@ -681,7 +708,7 @@ ipcMain.on("warm", () => {
 });
 ipcMain.on("command", async (_, input) => {
   if (!input.trim()) return;
-  const step = local(input);
+  const step = local(input, config.language);
   if (!step && !configured()) {
     ui("setup", input);
     return;

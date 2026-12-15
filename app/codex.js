@@ -3,7 +3,7 @@ const { createInterface } = require("node:readline");
 const { homedir, tmpdir } = require("node:os");
 const { join, dirname, delimiter } = require("node:path");
 const { existsSync, realpathSync } = require("node:fs");
-const { tool, validate } = require("./commands");
+const { tool, validate, maxSteps } = require("./commands");
 const { instructions } = require("./realtime");
 const { Speech } = require("./speech");
 
@@ -261,9 +261,32 @@ class Subscription {
     if (method === "item/tool/call") {
       if (p.tool !== "desktop" || ++active.rounds > 20)
         throw Error("Paused. Ask to continue.");
+      const steps = p.arguments?.steps;
+      // Codex can exceed the schema limit by appending a wait. Let it
+      // replan once, before any input is sent. Never replay a partial batch.
+      if (
+        Array.isArray(steps) &&
+        steps.length > maxSteps &&
+        !active.replanned
+      ) {
+        active.replanned = true;
+        this.server.send({
+          id,
+          result: {
+            success: false,
+            contentItems: [
+              {
+                type: "inputText",
+                text: `No actions ran. Send at most ${maxSteps} actions including waits, then inspect the screen before continuing.`,
+              },
+            ],
+          },
+        });
+        return;
+      }
       let result;
       try {
-        result = await this.act(validate(p.arguments.steps));
+        result = await this.act(validate(steps));
       } catch (e) {
         if (this.current !== active) return;
         throw e;

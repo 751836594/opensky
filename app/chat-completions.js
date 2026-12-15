@@ -34,7 +34,7 @@ class ChatCompletions {
         text = await this.transcribe(audio, turn.signal);
         if (turn.signal.aborted) return;
         if (!text) return this.done("Listening…");
-        const step = local(text);
+        const step = local(text, this.language);
         if (step) {
           const result = await this.act(validate([step]), true);
           if (!turn.signal.aborted) this.done(result || "Done · " + text);

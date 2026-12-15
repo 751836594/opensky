@@ -1,5 +1,17 @@
 const $ = (id) => document.getElementById(id);
 const input = $("prompt");
+const defaultPrompt = input.placeholder;
+let wording;
+function applyLanguage(settings) {
+  const entry = settings.languages.find((l) => l.id === settings.language);
+  wording = entry?.status;
+  input.lang = $("answer").lang = entry?.id || "";
+  input.placeholder =
+    entry?.examples && entry.id !== "en"
+      ? "“" + entry.examples[0] + "”"
+      : defaultPrompt;
+  refresh();
+}
 let voice = false,
   busy = false,
   stream,
@@ -27,15 +39,20 @@ function refresh() {
   $("state").textContent = voice
     ? prefs?.liveModels?.[prefs.provider] || prefs?.provider === "minicpm"
       ? tr("Sharing mic + screen")
-      : tr("Listening")
+      : wording?.listening || tr("Listening")
     : busy
-      ? tr("Working")
+      ? wording?.working || tr("Working")
       : "";
   $("identity").classList.toggle("listening", voice);
 }
 function status(text) {
   $("response").hidden = !text;
-  $("answer").textContent = text;
+  $("answer").textContent =
+    wording && text === "Listening…"
+      ? wording.listening + "…"
+      : wording && text === "Done"
+        ? wording.done
+        : text;
   $("answer").scrollTop = $("answer").scrollHeight;
 }
 function fail(e) {
@@ -121,6 +138,7 @@ async function beginVoice() {
 }
 $("stop").onclick = () => sky.send("stop");
 document.onkeydown = (e) => {
+  if (e.isComposing) return;
   if (e.key === "Escape") {
     if (!$("settings").hidden) $("back").click();
     else sky.send("hide");

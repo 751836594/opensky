@@ -36,7 +36,7 @@ class Vercel extends ChatCompletions {
     return ready("whisper", this.request);
   }
   transcribe(audio, signal) {
-    return transcribe(audio, this.request, signal);
+    return transcribe(audio, this.request, signal, this.language);
   }
 }
 module.exports = { Vercel, gatewayModels };

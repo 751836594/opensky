@@ -20,6 +20,7 @@ sky.on("mark", (s) => {
   if (s.action === "label") return placeLabel(el, s);
   if (s.text) {
     const label = document.createElement("span");
+    label.dir = "auto";
     label.textContent = s.text;
     el.append(label);
     const b = label.getBoundingClientRect();

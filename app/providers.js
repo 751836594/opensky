@@ -1,3 +1,4 @@
+const { languageCode } = require("./languages");
 const { localModel, studioId } = require("./local-services");
 const names = {
   api: "OpenAI",
@@ -95,6 +96,7 @@ function saveConfig(config, prefs, storage, env = process.env) {
           ? prefs.speed
           : ""
         : config.speed,
+    language: languageCode(prefs.language ?? config.language),
     preferences: prefs.preferences.slice(0, 3000),
     onboarded: true,
     autoListen: !!prefs.autoListen,

@@ -41,10 +41,54 @@ const tested = new Set();
 const selected = () => $("provider").value;
 const modelId = () =>
   $("model").hidden ? $("modelList").value : $("model").value.trim();
+const usesWhisper = () => ["studio", "ollama", "vercel"].includes(selected());
+const languageEntry = () =>
+  prefs.languages.find(({ id }) => id === $("language").value);
+const speechBlocked = () => usesWhisper() && languageEntry()?.whisper === false;
 const canSpeak = () =>
-  choices.some((m) => m.id === modelId() && m.audio) ||
-  selected() === "api" ||
-  (["ollama", "vercel"].includes(selected()) && localSpeech);
+  !speechBlocked() &&
+  (choices.some((m) => m.id === modelId() && m.audio) ||
+    selected() === "api" ||
+    (["ollama", "vercel"].includes(selected()) && localSpeech));
+
+function loadLanguages() {
+  $("language").replaceChildren(
+    new Option("Automatic · Match my request", "auto"),
+    ...prefs.languages.map(({ id, label, native }) => {
+      const text = !native || label === native ? label : label + " · " + native;
+      return new Option(text, id);
+    }),
+  );
+  $("language").value = prefs.language;
+}
+
+function updateLanguage() {
+  const entry = languageEntry();
+  $("languageHint").hidden = !entry && !usesWhisper();
+  $("languageHint").textContent =
+    selected() === "minicpm"
+      ? "MiniCPM handles spoken language itself. This setting applies to built-in text commands."
+      : speechBlocked()
+        ? "Text only. Whisper can’t transcribe " +
+          entry.label +
+          ". To speak, choose a connection that supports it."
+        : usesWhisper()
+          ? "Use multilingual Whisper for speech. Older base.en installs only recognize English."
+          : "Applies to commands and replies. Voice support depends on the model.";
+  const examples = $("languageExamples");
+  examples.hidden = !entry?.examples;
+  examples.replaceChildren();
+  if (entry?.examples) {
+    examples.append("Try ");
+    for (const text of entry.examples.slice(0, 2)) {
+      const example = document.createElement("bdi");
+      example.lang = entry.id;
+      example.textContent = "“" + text + "”";
+      if (examples.childElementCount) examples.append(" or ");
+      examples.append(example);
+    }
+  }
+}
 const message = (e) =>
   e.message.replace(/^Error invoking remote method '[^']+': Error: /, "");
 function warning(text = "") {
@@ -106,6 +150,10 @@ function capabilities() {
   );
   if (tiers && tiers.some((t) => t.id === prefs.speed))
     $("speed").value = prefs.speed;
+  refreshVoice();
+}
+function refreshVoice() {
+  updateLanguage();
   const live = prefs.liveModels[selected()] || selected() === "minicpm";
   $("capability").textContent = live
     ? tr("Live audio + video")
@@ -148,7 +196,11 @@ function populate(list, custom = false) {
   const saved = prefs.models[selected()];
   menu.replaceChildren(
     ...list.map(
-      (m) => new Option(m.id + (m.audio ? tr(" · Voice") : ""), m.id),
+      (m) =>
+        new Option(
+          m.id + (m.audio && !usesWhisper() ? tr(" · Voice") : ""),
+          m.id,
+        ),
     ),
   );
   if (custom) menu.add(new Option(tr("Custom model…"), "custom"));
@@ -166,6 +218,7 @@ $("modelList").onchange = () => {
   capabilities();
 };
 $("model").oninput = capabilities;
+$("language").onchange = refreshVoice;
 async function loadProvider(login = false, detect = false, refresh = false) {
   const ticket = ++generation;
   const id = selected();
@@ -232,7 +285,7 @@ async function loadProvider(login = false, detect = false, refresh = false) {
     if (ticket !== generation) return;
     localSpeech = result.speech;
     $("localState").textContent = localSpeech
-      ? tr("Whisper ready · Voice enabled")
+      ? tr("Whisper ready")
       : tr("Text only · Start Whisper to use voice");
     if (!result.models.length) {
       warning(
@@ -260,7 +313,7 @@ async function loadProvider(login = false, detect = false, refresh = false) {
       (mini
         ? tr("Live server ready · On this computer")
         : result.speech
-          ? tr("Whisper ready · Voice enabled")
+          ? tr("Whisper ready")
           : tr("Text only · Start Whisper to use voice"));
     populate(
       models.map((id) => ({ id, audio: mini || localSpeech })),
@@ -457,6 +510,7 @@ async function openSettings(saved, reconnect = false) {
   $("settings").hidden = false;
   $("shortcut").textContent = prefs.shortcut;
   $("provider").value = prefs.provider;
+  loadLanguages();
   $("preferences").value = prefs.preferences;
   $("slow").checked = prefs.slow;
   $("autoListen").checked = prefs.autoListen;
@@ -499,6 +553,7 @@ async function save(listen) {
     prefs = await sky.invoke("save", {
       provider: id,
       model: modelId(),
+      language: $("language").value,
       speed: $("speed").value,
       key: cred ? $("key").value.trim() : "",
       remove,
@@ -506,6 +561,7 @@ async function save(listen) {
       slow: $("slow").checked,
       autoListen: canSpeak() && $("autoListen").checked && (!first || start),
     });
+    applyLanguage(prefs);
     closeSettings();
     displayModel(id, prefs.models[id]);
     if (start) await beginVoice();
@@ -528,6 +584,7 @@ sky
   .then(async (saved) => {
     prefs = saved;
     setUiLanguage(saved.locale);
+    applyLanguage(saved);
     if (!saved.onboarded) {
       await openSettings(saved);
       return;

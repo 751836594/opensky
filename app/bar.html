@@ -20,6 +20,7 @@
         />
         <input
           id="prompt"
+          dir="auto"
           placeholder="Ask Opensky to do something…"
           autocomplete="off"
           aria-label="Command"
@@ -53,7 +54,7 @@
         </button>
       </form>
       <section id="response" hidden>
-        <div role="status" id="answer"></div>
+        <div role="status" id="answer" dir="auto"></div>
         <button id="dismiss" title="Dismiss">×</button>
       </section>
       <div id="identity" hidden>
@@ -126,6 +127,12 @@
             autocomplete="off"
             spellcheck="false"
           />
+          <div class="languagePicker">
+            <label for="language">Language</label>
+            <select id="language" aria-describedby="languageHint"></select>
+          </div>
+          <p id="languageHint" aria-live="polite"></p>
+          <p id="languageExamples" hidden></p>
           <div id="speedOptions" hidden>
             <label for="speed">Processing speed</label>
             <select id="speed"></select>
@@ -180,6 +187,7 @@
           <label for="preferences">Custom instructions</label>
           <textarea
             id="preferences"
+            dir="auto"
             maxlength="3000"
             placeholder="How should Opensky work with you?"
             rows="3"

@@ -69,6 +69,11 @@ app
       console.log(name, png.getSize());
     }
     await shot("connect", '$("tabConnection").click()');
+    await shot(
+      "languages",
+      '$("language").value="ar";$("language").onchange()',
+    );
+    await run('$("language").value="auto";$("language").onchange()');
     await shot("permissions", '$("tabPermissions").click()');
     await shot(
       "gemini",
