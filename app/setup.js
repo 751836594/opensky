@@ -18,7 +18,7 @@ const descriptions = {
   routerlive:
     "While listening, OpenRouter and Google receive mic audio and your primary screen at up to 1 frame/sec, even during silence. Uses your OpenRouter key and credits. Realtime is in alpha.",
   vercel:
-    "Vercel bills your gateway account. Vercel and the model provider receive prompts and screen images on demand. Optional voice uses local Whisper.",
+    "Gemini 4 Neon Fast uses Vercel’s higher-priced Fast tier. Vercel and the model provider receive prompts and screenshots on demand. Voice uses local Whisper.",
   openrouter:
     "OpenRouter bills your API account. Your prompts, screen images and voice clips may go to third-party model providers.",
   ollama:
@@ -266,14 +266,7 @@ async function loadProvider(login = false, detect = false, refresh = false) {
   if (ticket !== generation) return;
   if (id === "chatgpt") {
     if (!list.length && detect) {
-      $("provider").value =
-        prefs.credentials.openrouter.env || prefs.credentials.openrouter.saved
-          ? "openrouter"
-          : prefs.credentials.gemini.env || prefs.credentials.gemini.saved
-            ? "gemini"
-            : prefs.credentials.vercel.env || prefs.credentials.vercel.saved
-              ? "vercel"
-              : "api";
+      $("provider").value = prefs.fallbackProvider;
       const loading = loadProvider();
       $("fallback").hidden = false;
       $("fallback").textContent =
@@ -291,7 +284,7 @@ async function loadProvider(login = false, detect = false, refresh = false) {
     }
   }
   if (id === "openrouter" && !list.length) {
-    list = [{ id: "google/gemini-3.5-flash", audio: true }];
+    list = [{ id: prefs.defaults.openrouter, audio: true }];
     warning(
       "Could not load the OpenRouter catalog. Showing the default model.",
     );

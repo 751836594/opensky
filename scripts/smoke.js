@@ -29,7 +29,11 @@ const start = performance.now();
 require("../app/main");
 ipcMain.removeHandler("gatewayModels");
 ipcMain.handle("gatewayModels", () => ({
-  models: [{ id: "google/vision" }, { id: "openai/gpt-5.4-mini" }],
+  models: [
+    { id: "google/vision" },
+    { id: "google/gemini-4-neon-fast" },
+    { id: "openai/gpt-5.4-mini" },
+  ],
   speech: false,
 }));
 ipcMain.removeHandler("localModels");
@@ -69,7 +73,7 @@ app
       Math.round(performance.now() - start),
       bar.getBounds(),
     );
-    await check('!$("settings").hidden && $("provider").value==="api"');
+    await check('!$("settings").hidden && $("provider").value==="gemini"');
     for (let i = 0; i < 100 && bar.getBounds().height <= 300; i++)
       await wait(50);
     assert(bar.getBounds().height > 300);
@@ -79,8 +83,15 @@ app
         (await bar.webContents.capturePage()).toPNG(),
       );
     await run('$("settings").requestSubmit()');
-    await check('$("setupError").textContent.includes("OpenAI API key")');
+    await check(
+      '$("setupError").textContent.includes("Google Gemini API key")',
+    );
+    assert.equal(await run("modelId()"), "gemini-4-live");
     await run('$("provider").value="vercel";loadProvider()');
+    assert.equal(await run("modelId()"), "google/gemini-4-neon-fast");
+    await run(
+      '$("modelList").value="openai/gpt-5.4-mini"; $("modelList").onchange()',
+    );
     assert.equal(await run("modelId()"), "openai/gpt-5.4-mini");
     assert.equal(await run("canSpeak()"), false);
     assert.equal(await run('$("localPanel").hidden'), false);

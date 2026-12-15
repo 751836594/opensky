@@ -29,6 +29,7 @@ const { ready, discover } = require("./local-services");
 const { Subscription, Server } = require("./codex");
 const { OpenRouter, catalog } = require("./openrouter");
 const {
+  availableKey,
   modelSettings,
   credentials,
   readKey,
@@ -40,15 +41,7 @@ const {
 const { permissions } = require("./permissions");
 const { Visibility } = require("./visibility");
 let visibility;
-const provider = () =>
-  config.provider ||
-  (process.env.OPENAI_API_KEY || config.secret
-    ? "api"
-    : process.env.OPENROUTER_API_KEY || config.routerSecret
-      ? "openrouter"
-      : process.env.AI_GATEWAY_API_KEY || config.gatewaySecret
-        ? "vercel"
-        : "chatgpt");
+const provider = () => config.provider || availableKey(config) || "chatgpt";
 let auth;
 async function account(login) {
   auth?.close("Sign-in cancelled.");
@@ -122,6 +115,8 @@ const permissionState = () =>
 function settings() {
   return {
     provider: provider(),
+    fallbackProvider: availableKey(config) || "gemini",
+    defaults,
     models: modelSettings(config),
     liveModels,
     credentials: credentials(config),
@@ -487,13 +482,7 @@ async function act(steps, localOnly = false) {
   return result;
 }
 function configured() {
-  return Boolean(
-    config.provider ||
-    config.secret ||
-    process.env.OPENAI_API_KEY ||
-    process.env.OPENROUTER_API_KEY ||
-    process.env.AI_GATEWAY_API_KEY,
-  );
+  return Boolean(config.provider || availableKey(config));
 }
 function connect() {
   if (!configured())

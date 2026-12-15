@@ -26,8 +26,8 @@ const liveModels = {
 };
 const defaults = {
   api: "gpt-realtime-2.1",
-  vercel: "openai/gpt-5.4-mini",
-  openrouter: "google/gemini-3.5-flash",
+  vercel: "google/gemini-4-neon-fast",
+  openrouter: "google/gemini-4-neon",
   gemini: liveModels.gemini[0],
   routerlive: liveModels.routerlive[0],
   ollama: "qwen3-vl:2b-instruct",
@@ -36,6 +36,12 @@ const defaults = {
   chatgpt: "",
 };
 
+// Keep an explicit choice, including a subscription or local model, across launches.
+function availableKey(config, env = process.env) {
+  return ["gemini", "api", "openrouter", "vercel"].find(
+    (id) => env[variables[id]] || config[slots[id]],
+  );
+}
 function modelSettings(config, env = process.env) {
   return {
     ...defaults,
@@ -160,6 +166,7 @@ function routerModels(data) {
     );
 }
 module.exports = {
+  availableKey,
   modelSettings,
   credentials,
   readKey,

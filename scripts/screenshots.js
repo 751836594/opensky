@@ -38,8 +38,13 @@ require("../app/codex").Server = class {
   close() {}
 };
 require("../app/openrouter").catalog = async () => [
-  { id: "google/gemini-3.5-flash", audio: true },
+  { id: "google/gemini-4-neon", audio: true },
 ];
+require("../app/vercel").gatewayModels = async () => [
+  { id: "google/gemini-4-neon-fast" },
+  { id: "openai/gpt-5.4-mini" },
+];
+require("../app/local-services").ready = async () => true;
 require("../app/local-services").discover = async (provider) => ({
   models: provider === "studio" ? ["Qwen4-35B-A3B-4bit"] : [],
   speech: true,
@@ -71,9 +76,10 @@ app
     );
     nativeTheme.themeSource = "light";
     await shot(
-      "openrouter",
+      "openrouter-neon",
       '$("tabConnection").click();$("provider").value="openrouter";loadProvider()',
     );
+    await shot("vercel", '$("provider").value="vercel";loadProvider()');
     await shot("studio", '$("provider").value="studio";loadProvider()');
     nativeTheme.themeSource = "dark";
     await shot("minicpm", '$("provider").value="minicpm";loadProvider()');

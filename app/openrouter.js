@@ -16,7 +16,9 @@ class OpenRouter extends ChatCompletions {
   static headers = { "X-Title": "Opensky" };
   static rate = 24000;
   options() {
-    return this.model === "google/gemini-3.5-flash"
+    return ["google/gemini-3.5-flash", "google/gemini-4-neon"].includes(
+      this.model,
+    )
       ? { reasoning: { effort: "low" } }
       : {};
   }

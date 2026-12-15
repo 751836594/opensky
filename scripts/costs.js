@@ -14,8 +14,8 @@ const rates = {
     output: 2.4,
     cached: { text: 0.06, image: 0.08, audio: 0.3 },
   },
-  gateway: { input: 0.75, output: 4.5 },
-  router: { text: 1.5, image: 1.5, audio: 3, output: 9 },
+  gateway: { input: 5.4, output: 27 },
+  router: { text: 3, image: 3, audio: 3, output: 15 },
   gemini: { text: 0.75, image: 1, audio: 3, output: 4.5, speech: 12 },
 };
 const scenarios = [
@@ -104,8 +104,8 @@ function table() {
     for (const [label, price] of [
       ["OpenAI Realtime", realtime],
       ["OpenAI Realtime mini", hourly(s, 0.75, rates.mini).realtime],
-      ["OpenRouter · Gemini 3.5 Flash", router],
-      ["Vercel AI Gateway · GPT-5.4 mini", gateway],
+      ["OpenRouter · Gemini 4 Neon", router],
+      ["Vercel AI Gateway · Gemini 4 Neon Fast", gateway],
       ["Gemini Live · 20 s per request", geminiHourly(s)],
     ]) {
       lines.push(

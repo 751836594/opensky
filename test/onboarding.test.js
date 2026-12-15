@@ -4,6 +4,7 @@ const {
   saveConfig,
   readKey,
   modelSettings,
+  availableKey,
   credentials,
   routerModels,
   codexModels,
@@ -11,6 +12,26 @@ const {
 const { permissions } = require("../app/permissions");
 const { Visibility } = require("../app/visibility");
 const { OpenRouter } = require("../app/openrouter");
+test("Gemini 4 defaults respect explicit model choices and provider credentials", () => {
+  const env = { GEMINI_API_KEY: "google", AI_GATEWAY_API_KEY: "gateway" };
+  assert.equal(availableKey({}, env), "gemini");
+  assert.equal(availableKey({}, { AI_GATEWAY_API_KEY: "only" }), "vercel");
+  assert.equal(availableKey({}, {}), undefined);
+  assert.equal(availableKey({ geminiSecret: "saved" }, {}), "gemini");
+  const models = modelSettings({}, {});
+  assert.equal(models.gemini, "gemini-4-live");
+  assert.equal(models.vercel, "google/gemini-4-neon-fast");
+  assert.equal(models.openrouter, "google/gemini-4-neon");
+  const saved = {
+    vercel: "openai/gpt-5.4-mini",
+    gemini: "gemini-3.8-live",
+    openrouter: "google/gemini-3.5-flash",
+  };
+  assert.deepEqual(modelSettings({ models: saved }, env), {
+    ...models,
+    ...saved,
+  });
+});
 const storage = {
   isEncryptionAvailable: () => true,
   encryptString: (s) => Buffer.from(s),
