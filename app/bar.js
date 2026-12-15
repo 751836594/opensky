@@ -17,15 +17,19 @@ function refresh() {
   const text = !!input.value.trim();
   $("go").classList.toggle("text", text);
   $("go").classList.toggle("voice", voice);
-  $("go").title = text ? "Run command" : voice ? "End voice" : "Start voice";
+  $("go").title = text
+    ? tr("Run command")
+    : voice
+      ? tr("End voice")
+      : tr("Start voice");
   $("go").setAttribute("aria-label", $("go").title);
   $("stop").hidden = !busy && !voice;
   $("state").textContent = voice
     ? prefs?.liveModels?.[prefs.provider] || prefs?.provider === "minicpm"
-      ? "Sharing mic + screen"
-      : "Listening"
+      ? tr("Sharing mic + screen")
+      : tr("Listening")
     : busy
-      ? "Working"
+      ? tr("Working")
       : "";
   $("identity").classList.toggle("listening", voice);
 }
