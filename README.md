@@ -26,7 +26,8 @@
 
 <p align="center">
   <a href="#download">Download</a> ·
-  <a href="https://saadkamal.github.io/opensky/#demo">Watch the demo</a> ·
+  <a href="https://saadkamal.github.io/opensky/#demo">Shopping demo</a> ·
+  <a href="https://saadkamal.github.io/opensky/#stargazing">Desktop demo</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#inside-opensky">Screenshots</a> ·
   <a href="#how-fast-is-it">Latency</a> ·
@@ -72,6 +73,16 @@ I asked Opensky to find a pink Instax Mini 13 at JB Hi-Fi. Then I asked, **“Ca
 [**Watch with captions · 33 seconds**](https://saadkamal.github.io/opensky/#demo) · [Download the MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4) · [Latency tests](#how-fast-is-it)
 
 I recorded this on Linux with ChatGPT and GPT-6.3 Astra in Fast mode. The run took 73 seconds. I trimmed the pauses and added a generated voiceover and music.
+
+## From 2048 to a new wallpaper
+
+**“Hey Opensky, can you open Chrome?”** I play a few moves, hand over the game, then ask Opensky to put a screenshot of the board beside a poem in LibreOffice. We plan a night of stargazing in Excalidraw and pick a new desktop background from the Webb gallery.
+
+[![Watch the Linux desktop demo. The final wallpaper shows the Pillars of Creation.](docs/demo/stargazing.jpg)](https://saadkamal.github.io/opensky/#stargazing)
+
+[**Watch with captions · 3 min 40 s**](https://saadkamal.github.io/opensky/#stargazing) · [MP4](https://saadkamal.github.io/opensky/demo/stargazing.mp4) · [How I recorded it and image credits](https://saadkamal.github.io/opensky/#recording)
+
+I edited together several real Linux runs, shortened the waits and added a voiceover. For unedited timings, see [the latency tests](#how-fast-is-it).
 
 ## Quick start
 

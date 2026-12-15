@@ -8,6 +8,8 @@ You can speak or type a request to highlight a button, click, scroll or type in 
 
 ## Project resources
 
+- [Desktop demo](https://saadkamal.github.io/opensky/#stargazing) · 2048, LibreOffice Writer, Excalidraw and a new wallpaper on Linux. Edited with voiceover.
+
 - [Source and quick start](https://github.com/saadkamal/opensky)
 - [Desktop downloads](https://github.com/saadkamal/opensky/releases/latest)
 - [Where the milliseconds go in Opensky](https://saadkamal.github.io/opensky/inside-opensky/) — Architecture, local and hosted latency, live streaming and interactive pointing results.

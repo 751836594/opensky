@@ -86,6 +86,15 @@
             ]
           },
           {
+            "@type": "VideoObject",
+            "name": "Opensky on Linux · From 2048 to a new wallpaper",
+            "description": "A narrated Linux desktop recording of Opensky using Chromium, LibreOffice Writer, Excalidraw and the Webb gallery. Edited for time.",
+            "uploadDate": "2026-12-15",
+            "duration": "PT3M40S",
+            "thumbnailUrl": "https://saadkamal.github.io/opensky/demo/stargazing.jpg",
+            "contentUrl": "https://saadkamal.github.io/opensky/demo/stargazing.mp4"
+          },
+          {
             "@type": "SoftwareSourceCode",
             "name": "Opensky desktop app",
             "codeRepository": "https://github.com/saadkamal/opensky",
@@ -127,7 +136,8 @@
             href="https://github.com/saadkamal/opensky/releases/latest"
             >Download Opensky <span aria-hidden="true">↓</span></a
           >
-          <a href="#demo">Watch demo · 33s ↓</a>
+          <a href="#demo">Shopping · 0:33 ↓</a>
+          <a href="#stargazing">Desktop demo · 3:40 ↓</a>
         </div>
         <div class="platforms">
           macOS &nbsp; · &nbsp; Windows &nbsp; · &nbsp; Linux
@@ -175,6 +185,62 @@
         </p>
         <a href="demo/shopping.mp4" download>Download MP4</a> ·
         <a href="#latency">See latency tests ↓</a>
+      </section>
+      <section id="stargazing">
+        <div class="eyebrow">Opensky on Linux · 3 min 40 s</div>
+        <h2>From 2048 to a new wallpaper</h2>
+        <p>
+          “Hey Opensky, can you open Chrome?” I play a few moves and hand over
+          the game. Then I ask Opensky to put the board beside a poem, plan a
+          night under the stars and find a new wallpaper.
+        </p>
+        <video
+          controls
+          playsinline
+          preload="none"
+          width="1440"
+          height="810"
+          poster="demo/stargazing.jpg"
+          aria-label="Opensky plays 2048, formats a document, arranges notes and changes the wallpaper on Linux"
+        >
+          <source src="demo/stargazing.mp4" type="video/mp4" />
+          <track
+            kind="captions"
+            srclang="en"
+            label="English"
+            src="demo/stargazing.vtt"
+            default
+          />
+          <a href="demo/stargazing.mp4">Watch the desktop demo as an MP4</a>
+        </video>
+        <p class="chapters">
+          <a href="demo/stargazing.mp4#t=0">0:00 · 2048</a> ·
+          <a href="demo/stargazing.mp4#t=34">0:34 · Writer</a> ·
+          <a href="demo/stargazing.mp4#t=89">1:29 · Excalidraw</a> ·
+          <a href="demo/stargazing.mp4#t=149">2:29 · Wallpaper</a>
+        </p>
+        <a href="demo/stargazing.mp4" download>Download MP4</a> ·
+        <a href="demo/stargazing.vtt" download>English captions</a>
+        <p id="recording">
+          I recorded Opensky using ChatGPT and GPT-6.3 Astra on an isolated
+          Linux desktop. I combined several takes, trimmed waits and added
+          zooms, a crop outline, an ElevenLabs voiceover and music. I specified
+          the game site in the recording preferences and named the Webb site in
+          the spoken request. The narration is edited. For response times, see
+          the <a href="#latency">measurements below</a>.
+        </p>
+        <p>
+          <small
+            >Wallpaper and video cover ·
+            <a href="https://esawebb.org/images/weic2218a/"
+              >Pillars of Creation (MIRI Image)</a
+            >
+            · NASA, ESA, CSA, STScI, J. DePasquale (STScI), A. Pagan (STScI).
+            Cropped to fit the desktop.
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a
+            >.</small
+          >
+        </p>
       </section>
       <section id="latency">
         <div class="eyebrow">Latency tests</div>
