@@ -1,10 +1,11 @@
 const { Speech } = require("./speech");
 const { instructions } = require("./realtime");
-const { tool, validate, local } = require("./commands");
+const { tool, validate, LocalCommands } = require("./commands");
 
 class ChatCompletions {
   constructor(key, callbacks, request = fetch) {
     Object.assign(this, callbacks);
+    this.shortcuts ??= new LocalCommands();
     this.key = key;
     this.request = request;
     this.history = [];
@@ -34,10 +35,12 @@ class ChatCompletions {
         text = await this.transcribe(audio, turn.signal);
         if (turn.signal.aborted) return;
         if (!text) return this.done("Listening…");
-        const step = local(text, this.language);
+        const step = this.shortcuts.match(text, this.language);
         if (step) {
           const result = await this.act(validate([step]), true);
-          if (!turn.signal.aborted) this.done(result || "Done · " + text);
+          if (turn.signal.aborted) return;
+          this.shortcuts.completed(step);
+          this.done(result || "Done · " + text);
           return;
         }
         audio = null;

@@ -26,7 +26,7 @@ const {
   languageInstructions,
   whisperLanguage,
 } = require("./languages");
-const { local, programs, validate } = require("./commands");
+const { LocalCommands, folders, programs, validate } = require("./commands");
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
 const LocalVision = require("./local-vision");
@@ -95,6 +95,7 @@ async function account(login) {
   }
 }
 ipcMain.handle("account", (_, login) => account(login));
+const shortcuts = new LocalCommands();
 const linux = process.platform === "linux";
 const driver = linux ? require("./linux").linux() : require("./native");
 // Keep overlay bounds and input transparency under XWayland. Hyprland handles
@@ -250,6 +251,7 @@ function cancel() {
   }
 }
 function stop(message = "") {
+  shortcuts.reset();
   clearTimeout(idleTimer);
   cancel();
   live?.close();
@@ -372,6 +374,11 @@ function mark(s) {
   }, 7000);
 }
 async function openProgram(name) {
+  if (folders.includes(name)) {
+    const error = await shell.openPath(app.getPath(name));
+    if (error) throw Error("Could not open the " + name + " folder.");
+    return;
+  }
   if (linux) return driver.launch(name);
   const target = programs[name][mac ? 0 : 1];
   if (mac) await promisify(execFile)("/usr/bin/open", ["-a", target]);
@@ -392,6 +399,7 @@ async function openProgram(name) {
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 async function act(steps, localOnly = false) {
   disarm();
+  if (!localOnly) shortcuts.reset();
   const token = epoch;
   const bounds = driver.hypr ? await driver.monitor() : primary().bounds;
   let last = await cursor(),
@@ -552,6 +560,7 @@ function connect() {
       .filter(Boolean)
       .join("\n"),
     cancel,
+    shortcuts,
     act,
     done: finish,
     preview: () => visibility?.restore(),
@@ -708,7 +717,7 @@ ipcMain.on("warm", () => {
 });
 ipcMain.on("command", async (_, input) => {
   if (!input.trim()) return;
-  const step = local(input, config.language);
+  const step = shortcuts.match(input, config.language);
   if (!step && !configured()) {
     ui("setup", input);
     return;
@@ -729,7 +738,10 @@ ipcMain.on("command", async (_, input) => {
         await delay(35);
       if (token !== epoch) return;
       const result = await act([step], true);
-      if (token === epoch) finish(result || tr("Done"));
+      if (token === epoch) {
+        shortcuts.completed(step);
+        finish(result || tr("Done"));
+      }
     } else {
       const client = connect();
       await client.ask(input).catch((e) => client.fail(e.message));

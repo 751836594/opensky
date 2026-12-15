@@ -1,4 +1,4 @@
-const { local, validate, tool } = require("./commands");
+const { LocalCommands, validate, tool } = require("./commands");
 const { instructions } = require("./realtime");
 
 const { Speech } = require("./speech");
@@ -42,6 +42,7 @@ function marker(content, text) {
 class LocalVision {
   constructor(_, callbacks, request = fetch) {
     Object.assign(this, callbacks);
+    this.shortcuts ??= new LocalCommands();
     this.request = request;
     this.history = [];
     this.rate = 16000;
@@ -111,10 +112,12 @@ class LocalVision {
         text = await transcribe(audio, this.request, signal, this.language);
         if (signal.aborted) return;
         if (!text) return this.done("Listening…");
-        const step = local(text, this.language);
+        const step = this.shortcuts.match(text, this.language);
         if (step) {
           const result = await this.act(validate([step]), true);
-          if (!signal.aborted) this.done(result || "Done · " + text);
+          if (signal.aborted) return;
+          this.shortcuts.completed(step);
+          this.done(result || "Done · " + text);
           return;
         }
       }
