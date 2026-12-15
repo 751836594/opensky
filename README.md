@@ -202,7 +202,11 @@ Both Gemini Live estimates cover the same 30 commands. The difference is how lon
 
 ## Local commands
 
-Type these directly into the bar to skip the model. If you’re already sharing your screen or mic, press **Stop** first to end that stream.
+Type one command at a time to skip the model. If you’re already sharing your screen or mic, press **Stop** first to end that stream.
+
+The [source build](#build-from-source) also understands `open downloads`, `next tab`, `zoom in`, `double click` and `bold the selection`. Try `scroll down a bit`, then `a little more` within 15 seconds. With local Whisper, the same shortcuts work by voice in Ollama, MonstarX Studio and Vercel AI Gateway.
+
+[Browse the local commands and see what stays on your computer →](docs/commands.md)
 
 | Type this | What happens |
 | --- | --- |

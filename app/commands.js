@@ -1,4 +1,6 @@
 const { quickCommand } = require("./languages");
+const { shortcut } = require("./shortcuts");
+const folders = ["desktop", "downloads", "documents", "pictures", "videos"];
 const programs = {
   calendar: ["Calendar", "outlookcal:"],
   mail: ["Mail", "mailto:"],
@@ -15,28 +17,73 @@ const programs = {
   textedit: ["TextEdit", "notepad.exe"],
   notepad: ["TextEdit", "notepad.exe"],
 };
-function local(input, language) {
-  const text = input.trim();
-  let match = /^open (?:my )?([a-z]+)$/i.exec(text);
-  if (match && Object.hasOwn(programs, match[1].toLowerCase()))
-    return { action: "open", text: match[1].toLowerCase() };
-  if ((match = /^scroll (up|down)(?: (\d+))?$/i.exec(text)))
+const appNames = [...Object.keys(programs), ...folders];
+
+function spoken(input) {
+  return input
+    .trim()
+    .toLowerCase()
+    .replace(/[.!?]+$/, "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/^(?:hey opensky,? |opensky,? )/, "")
+    .replace(/^(?:can you |could you )/, "")
+    .replace(/^please,? /, "")
+    .replace(/,? please$/, "");
+}
+function local(input, language, platform = process.platform) {
+  const literal = /^(type|label) ([\s\S]+)$/i.exec(input.trim());
+  if (literal)
     return {
-      action: "scroll",
-      dy: (match[1].toLowerCase() === "up" ? -1 : 1) * Number(match[2] || 600),
+      action: literal[1].toLowerCase(),
+      text: literal[2],
+      ...(/^label$/i.test(literal[1]) ? { x: 500, y: 400 } : {}),
     };
-  if ((match = /^(type|press|label) ([\s\S]+)$/i.exec(text)))
-    return {
-      action: match[1].toLowerCase(),
-      text: match[2],
-      ...(/^label /i.test(text) ? { x: 500, y: 400 } : {}),
-    };
-  if (/^click$/i.test(text)) return { action: "click" };
-  if (/^screenshot$/i.test(text))
-    return { action: "copy_region", x: 0, y: 0, w: 1000, h: 1000 };
-  if ((match = /^record (\d+)(?: seconds?)?$/i.exec(text)))
-    return { action: "record", seconds: +match[1] };
-  return quickCommand(text, language);
+  const text = spoken(input);
+  const open = /^open (?:(?:my|the) )?([a-z]+)( folder)?$/.exec(text);
+  if (
+    open &&
+    (folders.includes(open[1]) ||
+      (!open[2] && Object.hasOwn(programs, open[1])))
+  )
+    return { action: "open", text: open[1] };
+  const step = shortcut(text, platform);
+  if (step) return step;
+  // Keep punctuation keys (press primary+.) intact.
+  const key =
+    /^press ((?:(?:primary|ctrl|alt|shift|meta)\s*\+\s*){0,4}(?:[a-z0-9,./=-]|space|enter|tab|escape|backspace|delete|home|end|left|right|up|down|pageup|pagedown))$/i;
+  const chord = key.exec(input.trim()) || key.exec(text);
+  if (chord) return { action: "press", text: chord[1] };
+  if (text === "click") return { action: "click" };
+  const record = /^record (\d+)(?: seconds?)?$/.exec(text);
+  if (record) return { action: "record", seconds: +record[1] };
+  return quickCommand(input, language);
+}
+
+// Resolve a short follow-up only after a successful local scroll. Never infer
+// clicks, target coordinates, or a direction from a model's previous actions.
+class LocalCommands {
+  constructor(now = () => performance.now()) {
+    this.now = now;
+  }
+  reset() {
+    this.previous = null;
+  }
+  match(input, language) {
+    const previous = this.previous;
+    this.reset();
+    if (
+      previous &&
+      this.now() - previous.at < 15000 &&
+      /^(?:a little more|a bit more|scroll a little more)$/.test(spoken(input))
+    )
+      return { action: "scroll", dy: previous.direction * 200 };
+    return local(input, language);
+  }
+  completed(step) {
+    if (step.action === "scroll" && step.dy)
+      this.previous = { at: this.now(), direction: Math.sign(step.dy) };
+  }
 }
 const actions = [
   "open",
@@ -81,7 +128,7 @@ const tool = {
               type: "string",
               description:
                 "Literal typing, label, shortcut or app name: " +
-                Object.keys(programs).join(", "),
+                appNames.join(", "),
             },
             dy: {
               type: "integer",
@@ -108,7 +155,7 @@ function validate(steps) {
       (typeof s.text !== "string" || !s.text || s.text.length > 5000)
     )
       throw Error("Invalid text");
-    if (a === "open" && !Object.hasOwn(programs, s.text))
+    if (a === "open" && !appNames.includes(s.text))
       throw Error("Unsupported app");
     if (a === "scroll" && (!Number.isInteger(s.dy) || Math.abs(s.dy) > 3000))
       throw Error("Invalid scroll amount");
@@ -135,4 +182,12 @@ function validate(steps) {
   }
   return steps;
 }
-module.exports = { local, programs, validate, tool, maxSteps };
+module.exports = {
+  local,
+  LocalCommands,
+  programs,
+  folders,
+  validate,
+  tool,
+  maxSteps,
+};
