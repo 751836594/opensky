@@ -97,6 +97,7 @@ const {
   pauseReason,
   alignWindowsPointer,
   typeWindowsText,
+  settlePointer,
 } = require("./input-guard");
 const { language, translate } = require("./i18n");
 let locale = "en";
@@ -879,8 +880,23 @@ async function execute(steps, localOnly, resolveStep) {
         await delay(35);
         observed = await check();
       }
-      if (process.platform === "win32")
-        alignWindowsPointer(last, observed, screen, driver.move, mode);
+      if (process.platform === "win32") {
+        await settlePointer(
+          screen.dipToScreenPoint(last),
+          driver.physicalCursor,
+          check,
+          delay,
+        );
+        observed = await check();
+        alignWindowsPointer(
+          last,
+          observed,
+          screen,
+          driver.move,
+          mode,
+          driver.physicalCursor,
+        );
+      }
     }
     if (a.includes("click")) {
       if (!localOnly) {
