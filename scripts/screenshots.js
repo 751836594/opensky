@@ -14,7 +14,8 @@ for (const name of [
   "OPENSKY_MODEL",
 ])
   delete process.env[name];
-const output = path.resolve(__dirname, "../docs/screenshots");
+const output =
+  process.argv[2] || path.resolve(__dirname, "../docs/screenshots");
 fs.mkdirSync(output, { recursive: true });
 // Deterministic sample provider metadata. No real key, login, prompt or audio.
 require("../app/codex").Server = class {
@@ -38,6 +39,11 @@ require("../app/codex").Server = class {
 require("../app/openrouter").catalog = async () => [
   { id: "google/gemini-3.5-flash", audio: true },
 ];
+require("../app/local-services").discover = async (provider) => ({
+  models: provider === "studio" ? ["Qwen4-35B-A3B-4bit"] : [],
+  speech: true,
+  error: "",
+});
 require("../app/main");
 app
   .whenReady()
@@ -67,7 +73,15 @@ app
       "openrouter",
       '$("tabConnection").click();$("provider").value="openrouter";loadProvider()',
     );
+    await shot("studio", '$("provider").value="studio";loadProvider()');
+    nativeTheme.themeSource = "dark";
+    await shot("minicpm", '$("provider").value="minicpm";loadProvider()');
+    nativeTheme.themeSource = "light";
     await shot("preferences", '$("tabOptions").click()');
+    const bounds = await run(
+      'const b=$("slow").getBoundingClientRect();[b.left,b.top,b.right,b.bottom].map(x=>x*devicePixelRatio)',
+    );
+    console.log("Checkbox bounds in pixels", bounds);
     await shot(
       "command",
       'closeSettings();displayModel("chatgpt","gpt-6.3-astra");input.value="Find the next design review on my calendar";refresh();input.blur()',

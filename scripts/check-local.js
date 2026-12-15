@@ -22,16 +22,7 @@ const picture = (bytes, type = "jpeg") =>
   "data:image/" + type + ";base64," + bytes.toString("base64");
 const log = (entry) => console.log(JSON.stringify(entry));
 
-// Hit boxes in the original gallery PNG pixels, before normalization.
-const controls = [
-  ["permissions", "Start listening button", [644, 1039, 884, 1115]],
-  ["connect", "Permissions tab", [348, 196, 613, 262]],
-  ["preferences", "Slower mouse movement checkbox", [844, 694, 877, 729]],
-  ["gemini", "Get a key link", [750, 463, 884, 490]],
-  ["openrouter", "Skip for now button", [100, 922, 275, 957]],
-  ["command", "Settings sliders icon", [768, 67, 800, 98]],
-  ["listening", "Stop button with the square icon", [750, 49, 818, 116]],
-];
+const { controls, score } = require("./pointing");
 const electron = process.versions.electron ? require("electron") : null;
 const limit = Number(process.env.OPENSKY_TEST_EDGE || 0);
 function sample(png) {
@@ -72,18 +63,13 @@ async function point(provider, model) {
       const png = fs.readFileSync(
         path.resolve(__dirname, "../docs/screenshots/" + screen + ".png"),
       );
-      const width = png.readUInt32BE(16),
-        height = png.readUInt32BE(20);
       frame = sample(png);
       point = null;
       error = undefined;
       const time = now();
       await client.ask("point to the " + target);
       const ms = elapsed(time);
-      const x = point && Math.round((point[0] * width) / 1000),
-        y = point && Math.round((point[1] * height) / 1000);
-      const hit =
-        !!point && x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3];
+      const { hit } = score(png, box, point);
       log({ screen, target, box, point, hit, ms, error });
     }
   } finally {

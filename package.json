@@ -17,6 +17,8 @@
     "test:chatgpt": "node scripts/start.js scripts/check-chatgpt.js",
     "test:gemini": "node scripts/check-gemini.js",
     "test:local": "node scripts/start.js scripts/check-local.js",
+    "results": "node scripts/results.js",
+    "post": "node scripts/post.js",
     "verify:mac": "bash scripts/verify-mac.sh",
     "assets": "node scripts/assets.js",
     "screenshots": "node scripts/start.js scripts/screenshots.js",
@@ -99,6 +101,7 @@
     "@resvg/resvg-js": "^2.6.2",
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
+    "marked": "18.4.1",
     "prettier": "^3.10.3"
   },
   "dependencies": {

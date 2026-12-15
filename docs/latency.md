@@ -92,3 +92,53 @@ Install the dependencies with `npm ci`, then pick a command.
 The spoken test uses `say` and `afconvert` on macOS. On other platforms, or with `--text`, the script sends a typed request and a red image. Report those timings separately.
 
 To measure the app without an API call, run `npm run smoke` in a graphical session. It times a local `label` command from submission to the update of the Electron overlay, before the display refreshes.
+
+## Local models
+
+I used a Mac with an M3 Max, 48 GB of unified memory and macOS 27.2.1. These are three different tasks. Each clock starts after any setup shown separately. The test clients use prepared inputs and record proposed actions. They have no access to your microphone, live desktop or input driver.
+
+### Spoken commands
+
+Whisper `base.en` transcribed “Scroll down.” six times. The clock starts at the end of the last loud 20 ms block and stops at a validated scroll request. It includes 260 ms of quiet to detect the pause. The first request took 778 ms. The next five took **376, 364, 369, 363 and 370 ms** for a median of **369 ms**. A second run measured **309 ms** warm. All twelve returned the expected scroll amount without requesting a frame. [First run](benchmarks/whisper.jsonl) · [Repeat](benchmarks/whisper-repeat.jsonl)
+
+### Pointing at controls
+
+For each model I sent a warm-up image and then the seven original [Opensky screenshots](screenshots/). I asked for one coordinate pair for each visible target. The clock includes the server and model checks, the request, generation and validation up to completion of the label request. It excludes capture, image conversion and drawing. Each median includes all seven attempts. The 4-bit Studio run used MLX, a 4K context and thinking disabled. Ollama used the instruct variants of Qwen3-VL.
+
+| Model and raw responses | Median | Range | Inside the target |
+| --- | ---: | ---: | ---: |
+| [Qwen3-VL 2B · Ollama](benchmarks/qwen3-vl-2b.jsonl) | 1,142 ms | 1,074–1,164 | 7/7 |
+| [Gemma 3 4B · Ollama](benchmarks/gemma3-4b.jsonl) | 1,576 ms | 1,411–1,652 | 1/7 |
+| [Qwen4 35B-A3B · Studio](benchmarks/studio-qwen4.jsonl) | 1,772 ms | 685–2,158 | 7/7 |
+| [Qwen3-VL 4B · Ollama](benchmarks/qwen3-vl-4b.jsonl) | 2,333 ms | 2,215–2,496 | 7/7 |
+| [Qwen3-VL 8B · Ollama](benchmarks/qwen3-vl-8b.jsonl) | 4,937 ms | 3,811–5,192 | 7/7 |
+
+**Scoring correction.** The first script put the checkbox at y = 694–729 in a 960 × 1070 screenshot. Electron measured it at 664.44–698.44. Rounded to inclusive pixel indices, that’s 664–697. The original logs still say `"hit":false` for four correct predictions. I kept their coordinates and timings, fixed the reference rectangle and rescored the same outputs. [Check the reference image](screenshots/preferences.png) · [Read the scorer](../scripts/pointing.js) · [Run the regression tests](../test/benchmarks.test.js)
+
+On an [earlier pass](benchmarks/qwen3-vl-4b-repeat.jsonl), Qwen3-VL 4B took 1,681 ms. On [10 GB Memory Saver](benchmarks/studio-qwen4-saver.jsonl), Qwen4 got 7/7 with a median of 16,149 ms on JPEGs capped at 640 pixels. A separate unpaged Studio resize trial lost its server during warm-up, so it gave no valid timings. The smaller-image runs used a different input format and machine load. See [all the runs](benchmarks/README.md). Seven controls on one app are a small test of pointing. They can’t predict the success rate of clicking through other apps.
+
+### Following a changing screen
+
+MiniCPM-o 4.5 received 16 kHz audio and a JPEG once a second. I used six eight-second trials in one session. Two seconds into each question, a 512 × 360 image switched to a different colored circle. I asked “What color is the big circle now? Answer with one word.” I timed the first nonempty caption from the last loud audio block. This includes the wait for the next one-second packet. It measures a **text answer**. The Gemini test above measures a **desktop action request**.
+
+| MiniCPM session | Time to ready | Median after speech | Correct | Peak RSS | RSS after disconnect |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Standard, first connection](benchmarks/minicpm-start.jsonl) | 2.42 s | 1.50 s | 6/6 | — | — |
+| [Standard, weights warm](benchmarks/minicpm-warm.jsonl) | 0.99 s | 1.31 s | 6/6 | 11.47 GiB | 7.93 GiB |
+| [Memory Saver](benchmarks/minicpm-saver.jsonl) | 4.85 s | 1.35 s | 6/6 | 9.89 GiB | 146 MiB |
+| [Memory Saver repeat](benchmarks/minicpm-saver-repeat.jsonl) | 4.30 s | 1.41 s | 6/6 | 10.10 GiB | 164 MiB |
+
+I sampled the server’s resident memory every 250 ms with `ps` and measured again 2.5 seconds after closing the connection. Samples can miss short peaks. These numbers exclude the desktop app and other processes. [How Studio’s Memory Saver works](https://github.com/saadkamal/monstarx-studio/blob/main/docs/opensky.md)
+
+### Reproduce the local runs
+
+Follow the [local setup](local.md), then run one of these from the Opensky checkout after `npm ci`. Speech fixtures use macOS `say` with the Samantha voice and `afconvert`. Pointing works with the checked-in images. For the smaller JPEG trials set `OPENSKY_TEST_EDGE=640`. For optional macOS server memory measurements set `OPENSKY_TEST_PID` to the server process ID.
+
+```sh
+npm run test:local -- whisper
+npm run test:local -- ollama qwen3-vl:2b-instruct
+npm run test:local -- studio
+npm run test:local -- minicpm
+```
+
+Run `npm run results` to recheck the recorded timings and score the saved points offline. The [20 warm label samples](benchmarks/overlay.jsonl) come from `OPENSKY_SAMPLE_TIMES=1 npm run smoke`. The median was **7.7 ms** to the overlay DOM and the nearest-rank 95th percentile was **10.1 ms**. A screen refresh adds time.

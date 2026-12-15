@@ -131,10 +131,14 @@ app
     })`);
       times.push(performance.now() - begin);
     }
+    if (process.env.OPENSKY_SAMPLE_TIMES)
+      console.log(
+        JSON.stringify({ labelMs: times.map((t) => Number(t.toFixed(3))) }),
+      );
     times.sort((a, b) => a - b);
     console.log(
       "Warm submit to overlay DOM (20 samples), median",
-      times[9].toFixed(1),
+      ((times[9] + times[10]) / 2).toFixed(1),
       "ms, p95",
       times[18].toFixed(1),
       "ms",

@@ -94,6 +94,24 @@ I asked Gemini Live to label the background color on a simulated desktop. Halfwa
 
 These are medians from real API calls with generated speech. Setup happens once per session. The second timer starts at the end of the clip and stops when an action is ready, before any click or keystroke. [See all eight runs and try the test yourself](docs/latency.md).
 
+### How fast are local models?
+
+On my M3 Max with 48 GB of memory, “Scroll down” took **369 ms** from the last voiced sound to a scroll request with Whisper warmed up. A repeat run took **309 ms**. Opensky skipped the screenshot both times.
+
+For a harder test, I asked each model to point at seven controls in the [screenshots above](#inside-opensky). The clock starts with an image in memory and stops when Opensky has checked the proposed mark. Every attempt counts, including misses.
+
+| Vision model | Median wait | Points inside the control |
+| --- | ---: | ---: |
+| Qwen3-VL 2B · Ollama | **1.14 s** | 7/7 |
+| Gemma 3 4B · Ollama | 1.58 s | 1/7 |
+| Qwen4 35B-A3B · [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) | 1.77 s | 7/7 |
+| Qwen3-VL 4B · Ollama | 2.33 s | 7/7 |
+| Qwen3-VL 8B · Ollama | 4.94 s | 7/7 |
+
+**MiniCPM Live** answered a different question. I changed the color of a circle while speaking. It named the new color in all six warm trials, with a median wait of **1.31 s** for text. Studio’s Memory Saver reduced the server’s sampled peak from **11.47 to 9.89 GiB** in a separate session. MiniCPM can answer questions on its own. For desktop actions, choose a vision model and Whisper.
+
+[Run locally](docs/local.md) · [How I timed each task and corrected a scoring error](docs/latency.md#local-models) · [Raw results](docs/benchmarks/)
+
 ### Does it work like [Skydive](https://learn.chatgpt.com/docs/features/skydive)?
 
 [OpenAI’s Skydive](https://openai.com/index/meet-skydive/) keeps watching and listening while it acts. I couldn’t find a public OpenAI API for the full desktop session. **Gemini Live** lets Opensky keep sending audio and screen updates during actions, but [Google limits video to one frame per second](https://aistudio.google.com/docs/live-api/capabilities#sending-video). A change just after a frame can take nearly a second to show up.
@@ -157,7 +175,7 @@ Type these directly into the bar to skip the model. If you’re already sharing 
 | `screenshot` | Copy the screen to the clipboard, replacing its contents. |
 | `record 3` | Save a silent WebM in Movies or Videos. Choose 1–15 seconds. |
 
-I ran `label` 20 times on an Apple Silicon Mac with the bar already open. The median was **8.6 ms** and the 95th percentile was **16.4 ms** from submission to the overlay update, before the screen refreshed. Try `npm run smoke` on your machine.
+I ran `label` 20 times on an Apple Silicon Mac with the bar already open. The median was **7.7 ms** and the 95th percentile was **10.1 ms** from submission to the overlay update, before the screen refreshed. Try `npm run smoke` on your machine.
 
 ## Build from source
 
