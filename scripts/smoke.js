@@ -83,6 +83,31 @@ app
     await check(
       '$("language").value==="auto" && $("language").options.length>150',
     );
+    // People using local commands can skip onboarding entirely. This
+    // preference must work without a saved connection or an API key.
+    await run('$("tabOptions").click()');
+    assert.equal(
+      await run('$("pointerMode").value'),
+      process.platform === "win32" ? "standard" : "sensitive",
+    );
+    await run(
+      '$("pointerMode").value="controller"; $("pointerMode").onchange()',
+    );
+    assert.equal(
+      await run('sky.invoke("settings").then(p=>p.pointerMode)'),
+      "controller",
+    );
+    assert.equal(
+      JSON.parse(
+        fs.readFileSync(
+          require("node:path").join(dir, "preferences.json"),
+          "utf8",
+        ),
+      ).pointerMode,
+      "controller",
+    );
+    await run('$("tabConnection").click()');
+    console.log("Controller preference saved without a provider");
     for (let i = 0; i < 100 && bar.getBounds().height <= 300; i++)
       await wait(50);
     assert(bar.getBounds().height > 300);
@@ -210,6 +235,7 @@ app
     );
     await send("What is this?");
     await check('!$("settings").hidden && $("prompt").value==="What is this?"');
+    assert.equal(await run('$("pointerMode").value'), "controller");
     for (const id of ["studio", "minicpm", "ollama"]) {
       await run('$("provider").value="' + id + '";loadProvider()');
       await check(
@@ -241,6 +267,10 @@ app
     );
     await check('input.lang==="ar" && input.placeholder.includes("مرر")');
     assert.equal(await run('sky.invoke("settings").then(p=>p.language)'), "ar");
+    assert.equal(
+      await run('sky.invoke("settings").then(p=>p.pointerMode)'),
+      "controller",
+    );
     assert(!overlay.isVisible());
     await send("label مرحبًا");
     await check('$("answer").textContent==="تم"');
@@ -290,7 +320,14 @@ app
     };
     try {
       assert.equal(typeof originalWrite, "function");
-      screen.getCursorScreenPoint = () => ({ x: 1, y: 1 });
+      // Exercise the actual action guard with simulated controller drift.
+      let offset = 12;
+      let firstRead = true;
+      screen.getCursorScreenPoint = () => {
+        const x = firstRead ? 1 : 1 + offset;
+        firstRead = false;
+        return { x, y: 1 };
+      };
       if (driver) driver.typing = () => false;
       clipboard.write = intercept;
       assert.equal(clipboard.write, intercept);
@@ -303,6 +340,15 @@ app
         width: 1920,
         height: 1080,
       });
+      firstRead = true;
+      offset = 17;
+      items = null;
+      await send("screenshot");
+      await check('$("answer").textContent==="Paused · You took control"');
+      assert.equal(items, null);
+      console.log(
+        "Controller drift accepted and deliberate takeover stopped input",
+      );
     } finally {
       screen.getCursorScreenPoint = originalCursor;
       if (driver) driver.typing = originalTyping;

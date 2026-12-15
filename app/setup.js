@@ -498,6 +498,7 @@ async function openSettings(saved, reconnect = false) {
   $("command").hidden = $("identity").hidden = true;
   $("settings").hidden = false;
   $("shortcut").textContent = prefs.shortcut;
+  $("pointerMode").value = prefs.pointerMode;
   $("appVersion").textContent = "Opensky " + prefs.version;
   $("updateRow").hidden = !prefs.packaged;
   $("automaticUpdates").checked = prefs.automaticUpdates;
@@ -589,6 +590,19 @@ $("checkUpdates").onclick = async () => {
     await sky.invoke("checkUpdates");
   } catch (e) {
     warning(message(e));
+  }
+};
+$("pointerMode").onchange = async () => {
+  const select = $("pointerMode");
+  select.disabled = true;
+  try {
+    await sky.invoke("pointerMode", select.value);
+    prefs.pointerMode = select.value;
+  } catch (e) {
+    select.value = prefs.pointerMode;
+    warning(message(e));
+  } finally {
+    select.disabled = false;
   }
 };
 $("automaticUpdates").onchange = async () => {

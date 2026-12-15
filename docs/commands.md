@@ -67,6 +67,18 @@ Focus a scratch document before testing. Commands use the active application's k
 | `type Hello, world!` | Type the text after the first space. Start the command with `type` to preserve its content. |
 | `press primary+a` | Send Command+A on Mac or Ctrl+A on Windows and Linux. Other modifiers include `ctrl`, `alt`, `shift` and `meta`. |
 
+## Gamepads and pointer drift
+
+If Opensky says “Paused · You took control” while your hands are off the stick, open **Settings → Preferences → Pointer tolerance**. Changes apply immediately, even if you skipped connection setup. This option is in the [source build](../README.md#build-from-source). The signed Windows 0.6.0 installer predates it.
+
+| Setting | When to use it |
+| --- | --- |
+| Sensitive | The original behavior on Mac and Linux. Pauses beyond 5 logical pixels during actions or 6 while waiting for a model. |
+| Standard | The Windows default. Allows up to 10 logical pixels of movement. |
+| Controller | Allows up to 16 logical pixels during an action. While waiting for a model, it also follows slow drift up to 25 pixels per second, with a hard stop beyond 64 pixels from the starting point. |
+
+Try `scroll down` on a long page with the stick at rest. Then try a voice command. A larger movement or focusing the bar still pauses work. Use **Stop** in the tray to end a session. Windows ignores gamepad button states when checking for typing. If a controller profile holds down a keyboard key, that still counts as keyboard input.
+
 ## Capture the screen
 
 | Type | Result |

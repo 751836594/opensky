@@ -50,6 +50,12 @@ const {
 const { Updates } = require("./updates");
 const { permissions, requestMicrophone } = require("./permissions");
 const { Visibility } = require("./visibility");
+const {
+  pointerMode,
+  movedDuringAction,
+  watchMovement,
+  alignWindowsPointer,
+} = require("./input-guard");
 let visibility;
 const provider = () => config.provider || availableKey(config) || "chatgpt";
 let auth;
@@ -136,6 +142,13 @@ const updates = new Updates({
   },
 });
 ipcMain.handle("checkUpdates", () => updates.check());
+// Like update checks, pointer tolerance is available without a provider.
+ipcMain.handle("pointerMode", (_, mode) => {
+  if (mode !== pointerMode(mode)) throw Error("Unknown pointer tolerance.");
+  const next = { ...config, pointerMode: mode };
+  fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
+  config = next;
+});
 ipcMain.handle("automaticUpdates", (_, enabled) => {
   const next = { ...config, automaticUpdates: enabled === true };
   fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
@@ -157,6 +170,7 @@ function settings() {
     languages: languageCatalog(),
     preferences: config.preferences || "",
     slow: !!config.slow,
+    pointerMode: pointerMode(config.pointerMode),
     speed: config.speed || "",
     shortcut,
     autoListen: !!config.autoListen,
@@ -318,8 +332,8 @@ function disarm() {
 }
 function arm() {
   disarm();
-  let origin,
-    reading = false;
+  const moved = watchMovement(config.pointerMode);
+  let reading = false;
   const id = (monitor = setInterval(
     async () => {
       if (reading) return;
@@ -334,9 +348,8 @@ function arm() {
         reading = false;
       }
       if (id !== monitor) return;
-      origin ??= current;
       if (bar.isDestroyed()) return disarm();
-      if (distance(origin, current) > 6 || driver.typing() || bar.isFocused()) {
+      if (moved(current) || driver.typing() || bar.isFocused()) {
         live?.interrupt();
         finish("Paused · You took control");
       }
@@ -419,24 +432,32 @@ async function openProgram(name) {
     });
   else await shell.openExternal(target);
 }
-const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 async function act(steps, localOnly = false) {
   disarm();
   if (!localOnly) shortcuts.reset();
   const token = epoch;
   const bounds = driver.hypr ? await driver.monitor() : primary().bounds;
+  const mode = pointerMode(config.pointerMode);
   let last = await cursor(),
     result = "";
   const check = async () => {
     const current = await cursor();
     if (token !== epoch) throw Error("Cancelled");
-    if (distance(last, current) > 5 || bar.isFocused() || driver.typing())
+    if (
+      movedDuringAction(mode, last, current) ||
+      bar.isFocused() ||
+      driver.typing()
+    )
       throw Error("Paused · You took control");
+    return current;
   };
   for (const s of validate(steps)) {
     const a = s.action;
     if (token !== epoch) throw Error("Cancelled");
-    if (!["label", "line", "box", "open", "record"].includes(a)) await check();
+    const pointerInput = a.includes("click") || a === "scroll";
+    let observed;
+    if (!["label", "line", "box", "open", "record"].includes(a))
+      observed = await check();
     status(a.replaceAll("_", " ") + "…");
     if (["label", "box", "line"].includes(a)) {
       mark(s);
@@ -479,10 +500,7 @@ async function act(steps, localOnly = false) {
     }
     if (mac && !systemPreferences.isTrustedAccessibilityClient(false))
       throw Error("Allow Accessibility in Settings to control apps.");
-    if (
-      s.x != null &&
-      (a === "move" || a.includes("click") || a === "scroll")
-    ) {
+    if (s.x != null && (a === "move" || pointerInput)) {
       const p = {
         x:
           bounds.x +
@@ -504,14 +522,20 @@ async function act(steps, localOnly = false) {
         );
         if (frames > 1) await delay(12);
       }
-      if (a.includes("click")) {
-        await delay(15);
-        await check();
-      }
+      if (a.includes("click")) await delay(15);
+      if (
+        a.includes("click") ||
+        (a === "scroll" && process.platform === "win32")
+      )
+        observed = await check();
     }
-    if ((a.includes("click") || a === "scroll") && visibility.park(last)) {
-      await delay(35);
-      await check();
+    if (pointerInput) {
+      if (visibility.park(last)) {
+        await delay(35);
+        observed = await check();
+      }
+      if (process.platform === "win32")
+        alignWindowsPointer(last, observed, screen, driver.move);
     }
     if (a.includes("click")) {
       await driver.click(
