@@ -2,7 +2,7 @@
 
 In eight tests with Gemini Live, Opensky had its first action ready **0.91 to 1.58 seconds after the voice clip ended**. I used real API calls, a computer-generated voice and a simulated desktop. A real app still needs time to respond to the click or keystroke.
 
-[Run the test](#run-it-yourself) · [Raw timings](#raw-timings) · [What Opensky streams](#what-opensky-streams) · [API costs](costs.md)
+[Read the engineering post](https://saadkamal.github.io/opensky/inside-opensky/) · [Local models](#local-models) · [Run the test](#run-it-yourself) · [Raw timings](#raw-timings) · [What Opensky streams](#what-opensky-streams) · [API costs](costs.md)
 
 ## Connecting and giving a command
 

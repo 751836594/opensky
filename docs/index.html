@@ -69,6 +69,7 @@
             "releaseNotes": "https://github.com/saadkamal/opensky/releases",
             "featureList": [
               "Voice commands",
+              "Offline speech and vision with Ollama, MonstarX Studio and MiniCPM Live",
               "Live screen sharing with Gemini Live",
               "Local desktop commands",
               "On-screen annotations"
@@ -95,6 +96,7 @@
         <a class="brand" href="./"
           ><img width="32" height="32" src="icon.svg" alt="" />Opensky</a
         >
+        <a class="wide" href="inside-opensky/">Blog</a>
         <a class="wide" href="#latency">Latency</a>
         <a class="wide" href="#questions">FAQ</a>
         <a href="https://github.com/saadkamal/opensky">GitHub ↗</a>
@@ -162,6 +164,12 @@
           measures the time from a change on screen to a click, so the results
           aren’t directly comparable.
         </p>
+        <p>
+          I also tested local speech and five vision models. In
+          <a href="inside-opensky/">Where the milliseconds go in Opensky</a>,
+          you can see how a command travels through the app and inspect every
+          point the models returned.
+        </p>
         <a
           class="more"
           href="https://github.com/saadkamal/opensky/blob/main/docs/latency.md"
@@ -207,9 +215,9 @@
         <h3>Will it run on my computer?</h3>
         <p>
           You can download builds for Apple Silicon Macs, Windows x64 and Linux
-          x64. We signed the Mac and Windows downloads.
-          Apple notarized the Mac app and disk image. On Linux, use X11 or try experimental
-          Hyprland support with one active display on
+          x64. We signed the Mac and Windows downloads. Apple notarized the Mac
+          app and disk image. On Linux, use X11 or try experimental Hyprland
+          support with one active display on
           <a href="https://github.com/saadkamal/opensky/blob/main/docs/linux.md"
             >Omarchy</a
           >.
@@ -219,7 +227,9 @@
           No. Choose <strong>Skip for now</strong> and type
           <code>label Hello</code>
           to try a local command. You can also
-          <a href="https://github.com/saadkamal/opensky/blob/main/docs/local.md">run locally with Ollama, MonstarX Studio or MiniCPM Live</a>
+          <a href="https://github.com/saadkamal/opensky/blob/main/docs/local.md"
+            >run locally with Ollama, MonstarX Studio or MiniCPM Live</a
+          >
           or sign in through Codex and use your ChatGPT allowance. If you use a
           Google, OpenAI or OpenRouter API key, your provider bills you for
           usage.

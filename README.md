@@ -14,6 +14,7 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#inside-opensky">Screenshots</a> ·
   <a href="#how-fast-is-it">Latency</a> ·
+  <a href="https://saadkamal.github.io/opensky/inside-opensky/">Engineering blog</a> ·
   <a href="#choose-a-connection">Models</a> ·
   <a href="#what-does-it-cost">Costs</a> ·
   <a href="docs/linux.md">Omarchy</a> ·
@@ -84,6 +85,8 @@ Where global shortcuts work, press <kbd>Esc</kbd> during a task to stop. Press i
 These screenshots show Opensky on macOS with sample data. Permission checks vary by desktop.
 
 ## How fast is it?
+
+**[Where the milliseconds go in Opensky →](https://saadkamal.github.io/opensky/inside-opensky/)** I wrote about how the app decides when it needs a screenshot, why four models seemed to miss the same checkbox and what I learned from testing live audio and video. [Read on GitHub](docs/inside-opensky/README.md).
 
 I asked Gemini Live to label the background color on a simulated desktop. Halfway through the voice clip, I switched the screen from blue to red. **All eight runs came back red**, four per model.
 

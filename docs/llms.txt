@@ -8,6 +8,8 @@ You can speak or type a request to highlight a button, click, scroll or type in 
 
 - [Source and quick start](https://github.com/saadkamal/opensky)
 - [Desktop downloads](https://github.com/saadkamal/opensky/releases/latest)
+- [Where the milliseconds go in Opensky](https://saadkamal.github.io/opensky/inside-opensky/) — Architecture, local and hosted latency, live streaming and interactive pointing results.
+- [Local setup](https://github.com/saadkamal/opensky/blob/main/docs/local.md) — Ollama, MonstarX Studio, Whisper and MiniCPM Live.
 - [Latency results and methodology](https://github.com/saadkamal/opensky/blob/main/docs/latency.md)
 - [API cost estimates](https://github.com/saadkamal/opensky/blob/main/docs/costs.md)
 - [Linux and Omarchy setup](https://github.com/saadkamal/opensky/blob/main/docs/linux.md)
