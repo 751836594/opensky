@@ -91,6 +91,38 @@ test("no desktop action after interruption", async () => {
   assert.equal(bot.server.messages.at(-1).result.success, false);
   assert.deepEqual(events, ["frame"]);
 });
+test("ChatGPT can correct an oversized batch once before any actions run", async () => {
+  const { bot, events } = client();
+  await bot.ask("play");
+  const moves = Array.from({ length: 8 }, () => ({
+    action: "press",
+    text: "down",
+  }));
+  const oversized = {
+    ...tool,
+    params: {
+      ...tool.params,
+      arguments: { steps: [...moves, { action: "wait", seconds: 0.3 }] },
+    },
+  };
+  await bot.receive(oversized);
+  assert.deepEqual(events, ["frame"]);
+  const { id, result } = bot.server.messages.at(-1);
+  assert.equal(id, oversized.id);
+  assert.equal(result.success, false);
+  assert.match(
+    result.contentItems[0].text,
+    /at most 8 actions including waits/,
+  );
+  await bot.receive({
+    ...tool,
+    id: 2,
+    params: { ...tool.params, arguments: { steps: moves } },
+  });
+  assert.deepEqual(events, ["frame", moves, "frame"]);
+  await assert.rejects(bot.receive({ ...oversized, id: 3 }), /Expected 1–8/);
+  assert.deepEqual(events, ["frame", moves, "frame"]);
+});
 test("local speech segmentation rejects short noises and sends a WAV after pause", () => {
   const clips = [];
   let starts = 0;
