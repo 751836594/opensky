@@ -1,7 +1,5 @@
 # Hands full?
 
-Looking for the new [Linux desktop demo](desktop/README.md)? This page covers my earlier comparison of five model setups.
-
 [![A pizza recipe open beside the Opensky voice bar](../docs/demo/poster.jpg)](https://saadkamal.github.io/opensky/demo/opensky.mp4)
 
 **[Watch the 30-second film](https://saadkamal.github.io/opensky/demo/opensky.mp4)** · [Gemini 4 Live at 1×](https://saadkamal.github.io/opensky/demo/replay.mp4) · [Local at 1×](https://saadkamal.github.io/opensky/demo/local.mp4)

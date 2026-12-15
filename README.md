@@ -11,7 +11,6 @@
 
 <p align="center">
   <a href="#download">Download</a> ·
-  <a href="https://saadkamal.github.io/opensky/#demo">Watch the demo</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#inside-opensky">Screenshots</a> ·
   <a href="#how-fast-is-it">Latency</a> ·
@@ -64,14 +63,6 @@ Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> or choose **Show Opensky** from the tra
 Where global shortcuts work, press <kbd>Esc</kbd> during a task to stop. Press it again within a second to hide the bar. On Hyprland, use the [stop shortcut](packaging/omarchy/opensky.lua) or run `opensky --stop`.
 
 ## Inside Opensky
-
-<p align="center">
-  <a href="https://saadkamal.github.io/opensky/#demo"><img src="docs/demo/desktop.gif" width="640" alt="Opensky downloads a picture of a ringed planet in Chromium and sets it as the Linux desktop wallpaper"></a>
-</p>
-
-**[Watch the 40-second demo with sound](https://saadkamal.github.io/opensky/#demo)** · [Uncut at 1× speed](https://saadkamal.github.io/opensky/demo/desktop-1x.mp4) · [How I tested it](demo/desktop/README.md)
-
-I asked Opensky to pick the one with rings from [three wallpapers](https://saadkamal.github.io/opensky/wallpapers/#space). It opened Chromium, downloaded the right image, copied it from Downloads to Pictures and set it as my wallpaper. I used a fresh Linux desktop, a generated voice and my ChatGPT subscription with GPT-6.3 Astra Fast. The uncut recording shows all six requests and every wait.
 
 <table>
 <tr><td width="50%"><img src="docs/screenshots/command.png" alt="Light command bar with a typed calendar request and active ChatGPT model"></td><td width="50%"><img src="docs/screenshots/listening.png" alt="Dark listening bar with a calendar answer, waveform and stop control"></td></tr>
@@ -216,6 +207,6 @@ If you try Opensky on a new desktop, I’d love to hear which shortcuts worked a
 
 ## License
 
-Opensky is an independent project. You can use, change and fork the app under the [MIT license](LICENSE). The desktop drivers, tests and artwork are here too. You don’t need an Opensky account or a private backend. Third-party tools, models and hosted services have their own terms. See the credits for the [desktop film](demo/desktop/README.md#credits) and [earlier benchmark film](demo/README.md#credits).
+Opensky is an independent project. You can use, change and fork the app under the [MIT license](LICENSE). The desktop drivers, tests and artwork are here too. You don’t need an Opensky account or a private backend. Third-party tools, models and hosted services have their own terms. [Benchmark credits](demo/README.md#credits).
 
 Copyright 2026 Saad Kamal and Opensky contributors.

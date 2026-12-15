@@ -230,35 +230,3 @@ strong {
     gap: 6px;
   }
 }
-
-#demo video {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin: 24px 0;
-  background: #081c4a;
-  border-radius: clamp(12px, 2vw, 24px);
-  box-shadow: 0 8px 32px #1125461f;
-}
-#demo details {
-  border-block: 1px solid #d6e1f0;
-  margin: 24px 0;
-}
-#demo summary {
-  cursor: pointer;
-  padding: 18px 0;
-  font-weight: 630;
-}
-#demo summary:hover {
-  color: #175bc7;
-}
-#demo details video {
-  margin-top: 0;
-}
-.demo-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 24px;
-  font-size: 16px;
-  font-weight: 560;
-}

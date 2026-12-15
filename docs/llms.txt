@@ -1,6 +1,6 @@
 # Opensky
 
-[Watch the Linux voice demo](https://saadkamal.github.io/opensky/#demo) · [Desktop recording and actions](https://github.com/saadkamal/opensky/tree/main/demo/desktop) · [Gemini Live and four other model runs](https://github.com/saadkamal/opensky/tree/main/demo)
+[Linux test results](https://github.com/saadkamal/opensky/tree/main/demo/desktop) · [Gemini Live and four other model runs](https://github.com/saadkamal/opensky/tree/main/demo)
 
 > Opensky is an experimental open-source alternative to [OpenAI Skydive](https://openai.com/index/meet-skydive/) for macOS, Windows and Linux. I built it with [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) in Codex. It’s an independent project under the MIT license.
 

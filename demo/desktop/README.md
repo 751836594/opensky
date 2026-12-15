@@ -1,12 +1,6 @@
-# A change of scenery
-
-[![A new wallpaper on the display in the Opensky demo](../../docs/demo/desktop.jpg)](https://saadkamal.github.io/opensky/#demo)
-
-**[Watch the film · 40 seconds](https://saadkamal.github.io/opensky/#demo)** · [Uncut recording · 54 seconds](https://saadkamal.github.io/opensky/demo/desktop-1x.mp4) · [Get the wallpapers](https://saadkamal.github.io/opensky/wallpapers/#space)
+# Linux desktop timing test
 
 I wanted to see if I could change my wallpaper without saying a filename. The page shows three planets. I asked for “the one with the rings.” By the time I asked Opensky to copy it, there were three images in Downloads too.
-
-You can see the result about 48 seconds into the uncut recording. The file manager and Chromium disappear, and the new wallpaper fills the desktop.
 
 ## What actually ran
 
@@ -16,11 +10,9 @@ I ran the Linux build of Opensky in that machine. A generated male voice played 
 
 Opensky’s [Linux driver](../../app/linux.js) performed the model’s clicks and keystrokes. I didn’t supply coordinates, hand it a file path to the wallpaper or use a script to apply it. The start page is a deliberate shortcut. This tests picking the right image and working across apps, and skips searching the web for a gallery.
 
-The [40-second cut](https://saadkamal.github.io/opensky/demo/desktop.mp4) puts that screen recording on a monitor I rendered in Blender. I trimmed waits, added close-ups, click highlights, an opening and closing line, captions and music. For timing, use the [uninterrupted capture](https://saadkamal.github.io/opensky/demo/desktop-1x.mp4). It starts just before the first request and runs at normal speed.
-
 ## How long I waited
 
-The times here are from the uncut recording. The wait runs from the end of speech to the first action request. Opening a menu, checking the result and taking another action can add several seconds.
+The wait runs from the end of speech to the first action request. Opening a menu, checking the result and taking another action can add several seconds.
 
 | Spoken request | First action | Wait |
 | --- | --- | ---: |
@@ -35,7 +27,7 @@ The times here are from the uncut recording. The wait runs from the end of speec
 
 I used the guest clock for the actions. To find the ends of the spoken clips, I ran FFmpeg’s `silencedetect` on the uncut audio at −40 dB with a 400 ms minimum gap. These numbers include the voice detector, the host connection and the model. They come from one selected run. Different models, desktops, prompts and connections change the timing.
 
-I recorded five takes while working on the voice, pacing and files. One stopped when the model returned an invalid action batch. In another it asked for confirmation before changing the wallpaper. The published take is the one with extra files. This isn’t a five-run success rate or a speed comparison with [Google Gemini Live](../README.md).
+I recorded five takes while working on the voice, pacing and files. One stopped when the model returned an invalid action batch. In another it asked for confirmation before changing the wallpaper. The results here are from the take with extra files. This isn’t a five-run success rate or a speed comparison with [Google Gemini Live](../README.md).
 
 ## Check the result
 
@@ -48,13 +40,13 @@ sha256sum "$HOME/Downloads/Orbit.jpg" "$HOME/Pictures/Orbit.jpg"
 xfconf-query -c xfce4-desktop -lv | grep last-image
 ```
 
-## Rebuild the edit offline
+## Offline rendering tools
 
-The film sources are separate from the desktop app. [build.sh](build.sh) edits the saved recording. It never launches the voice assistant or sends input to your desktop. I tested the export on an Apple silicon Mac with Node.js 22, FFmpeg with H.264 support and separate Python environments for Blender and speech.
+These tools require your own local recording with the timing in [cut.json](cut.json). No recording is included. [build.sh](build.sh) edits the saved recording. It never launches the voice assistant or sends input to your desktop. I tested the export on an Apple silicon Mac with Node.js 22, FFmpeg with H.264 support and separate Python environments for Blender and speech.
 
 1. Run `npm ci` at the repo root. Install FFmpeg and make sure `ffmpeg` is on your path, or set `FFMPEG` to its absolute path.
 2. Download [kokoro-v1.0.onnx and voices-v1.0.bin](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) into the same directory.
-3. Run these commands, replacing the last argument with that directory.
+3. Run these commands, substituting the two local paths.
 
 ```sh
 work="$(mktemp -d)"
@@ -64,7 +56,7 @@ python3.12 -m venv "$work/speech"
 "$work/speech/bin/pip" install numpy scipy soundfile kokoro-onnx==0.6.1
 export BLENDER_PYTHON="$work/studio/bin/python"
 export VOICE_PYTHON="$work/speech/bin/python"
-bash demo/desktop/build.sh /path/to/kokoro-files
+bash demo/desktop/build.sh /path/to/kokoro-files /path/to/recording.mp4
 ```
 
 The script prints a temporary directory containing the export and intermediate files. Allow a few gigabytes of free space. The rebuild uses the compressed recording and holds the first frame for the opening shot. Fonts, rendering and compression may vary.
