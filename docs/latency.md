@@ -4,6 +4,14 @@ In eight tests with Gemini Live, Opensky had its first action ready **0.91 to 1.
 
 [Read the engineering post](https://saadkamal.github.io/opensky/inside-opensky/) · [Local models](#local-models) · [Run the test](#run-it-yourself) · [Raw timings](#raw-timings) · [What Opensky streams](#what-opensky-streams) · [API costs](costs.md)
 
+## Ten commands on a recipe page
+
+[Watch the full minute with timings](https://saadkamal.github.io/opensky/demo/replay.mp4) · [Compare all five setups and inspect the event logs](../demo/README.md)
+
+I asked Opensky to scroll through a recipe, read ingredient amounts and find the timer. On the final runs, Gemini 4 Live and Gemini 3.8 Live direct from Google each took about **1.26 seconds** at the median. Both completed all ten requests. OpenRouter’s Gemini 3.8 Live took **1.49 seconds**. The models had help from the app. Opensky used the spoken direction for scrolling and checked the text of the timer buttons locally.
+
+For these runs I timed from the last voiced 20 ms block to the first action request or the first visible text. The color test below uses a different clock and an earlier build.
+
 ## Connecting and giving a command
 
 I timed two things separately. **Setup** starts when Opensky opens the connection and ends when the provider confirms it’s ready. **Time after speech** starts when Opensky sends the last block of audio in the clip and ends when it has a valid desktop action ready to run.

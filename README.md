@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="#download">Download</a> ·
+  <a href="https://saadkamal.github.io/opensky/#demo">Watch the demo</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#inside-opensky">Screenshots</a> ·
   <a href="#how-fast-is-it">Latency</a> ·
@@ -63,6 +64,14 @@ Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> or choose **Show Opensky** from the tra
 Where global shortcuts work, press <kbd>Esc</kbd> during a task to stop. Press it again within a second to hide the bar. On Hyprland, use the [stop shortcut](packaging/omarchy/opensky.lua) or run `opensky --stop`.
 
 ## Inside Opensky
+
+<p align="center">
+  <a href="https://saadkamal.github.io/opensky/#demo"><img src="docs/demo/opensky.gif" width="720" alt="Opensky scrolls a pizza recipe and reads the amount of flour from the ingredients list"></a>
+</p>
+
+**[Watch the 30-second film with sound](https://saadkamal.github.io/opensky/#demo)** · [All ten commands at 1× speed](https://saadkamal.github.io/opensky/demo/replay.mp4) · [How I made it](demo/README.md)
+
+I used a fictional recipe, a generated voice and real Gemini 4 Live calls. The one-minute replay follows the original timing, including the waits. On this run Opensky took **979 ms** to request the first scroll and **1,237 ms** to point to the oven timer after the voice stopped. The demo uses the current source build.
 
 <table>
 <tr><td width="50%"><img src="docs/screenshots/command.png" alt="Light command bar with a typed calendar request and active ChatGPT model"></td><td width="50%"><img src="docs/screenshots/listening.png" alt="Dark listening bar with a calendar answer, waveform and stop control"></td></tr>
@@ -131,7 +140,7 @@ If your screen changes while you talk, I’d start with **Gemini Live**. Already
 | Gemini Live · Google AI Studio | Streams audio and screen updates. Defaults to `gemini-4-live`. | [Google Gemini API key](https://aistudio.google.com/apikey) |
 | Gemini Live · OpenRouter | Streams to `google/gemini-3.8-live`. | [OpenRouter key](https://openrouter.ai/settings/keys) with realtime access (alpha) |
 | OpenAI API · Realtime | Streams audio and sends screenshots as you speak. Defaults to `gpt-realtime-2.1`. | OpenAI API key with Realtime access. Billed separately from ChatGPT. |
-| Vercel AI Gateway | Sends text and a screenshot on demand. Defaults to `openai/gpt-5.4-mini`. | [AI Gateway key](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) and optional [local Whisper](docs/local.md) for voice. |
+| Vercel AI Gateway | Sends text and a screenshot on demand. Defaults to `openai/gpt-5.4-mini`. | [AI Gateway key](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) and optional [local Whisper](docs/local.md#add-voice-with-whisper) for voice. |
 | OpenRouter API | Sends a prompt or voice clip with a screenshot. Defaults to `google/gemini-3.5-flash` when available. | [OpenRouter key](https://openrouter.ai/settings/keys) and a [model](https://openrouter.ai/models) that supports images and tools. Look for **Voice** for audio. |
 | Ollama | Local commands and screen questions. Add Whisper for speech. | [Ollama](https://ollama.com/) with `qwen3-vl:2b-instruct` or another installed vision model. |
 | [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) | Uses the vision model you’ve loaded in Studio. Add Whisper for speech. | The [local API](docs/local.md#monstarx-studio) on this computer. |
@@ -143,7 +152,7 @@ If your screen changes while you talk, I’d start with **Gemini Live**. Already
 - **ChatGPT.** Select **Sign in** or run `codex login`. Opensky keeps Codex ready between requests. On supported models such as [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra), choosing **Fast** or **Ultrafast** also shortens the pause that ends a command from 360 to 260 ms. Both can use more of your allowance. If you pause mid-sentence, stick with **Use Codex settings**. A failed request never switches you to API billing.
 - **Gemini Live.** Use the mic to start sharing. **Stop** ends both streams. In text-only mode, Opensky sends images on demand. Replies appear as text in the bar.
 - **OpenAI Realtime.** Try [GPT-Realtime-2.1 mini](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini) for short commands. Opensky uploads a screenshot when you start speaking and sends a fresh one if the screen has changed by the time you pause. Select a model or enter its ID. A saved choice overrides `OPENSKY_MODEL`.
-- **Vercel AI Gateway.** In **Settings → Connection**, choose **Vercel AI Gateway**, paste your gateway key and pick a model. The list shows models that advertise image input and tool calls. You can also enter a custom `provider/model` ID. For voice, start [Whisper](docs/local.md) and click **Refresh**. Audio stays on your computer. Vercel and the model provider receive the transcript and screen images when you need the model. This connection requires a [build from source](#build-from-source) while the installers are on v0.6.0.
+- **Vercel AI Gateway.** In **Settings → Connection**, choose **Vercel AI Gateway**, paste your gateway key and pick a model. The list shows models that advertise image input and tool calls. You can also enter a custom `provider/model` ID. For voice, start [Whisper](docs/local.md#add-voice-with-whisper) and click **Refresh**. Audio stays on your computer. Vercel and the model provider receive the transcript and screen images when you need the model. This connection requires a [build from source](#build-from-source) while the installers are on v0.6.0.
 - **API keys.** Paste your key in Settings or set `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `AI_GATEWAY_API_KEY` or `OPENAI_API_KEY` before launch. Both OpenRouter options share one key. Switching providers turns off automatic listening until you enable it again.
 - **Ollama.** Start Ollama, run `ollama pull qwen3-vl:2b-instruct` and select the model in Settings. Opensky connects to `127.0.0.1:11434`. Disable Ollama’s cloud features for offline use.
 
@@ -207,6 +216,6 @@ If you try Opensky on a new desktop, I’d love to hear which shortcuts worked a
 
 ## License
 
-Opensky is an independent project. You can use, change and fork the app under the [MIT license](LICENSE). The desktop drivers, tests and artwork are here too. You don’t need an Opensky account or a private backend. Third-party tools, models and hosted services have their own terms.
+Opensky is an independent project. You can use, change and fork the app under the [MIT license](LICENSE). The desktop drivers, tests and artwork are here too. You don’t need an Opensky account or a private backend. Third-party tools, models and hosted services have their own terms. The [demo credits](demo/README.md#credits) cover the licensed kitchen footage.
 
 Copyright 2026 Saad Kamal and Opensky contributors.
