@@ -18,6 +18,8 @@ contextBridge.exposeInMainWorld("sky", {
         "voice",
         "save",
         "settings",
+        "checkUpdates",
+        "automaticUpdates",
         "account",
         "routerModels",
         "gatewayModels",

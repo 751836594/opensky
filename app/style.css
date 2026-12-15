@@ -435,6 +435,7 @@ button:disabled {
   color: var(--blue);
   font-size: 13px;
 }
+#automaticUpdates,
 #autoListen {
   width: 17px;
   height: 17px;

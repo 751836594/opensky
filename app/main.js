@@ -2,6 +2,8 @@ const {
   app,
   BrowserWindow,
   globalShortcut,
+  dialog,
+  Notification,
   ipcMain,
   screen,
   desktopCapturer,
@@ -45,6 +47,7 @@ const {
   liveModels,
   defaults,
 } = require("./providers");
+const { Updates } = require("./updates");
 const { permissions, requestMicrophone } = require("./permissions");
 const { Visibility } = require("./visibility");
 let visibility;
@@ -120,8 +123,30 @@ const primary = () => screen.getPrimaryDisplay();
 const apiKey = () => readKey(provider(), config, safeStorage);
 const permissionState = () =>
   permissions(process.platform, systemPreferences, driver.hypr);
+const updates = new Updates({
+  app,
+  dialog,
+  shell,
+  Notification,
+  busy: () => busy || voice,
+  beforeRestart: () => stop(),
+  progress: (text) => {
+    tray?.setToolTip(text || (voice ? listeningTip() : "Opensky"));
+    ui("updateProgress", text);
+  },
+});
+ipcMain.handle("checkUpdates", () => updates.check());
+ipcMain.handle("automaticUpdates", (_, enabled) => {
+  const next = { ...config, automaticUpdates: enabled === true };
+  fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
+  config = next;
+  updates.schedule(next.automaticUpdates);
+});
 function settings() {
   return {
+    version: app.getVersion(),
+    packaged: app.isPackaged,
+    automaticUpdates: !!config.automaticUpdates,
     provider: provider(),
     fallbackProvider: availableKey(config) || "gemini",
     defaults,
@@ -852,10 +877,13 @@ else
       Menu.buildFromTemplate([
         { label: "Show Opensky", click: show },
         { label: "Stop", click: () => stop() },
+        { label: "Check for Updates…", click: () => updates.check() },
+        { type: "separator" },
         { label: "Quit Opensky", click: () => app.quit() },
       ]),
     );
     tray.on("click", show);
+    updates.schedule(config.automaticUpdates);
     app.on("activate", show);
     app.on("second-instance", (_, argv) => {
       if (argv.includes("--stop")) {

@@ -498,6 +498,9 @@ async function openSettings(saved, reconnect = false) {
   $("command").hidden = $("identity").hidden = true;
   $("settings").hidden = false;
   $("shortcut").textContent = prefs.shortcut;
+  $("appVersion").textContent = "Opensky " + prefs.version;
+  $("updateRow").hidden = !prefs.packaged;
+  $("automaticUpdates").checked = prefs.automaticUpdates;
   $("provider").value = prefs.provider;
   loadLanguages();
   $("preferences").value = prefs.preferences;
@@ -580,3 +583,24 @@ sky
     else if (saved.provider === "chatgpt") sky.send("warm");
   })
   .catch(fail);
+
+$("checkUpdates").onclick = async () => {
+  try {
+    await sky.invoke("checkUpdates");
+  } catch (e) {
+    warning(message(e));
+  }
+};
+$("automaticUpdates").onchange = async () => {
+  const toggle = $("automaticUpdates");
+  toggle.disabled = true;
+  try {
+    await sky.invoke("automaticUpdates", toggle.checked);
+    prefs.automaticUpdates = toggle.checked;
+  } catch (e) {
+    toggle.checked = prefs.automaticUpdates;
+    warning(message(e));
+  } finally {
+    toggle.disabled = false;
+  }
+};

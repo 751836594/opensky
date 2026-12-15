@@ -184,6 +184,18 @@
           <div class="row">
             <label>Show Opensky</label><kbd id="shortcut"></kbd>
           </div>
+          <div class="permission">
+            <div>
+              <strong id="appVersion">Opensky</strong>
+              <p id="updateStatus" aria-live="polite">Updates from GitHub</p>
+            </div>
+            <button type="button" id="checkUpdates">Check for Updates</button>
+          </div>
+          <label class="row" id="updateRow"
+            >Check GitHub daily for updates<input
+              type="checkbox"
+              id="automaticUpdates"
+          /></label>
           <label for="preferences">Custom instructions</label>
           <textarea
             id="preferences"
