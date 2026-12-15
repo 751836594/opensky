@@ -37,7 +37,7 @@ I calculated each total before rounding. The five- and eight-hour columns repeat
 ## Can I use it without an API key?
 
 - **Built-in commands** like `open calculator` and `screenshot` run on your computer for free.
-- **Ollama** can run a local model with cloud features turned off. You supply the hardware, power and model download.
+- **[Ollama, MonstarX Studio and MiniCPM Live](local.md)** run on your computer. There’s no per-request fee. You supply the hardware, electricity and model downloads.
 - **ChatGPT via Codex** uses your [plan allowance](https://developers.openai.com/codex/pricing/). Within that allowance there’s no separate API bill. Fast and Ultrafast can use more of your allowance. I left subscriptions and extra credits out of the table because limits and model access vary by plan.
 
 ## What changes with Gemini Live?

@@ -32,13 +32,13 @@ I built Opensky with **[GPT-6.3 Astra](https://developers.openai.com/api/docs/mo
 
 ## Download
 
-[Opensky 0.5.0](https://github.com/saadkamal/opensky/releases/tag/v0.5.0) · [SHA-256 checksums](https://github.com/saadkamal/opensky/releases/download/v0.5.0/SHA256SUMS) · [Build from source](#build-from-source)
+[Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0) · [SHA-256 checksums](https://github.com/saadkamal/opensky/releases/download/v0.6.0/SHA256SUMS) · [Build from source](#build-from-source)
 
 | Desktop | Download | First launch |
 | --- | --- | --- |
-| macOS · Apple Silicon | [**Mac installer (.dmg)**](https://github.com/saadkamal/opensky/releases/download/v0.5.0/Opensky-0.5.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.5.0/Opensky-0.5.0-mac-arm64.zip) | Open the DMG and drag Opensky to Applications. |
-| Windows · x64 | [**Windows installer (.exe)**](https://github.com/saadkamal/opensky/releases/download/v0.5.0/Opensky-0.5.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.5.0/Opensky-0.5.0-win-x64.zip) | Run Setup. For the ZIP, extract the whole folder and open `Opensky.exe`. |
-| Linux · x64 | [Linux tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.5.0/Opensky-0.5.0-linux-x64.tar.gz) | Install the [desktop tools](docs/linux.md), extract the archive and run `./opensky`. |
+| macOS · Apple Silicon | [**Mac installer (.dmg)**](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-mac-arm64.zip) | Open the DMG and drag Opensky to Applications. |
+| Windows · x64 | [**Windows installer (.exe)**](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-win-x64.zip) | Run Setup. For the ZIP, extract the whole folder and open `Opensky.exe`. |
+| Linux · x64 | [Linux tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.6.0/Opensky-0.6.0-linux-x64.tar.gz) | Install the [desktop tools](docs/linux.md), extract the archive and run `./opensky`. |
 
 Monstar Lab Pte Ltd signed the Mac and Windows downloads. Apple notarized the Mac app and disk image. If you saw “Opensky Not Opened” on an earlier download, get a fresh copy above.
 
@@ -50,14 +50,14 @@ To try Opensky without an account or key, choose **Skip for now**, type `label H
 
 For voice control or questions about your screen, open **Connection** during setup or in **Settings**.
 
-1. **Pick a model.** Opensky checks your ChatGPT sign-in through Codex. If you’re signed out, you can sign in, use a Google, OpenAI or OpenRouter API key, or connect Ollama. For speech, choose a model marked **Voice**.
+1. **Pick a model.** Opensky checks your ChatGPT sign-in through Codex. If you’re signed out, you can sign in, use a Google, OpenAI or OpenRouter API key, or [run a model locally](docs/local.md). For speech, choose a model marked **Voice**.
 2. Select **Continue → Check all permissions**. On Mac, allow Accessibility and Screen Recording, then reopen Opensky if prompted. On Windows, Opensky can’t control elevated windows. On Linux, it checks for the required desktop tools. Allow microphone access for voice.
 3. Choose **Start listening** or **Use text only**. For a text model, choose **Save changes**. The bar shows your provider and model below the input. Change either in **Settings → Connection**.
 
 Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> or choose **Show Opensky** from the tray. The bar gets out of the way while Opensky works. Check **Preferences** for your shortcut if another app already uses it.
 
 > [!IMPORTANT]
-> Use **Stop** in the bar or tray to end the session. **Gemini Live shares your mic and primary screen even when you’re silent.** If you enable **Listen automatically on launch**, sharing starts as soon as you open Opensky. Close private windows and watch each action. [What leaves your computer?](SECURITY.md)
+> Use **Stop** in the bar or tray to end the session. **Gemini Live and MiniCPM Live share your mic and primary screen even when you’re silent.** MiniCPM processes them locally. If you enable **Listen automatically on launch**, sharing starts as soon as you open Opensky. Close private windows and watch each action. [What leaves your computer?](SECURITY.md)
 
 Where global shortcuts work, press <kbd>Esc</kbd> during a task to stop. Press it again within a second to hide the bar. On Hyprland, use the [stop shortcut](packaging/omarchy/opensky.lua) or run `opensky --stop`.
 
@@ -109,7 +109,9 @@ If your screen changes while you talk, I’d start with **Gemini Live**. Already
 | Gemini Live · OpenRouter | Streams to `google/gemini-3.8-live`. | [OpenRouter key](https://openrouter.ai/settings/keys) with realtime access (alpha) |
 | OpenAI API · Realtime | Streams audio and sends screenshots as you speak. Defaults to `gpt-realtime-2.1`. | OpenAI API key with Realtime access. Billed separately from ChatGPT. |
 | OpenRouter API | Sends a prompt or voice clip with a screenshot. Defaults to `google/gemini-3.5-flash` when available. | [OpenRouter key](https://openrouter.ai/settings/keys) and a [model](https://openrouter.ai/models) that supports images and tools. Look for **Voice** for audio. |
-| Ollama · This computer | Sends text and images to a model on your computer. | [Ollama](https://ollama.com/) and a local vision model. |
+| Ollama | Local commands and screen questions. Add Whisper for speech. | [Ollama](https://ollama.com/) with `qwen3-vl:2b-instruct` or another installed vision model. |
+| [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) | Uses the vision model you’ve loaded in Studio. Add Whisper for speech. | The [local API](docs/local.md#monstarx-studio) on this computer. |
+| MiniCPM Live · Experimental | Local audio and a screen image every second. Answers in text. | [Studio’s MiniCPM server](docs/local.md#minicpm-live). No second model or API key. |
 
 <details>
 <summary>Signing in, changing models and tuning voice speed</summary>
@@ -118,13 +120,13 @@ If your screen changes while you talk, I’d start with **Gemini Live**. Already
 - **Gemini Live.** Use the mic to start sharing. **Stop** ends both streams. In text-only mode, Opensky sends images on demand. Replies appear as text in the bar.
 - **OpenAI Realtime.** Try [GPT-Realtime-2.1 mini](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini) for short commands. Opensky uploads a screenshot when you start speaking and sends a fresh one if the screen has changed by the time you pause. Select a model or enter its ID. A saved choice overrides `OPENSKY_MODEL`.
 - **API keys.** Paste your key in Settings or set `GEMINI_API_KEY`, `OPENROUTER_API_KEY` or `OPENAI_API_KEY` before launch. Both OpenRouter options share one key. Switching providers turns off automatic listening until you enable it again.
-- **Ollama.** Start Ollama, run `ollama pull qwen2.5vl:3b` and select the model in Settings. Opensky connects to `127.0.0.1:11434`. Disable Ollama’s cloud features for offline use.
+- **Ollama.** Start Ollama, run `ollama pull qwen3-vl:2b-instruct` and select the model in Settings. Opensky connects to `127.0.0.1:11434`. Disable Ollama’s cloud features for offline use.
 
 </details>
 
 ## What does it cost?
 
-Opensky is free. Built-in commands and local Ollama models have no API fees. ChatGPT uses your Codex allowance.
+Opensky is free. Built-in commands and [local models](docs/local.md) have no API fees. ChatGPT uses your Codex allowance.
 
 For paid APIs, I assumed 30 six-second voice commands per hour, one action and a follow-up per command, and a new session every three commands.
 
@@ -172,7 +174,8 @@ npm start
 | `npm run test:gemini` | Time a [Gemini Live request](docs/latency.md#run-it-yourself) with a simulated desktop. API charges may apply. |
 | `npm run smoke` | Launch an isolated graphical test with synthetic screen data. |
 | `npm run pack` | Build and inspect an unpacked app for this OS. |
-| `npm run dist` | Create a distributable archive. |
+| `npm run dist` | Build installers and archives for your platform. |
+| `npm run test:local -- ollama` | [Test a local model](docs/latency.md#local-models) on the sample screenshots. |
 
 If you try Opensky on a new desktop, I’d love to hear which shortcuts worked and whether the clicks landed where you expected. [Report a bug](https://github.com/saadkamal/opensky/issues/new?template=bug.yml) or [find your way around the code](CONTRIBUTING.md).
 

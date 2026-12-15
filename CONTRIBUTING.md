@@ -26,7 +26,7 @@ Two optional tests contact providers. `npm run test:chatgpt` sends a fixed quest
 | Desktop drivers | [native.js](app/native.js) and [linux.js](app/linux.js) |
 | Renderer and trusted bridge | [bar.js](app/bar.js) and [preload.js](app/preload.js) |
 | Audio and speech boundaries | [audio.js](app/audio.js) and [speech.js](app/speech.js) |
-| Model sessions | [gemini.js](app/gemini.js), [gemini-wire.js](app/gemini-wire.js), [codex.js](app/codex.js), [realtime.js](app/realtime.js), [ollama.js](app/ollama.js) and [openrouter.js](app/openrouter.js) |
+| Model sessions | [gemini.js](app/gemini.js), [gemini-wire.js](app/gemini-wire.js), [codex.js](app/codex.js), [realtime.js](app/realtime.js), [local-vision.js](app/local-vision.js), [minicpm.js](app/minicpm.js) and [openrouter.js](app/openrouter.js) |
 | Setup and provider selection | [setup.js](app/setup.js), [providers.js](app/providers.js) and [permissions.js](app/permissions.js) |
 | Icons and banner | Edit the SVG files, then run `npm run assets` |
 
@@ -45,6 +45,8 @@ Run `npm run screenshots` in a graphical session to capture the README gallery. 
 ## Package a build
 
 Run `npm run dist -- --publish never` on the OS and architecture you’re targeting. For Linux x64, you can use `npm run dist:linux`. Building on the target OS lets npm install the correct optional Koffi binary. The packaging check flags unexpected top-level files and missing native binaries on macOS and Windows.
+
+For release checks, use `npm run verify:mac -- path/to/Opensky.zip` on a Mac. The [Windows workflow](.github/workflows/verify-downloads.yml) checks the signer, installs Setup, compares the files with the portable ZIP and uninstalls on a clean runner. Forks should set their own publisher in that workflow.
 
 Keep signing credentials out of the repository. If you distribute a fork, change the app ID, repository metadata and branding.
 

@@ -13,12 +13,17 @@ Opensky can click and type in apps with your desktop permissions. A model can mi
 | Connection | What gets sent and where |
 | --- | --- |
 | Built-in commands | No model call. Screenshots replace the clipboard contents. Recordings go to local files. Clipboard managers and sync services may keep copies. Stop any live session first if you want to end sharing. |
-| Ollama | Opensky sends text and screenshots to Ollama on your computer. Use a trusted local model, check its license and turn off Ollama’s cloud features for offline use. |
+| Ollama or MonstarX Studio | Text and screenshots go to the selected local vision server. For speech, Whisper receives command audio on this computer. An exact built-in transcript runs locally without a vision call. Whisper can mishear commands. |
+| MiniCPM Live | While listening, one second of audio and a screen image at a time go to Studio’s local MiniCPM server. Replies are text only. The server writes temporary media on disk. A crash or forced exit may leave files behind. |
 | ChatGPT via Codex | Prompts, selected screenshots and voice clips go to ChatGPT through a local Codex process. Opensky uses a temporary thread with a desktop tool. Codex manages sign-in and may keep local logs or apply its own policies. |
 | OpenAI Realtime | OpenAI receives microphone audio while Opensky is listening, plus prompts and selected screen images. |
 | OpenRouter API | OpenRouter and the providers it routes to receive text, screenshots and any voice clips. Opensky uses OpenRouter’s public catalog to list models. |
 | Gemini Live · Google AI Studio | Google receives your microphone audio and updates from your primary screen throughout a listening session. |
 | Gemini Live · OpenRouter | OpenRouter and Google receive the same kinds of audio and screen updates. |
+
+### Local connections
+
+Use [trusted local servers](docs/local.md). Disable Ollama cloud features and Studio network sharing for offline use. Opensky restricts these requests to IPv4 loopback, rejects redirects and checks model metadata. The checks can catch a wrong server or model. They can’t authenticate another program running under your account. Keep other users and untrusted software away from the ports. The initial model and server downloads require internet access.
 
 ### While Gemini Live is listening
 
@@ -28,7 +33,7 @@ Opening Settings or pressing **Stop** ends sharing. The Google connection keeps 
 
 ### When Opensky starts
 
-**Listen automatically on launch** is optional. If you turn it on, the microphone starts when Opensky opens. With Gemini Live, screen sharing starts too. Turn it off under **Settings → Permissions** to prevent this on the next launch. Switching providers clears the option by default.
+**Listen automatically on launch** is optional. If you turn it on, the microphone starts when Opensky opens. With Gemini Live or MiniCPM Live, screen sharing starts too. Turn it off under **Settings → Permissions** to prevent this on the next launch. Switching providers clears the option by default.
 
 ## Where keys and settings live
 

@@ -17,7 +17,7 @@ For the tray icon, your desktop needs a status notifier host. To save an API key
 
 ## 2. Unpack the release
 
-Download the Linux archive and `SHA256SUMS` from [Opensky 0.5.0](https://github.com/saadkamal/opensky/releases/tag/v0.5.0). From your downloads folder, verify the archive.
+Download the Linux archive and `SHA256SUMS` from [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0). From your downloads folder, verify the archive.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
@@ -27,8 +27,8 @@ Once the Linux archive shows `OK`, unpack it and link the executable. If `~/.loc
 
 ```sh
 mkdir -p ~/.local/opt ~/.local/bin
-tar -xzf Opensky-0.5.0-linux-x64.tar.gz -C ~/.local/opt
-ln -s ~/.local/opt/Opensky-0.5.0-linux-x64/opensky ~/.local/bin/opensky
+tar -xzf Opensky-0.6.0-linux-x64.tar.gz -C ~/.local/opt
+ln -s ~/.local/opt/Opensky-0.6.0-linux-x64/opensky ~/.local/bin/opensky
 ~/.local/bin/opensky
 ```
 
