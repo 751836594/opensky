@@ -6,7 +6,13 @@ setTimeout(() => {
   console.error("Smoke timeout");
   process.exit(1);
 }, 35000).unref();
-const { app, BrowserWindow, ipcMain } = require("electron");
+const {
+  app,
+  BrowserWindow,
+  clipboard,
+  ipcMain,
+  nativeImage,
+} = require("electron");
 const { setTimeout: wait } = require("node:timers/promises");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -254,6 +260,31 @@ app
     assert.equal(proof[0], "data:image/jpeg");
     assert.equal(proof[1], "data:image/png");
     assert(proof[2] > 100);
+    // Route a synthetic screenshot through the real command without replacing
+    // the user's clipboard. Verify the PNG carried by Electron's ClipboardItem.
+    const originalWrite = clipboard.write;
+    let items;
+    const intercept = async (entries) => {
+      items = entries;
+    };
+    try {
+      assert.equal(typeof originalWrite, "function");
+      clipboard.write = intercept;
+      assert.equal(clipboard.write, intercept);
+      bar.hide();
+      await send("screenshot");
+      await check('$("answer").textContent==="Screenshot copied"');
+      const png = await items[0].getType("image/png");
+      const bytes = Buffer.from(await png.arrayBuffer());
+      assert.deepEqual(nativeImage.createFromBuffer(bytes).getSize(), {
+        width: 1920,
+        height: 1080,
+      });
+    } finally {
+      clipboard.write = originalWrite;
+      bar.showInactive();
+    }
+    console.log("Screenshot clipboard item passed");
     // Test launch and teardown with a synthetic microphone and no external provider.
     ipcMain.removeHandler("voice");
     let rate = 24000;

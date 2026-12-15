@@ -9,6 +9,7 @@ const {
   systemPreferences,
   safeStorage,
   clipboard,
+  ClipboardItem,
   nativeImage,
   shell,
   Menu,
@@ -409,7 +410,15 @@ async function act(steps, localOnly = false) {
     if (a === "copy_region") {
       const data = await media("crop", s);
       await check();
-      clipboard.writeImage(nativeImage.createFromDataURL(data));
+      const prefix = "data:image/png;base64,";
+      if (!data.startsWith(prefix)) throw Error("Expected a PNG screenshot");
+      const image = new Blob(
+        [Buffer.from(data.slice(prefix.length), "base64")],
+        {
+          type: "image/png",
+        },
+      );
+      await clipboard.write([new ClipboardItem({ "image/png": image })]);
       result = "Screenshot copied";
       continue;
     }
