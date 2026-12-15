@@ -38,6 +38,12 @@ Opening Settings or pressing **Stop** ends sharing. The Google connection keeps 
 
 **Listen automatically on launch** is optional. If you turn it on, the microphone starts when Opensky opens. With Gemini Live or MiniCPM Live, screen sharing starts too. Turn it off under **Settings → Permissions** to prevent this on the next launch. Switching providers clears the option by default.
 
+## Update checks
+
+**Check for Updates** asks GitHub for public releases. The request contains no commands, settings, API keys, screenshots or audio. GitHub receives your IP address. If you opt into daily checks, Opensky also checks shortly after launch and every 24 hours while running.
+
+Opensky asks before downloading a package and before restarting. The updater checks the file against the SHA-512 digest in the release metadata. Mac updates also require a valid app signature. The Linux AppImage and its digest come from the same GitHub release, so this check alone cannot protect against a compromised release account.
+
 ## Where keys and settings live
 
 - Opensky ships without provider keys. It encrypts saved keys with Electron’s `safeStorage`. On Linux, it won’t save a key if the only available backend is `basic_text`. You can also use [environment variables](README.md#choose-a-connection).

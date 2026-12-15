@@ -15,20 +15,35 @@ yay -S --needed wlrctl
 
 For the tray icon, your desktop needs a status notifier host. To save an API key, unlock Secret Service or KWallet.
 
-## 2. Unpack the release
+## 2. Install Opensky
 
-Download the Linux archive and `SHA256SUMS` from [Opensky 0.6.0](https://github.com/saadkamal/opensky/releases/tag/v0.6.0). From your downloads folder, verify the archive.
+Download the Linux x64 AppImage or tar.gz archive and `SHA256SUMS` from [Opensky 0.6.2](https://github.com/saadkamal/opensky/releases/tag/v0.6.2). From your downloads folder, verify the file you downloaded.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
 ```
 
-Once the Linux archive shows `OK`, unpack it and link the executable. If `~/.local/bin/opensky` already exists, check where it points before updating it.
+Check that the exact filename you downloaded shows `OK`. Choose one installation method below.
+
+### AppImage with in-app updates
+
+Keep the AppImage in a writable directory. Run these commands from that directory.
+
+```sh
+chmod +x Opensky-0.6.2-linux-x64.AppImage
+./Opensky-0.6.2-linux-x64.AppImage
+```
+
+Choose **Check for Updates** in the tray or **Settings → Preferences**. You can opt into daily checks on GitHub. Opensky asks before downloading and before restarting. For the Omarchy bindings below, use the full path to the AppImage in place of `opensky`.
+
+### tar.gz with manual updates
+
+If your distribution can’t run AppImages, unpack the archive and link the executable. For each update, download the new archive and repeat the verification step. If `~/.local/bin/opensky` already exists, check where it points before updating it.
 
 ```sh
 mkdir -p ~/.local/opt ~/.local/bin
-tar -xzf Opensky-0.6.0-linux-x64.tar.gz -C ~/.local/opt
-ln -s ~/.local/opt/Opensky-0.6.0-linux-x64/opensky ~/.local/bin/opensky
+tar -xzf Opensky-0.6.2-linux-x64.tar.gz -C ~/.local/opt
+ln -s ~/.local/opt/Opensky-0.6.2-linux-x64/opensky ~/.local/bin/opensky
 ~/.local/bin/opensky
 ```
 

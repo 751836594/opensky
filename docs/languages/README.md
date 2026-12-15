@@ -2,11 +2,13 @@
 
 # Opensky in your language
 
-Choose a quick start below or read the [full guide in English](../../README.md). Each guide walks through installation, permissions and a first command. The settings names are in English so they match the app.
+Choose one of 74 translated READMEs below, or [read in English](../../README.md). Each guide covers downloads, permissions, voice setup, model choices, costs, latency, troubleshooting and building from source. Setting names match the English interface.
+
+[Watch the Linux demo](https://saadkamal.github.io/opensky/#stargazing) · [Local commands](../commands.md) · [Report a problem](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 
 [العربية](ar.md) · [বাংলা](bn.md) · [简体中文](zh.md) · [Deutsch](de.md) · [Español](es.md) · [Français](fr.md) · [हिन्दी](hi.md) · [日本語](ja.md) · [Kiswahili](sw.md) · [Português](pt.md) · [Русский](ru.md) · [اردو](ur.md)
 
-| Quick start | Language |
+| Translated README | Language |
 | --- | --- |
 | [Afrikaans](af.md) | Afrikaans |
 | [Akan · Twi](ak.md) | Akan (Twi) |
@@ -85,7 +87,7 @@ Choose a quick start below or read the [full guide in English](../../README.md).
 
 ## Voice and text
 
-In the [source build](../../README.md#build-from-source), go to **Settings → Connection → Language**. Choose **Automatic** if you switch languages, or select one to help with short spoken requests. Save your changes. The installers for 0.6.0 predate this picker.
+On Mac or Linux 0.6.2, or in a [source build](../../README.md#build-from-source), go to **Settings → Connection → Language**. Choose **Automatic** if you switch languages, or select one to help with short spoken requests. Save your changes. The signed Windows 0.6.0 installer predates this picker.
 
 - You can type a request in any language your model understands. The picker sets a preference for replies. It doesn’t install a language pack.
 - For [local speech](../local.md#add-voice-with-whisper), install multilingual Whisper. A model with `.en` in its name only recognizes English. Each cloud model has its own voice coverage.
