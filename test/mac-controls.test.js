@@ -271,3 +271,27 @@ test("macOS limits traversal and never presses non-buttons", (t) => {
   assert.equal(ax.press(request), false);
   assert.deepEqual(ax.performed, []);
 });
+
+test("macOS skips system-wide hit tests over our own windows and treats them as occluding", (t) => {
+  const ax = fixture(t);
+  const first = target(ax);
+  assert.deepEqual(ax.hits[0], [-710, 90.5]);
+  const own = { x: -800, y: 0, width: 800, height: 600 };
+  assert.deepEqual(ax.snapshot({ ownWindows: [own] }).controls, []);
+  assert.equal(ax.hits.length, 1, "no hit test at a point over our own window");
+  const request = { ...first, ownWindows: [own] };
+  assert.equal(ax.matches(request), false);
+  assert.equal(ax.press(request), false);
+  assert.deepEqual(ax.performed, []);
+});
+
+test("macOS still hit tests points outside our own windows", (t) => {
+  const ax = fixture(t);
+  const away = { x: 100, y: 100, width: 50, height: 50 };
+  assert.deepEqual(ax.snapshot({ ownWindows: [away] }).controls.length, 1);
+  assert.equal(ax.hits.length, 1);
+  const request = { ...target(ax), ownWindows: [away] };
+  assert.equal(ax.matches(request), true);
+  assert.equal(ax.press(request), true);
+  assert.deepEqual(ax.performed, [[ax.button, "AXPress"]]);
+});

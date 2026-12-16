@@ -2,6 +2,29 @@ const { Worker } = require("node:worker_threads");
 
 function macAdapter() {
   let worker;
+  // Bounds of our own windows, in global coordinates. The AX adapter works
+  // on a worker thread; a system-wide hit test whose point lands inside one
+  // of our windows is served in-process and runs AppKit off the main thread,
+  // which crashes the worker. The adapter skips those points, so they must
+  // be collected fresh for every request: windows move.
+  function ownWindowBounds() {
+    const windows = [];
+    try {
+      const { BrowserWindow } = require("electron");
+      for (const window of BrowserWindow.getAllWindows()) {
+        if (!window.isVisible()) continue;
+        const bounds = window.getBounds();
+        if (
+          Number.isFinite(bounds.x) &&
+          Number.isFinite(bounds.y) &&
+          bounds.width > 0 &&
+          bounds.height > 0
+        )
+          windows.push(bounds);
+      }
+    } catch {}
+    return windows;
+  }
   function close() {
     const old = worker;
     if (!old) return;
@@ -27,6 +50,7 @@ function macAdapter() {
     }
     const current = worker;
     const aborted = new Int32Array(new SharedArrayBuffer(4));
+    const ownWindows = ownWindowBounds();
     return new Promise((resolve) => {
       const finish = (value) => {
         current.off("message", finish).off("error", abort).off("exit", abort);
@@ -40,7 +64,11 @@ function macAdapter() {
       };
       signal.addEventListener("abort", abort, { once: true });
       current.once("message", finish).once("error", abort).once("exit", abort);
-      current.postMessage({ method, target, aborted });
+      current.postMessage({
+        method,
+        target: { ...target, ownWindows },
+        aborted,
+      });
     });
   }
   return {
