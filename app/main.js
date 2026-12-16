@@ -79,7 +79,7 @@ const { Numbers, numberCommand } = require("./controls/numbers");
 const { platformAccess } = require("./controls/platform");
 const { pointTarget } = require("./controls/map");
 const { closeLabelWorker } = require("./pointing");
-const { isWorkflow, workflow } = require("./workflows");
+const { isWorkflow, managesWorkflows, workflow } = require("./workflows");
 const {
   approve,
   patchMatches,
@@ -922,7 +922,7 @@ async function execute(steps, localOnly, resolveStep) {
         globalShortcut.isRegistered("Escape");
       if (sendEscape) globalShortcut.unregister("Escape");
       try {
-        await driver.press(s.text);
+        await driver.press(s.text, signal);
       } finally {
         if (sendEscape && token === epoch && (busy || voice)) watchEscape();
       }
@@ -1359,6 +1359,8 @@ ipcMain.on("command", async (event, input) => {
       : { action: "numbers", command };
   const target = !step && pointTarget(input, config.language);
   const saved = isWorkflow(input);
+  // File operations stay local on GNOME. Replay still requests sharing.
+  const localWorkflow = driver.gnome && saved && managesWorkflows(input);
   if (!saved && !step && !configured() && !target) {
     ui("setup", input);
     return;
@@ -1376,7 +1378,8 @@ ipcMain.on("command", async (event, input) => {
     const enterHeld = driver.enterHeld?.();
     // Wayland has no local control map. Don't open GNOME's screen-sharing
     // dialog just to report that a number command has no matching control.
-    if (command === undefined || !compositor) await release({ typed: true });
+    if (!localWorkflow && (command === undefined || !compositor))
+      await release({ typed: true });
     if (token !== epoch) return;
     if (enterHeld) {
       await waitInputRelease(token);
