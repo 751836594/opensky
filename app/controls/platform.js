@@ -13,16 +13,18 @@ function macAdapter() {
       const { BrowserWindow } = require("electron");
       for (const window of BrowserWindow.getAllWindows()) {
         if (!window.isVisible()) continue;
-        const bounds = window.getBounds();
+        const { x, y, width, height } = window.getBounds();
         if (
-          Number.isFinite(bounds.x) &&
-          Number.isFinite(bounds.y) &&
-          bounds.width > 0 &&
-          bounds.height > 0
+          ![x, y, width, height].every(Number.isFinite) ||
+          width <= 0 ||
+          height <= 0
         )
-          windows.push(bounds);
+          return null;
+        windows.push({ x, y, width, height });
       }
-    } catch {}
+    } catch {
+      return null;
+    }
     return windows;
   }
   function close() {
@@ -36,6 +38,13 @@ function macAdapter() {
   }
   function invoke(method, { signal, check, ...target }) {
     if (signal.aborted || (!worker && method !== "snapshot")) return null;
+    const ownWindows = ownWindowBounds();
+    if (!ownWindows) {
+      // A window can close mid-read. A partial list cannot rule out hitting
+      // another of our windows. Discard the old AX target until a fresh scan.
+      close();
+      return null;
+    }
     if (!worker) {
       worker = new Worker(require.resolve("./worker"), {
         env: {},
@@ -50,7 +59,6 @@ function macAdapter() {
     }
     const current = worker;
     const aborted = new Int32Array(new SharedArrayBuffer(4));
-    const ownWindows = ownWindowBounds();
     return new Promise((resolve) => {
       const finish = (value) => {
         current.off("message", finish).off("error", abort).off("exit", abort);

@@ -1,5 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { EventEmitter } = require("node:events");
+const { readFileSync } = require("node:fs");
+const { compileFunction } = require("node:vm");
 const { createAdapter } = require("../app/controls/mac");
 
 // Synthetic Core Foundation and AX objects only. Never query the desktop.
@@ -294,4 +297,66 @@ test("macOS still hit tests points outside our own windows", (t) => {
   assert.equal(ax.matches(request), true);
   assert.equal(ax.press(request), true);
   assert.deepEqual(ax.performed, [[ax.button, "AXPress"]]);
+});
+
+test("macOS never posts a job with partial window bounds or reuses its previous target", async (t) => {
+  const jobs = [];
+  class Worker extends EventEmitter {
+    postMessage({ method, target }) {
+      if (method === "close") {
+        queueMicrotask(() => this.emit("exit", 0));
+        return;
+      }
+      jobs.push([method, target.ownWindows]);
+      this.emit("message", true);
+    }
+  }
+  let bounds;
+  const bar = { isVisible: () => true, getBounds: () => bounds() };
+  const other = { x: 90, y: 80, width: 70, height: 60 };
+  const windows = [
+    { isVisible: () => false },
+    { isVisible: () => true, getBounds: () => other },
+    bar,
+  ];
+  const load = (name) => {
+    if (name === "node:worker_threads") return { Worker };
+    assert.equal(name, "electron");
+    return { BrowserWindow: { getAllWindows: () => windows } };
+  };
+  load.resolve = () => "fake-worker";
+  const filename = require.resolve("../app/controls/platform");
+  const boot = compileFunction(
+    readFileSync(filename, "utf8") +
+      "\nreturn module.exports.platformAccess();",
+    ["require", "process", "module"],
+    { filename },
+  );
+  const access = boot(load, { platform: "darwin" }, {});
+  t.after(() => access.close());
+  const original = { ...other, x: -850 };
+  const moved = { ...other, x: -120 };
+  for (const fail of [
+    () => {
+      throw Error("window closed");
+    },
+    () => ({ ...other, width: Infinity }),
+    () => ({ ...other, height: 0 }),
+  ]) {
+    jobs.length = 0;
+    bounds = fail;
+    assert.equal(await access.run("snapshot"), null);
+    bounds = () => original;
+    assert.equal(await access.run("snapshot"), true);
+    bounds = () => moved;
+    assert.equal(await access.run("matches"), true);
+    bounds = fail;
+    assert.equal(await access.run("press"), null);
+    bounds = () => moved;
+    assert.equal(await access.run("press"), null);
+    assert.deepEqual(jobs, [
+      ["snapshot", [other, original]],
+      ["matches", [other, moved]],
+    ]);
+  }
 });
