@@ -61,14 +61,15 @@ function desktop(platform) {
       visibility = { park: () => false, restore() {} };
       guard.read = async () => String(state.frame);
       guard.delay = async () => {};
-      return { act, cancel, stop: () => ipcMain.emit("stop", { sender: bar.webContents }) };`,
-    ["require", "process", "state"],
+      return { act, cancel, setLive: client => { live = client; }, stop: () => ipcMain.emit("stop", { sender: bar.webContents }) };`,
+    ["require", "process", "state", "performance"],
     { filename },
   );
   const api = boot(
     (name) => mocks[name] ?? load(name),
     { platform, env: {}, argv: [] },
     state,
+    { now: () => state.now ?? 0 },
   );
   return Object.assign(state, api, { driver });
 }
@@ -129,6 +130,56 @@ for (const platform of ["win32", "linux"]) {
     },
   );
 }
+
+test("X11 stops typing at the first change of focus, including after approval", async () => {
+  for (const next of ["chat", null]) {
+    const desk = desktop("linux");
+    desk.driver.type = (text) => {
+      desk.keys.push([desk.focus, text]);
+      desk.focus = next;
+    };
+    await assert.rejects(
+      desk.act([{ action: "type", text: "🙂ab" }, press]),
+      /target changed/,
+    );
+    assert.deepEqual(desk.keys, [["editor", "🙂"]]);
+    assert.deepEqual(desk.approvals, ["type"]);
+  }
+});
+
+test("X11 checks takeover again during the next character's focus lookup", async () => {
+  const desk = desktop("linux");
+  desk.driver.keyboardTarget = async () => {
+    if (desk.keys.length) desk.x += 100;
+    return desk.focus;
+  };
+  await assert.rejects(desk.act([type, press]), /took control/);
+  assert.deepEqual(desk.keys, [["editor", "h"]]);
+});
+
+test("X11 live pacing includes the lookup for each completed character only", async () => {
+  const desk = desktop("linux");
+  const pauses = [];
+  desk.setLive({ typingPause: (ms) => pauses.push(ms) });
+  desk.now = 0;
+  desk.onReview = () => (desk.now += 2000);
+  desk.driver.keyboardTarget = async () => {
+    desk.now += 9;
+    return desk.focus;
+  };
+  desk.driver.type = async (text, signal) => {
+    signal.throwIfAborted();
+    desk.now += 7;
+    if (text === "b") throw Error("helper stopped");
+    desk.keys.push(text);
+  };
+  await assert.rejects(
+    desk.act([{ action: "type", text: "aéb" }]),
+    /helper stopped/,
+  );
+  assert.deepEqual(desk.keys, ["a", "é"]);
+  assert.deepEqual(pauses, [28, 28]);
+});
 
 test("Stop interrupts an X11 shortcut and releases its keys before the batch ends", async () => {
   const desk = desktop("linux");
