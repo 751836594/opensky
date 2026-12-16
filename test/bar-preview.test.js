@@ -73,6 +73,7 @@ function loadBar(options = {}) {
       }),
     );
   }
+  const video = element("video", { play: options.play || (async () => {}) });
   const document = {
     getElementById(id) {
       if (!elements.has(id)) elements.set(id, element(id));
@@ -80,12 +81,13 @@ function loadBar(options = {}) {
     },
     querySelector: () => element("main"),
     createElement: (tag) =>
-      element(tag, {
-        muted: false,
-        play: async () => {},
-        getContext: () => ({ drawImage() {} }),
-        toDataURL: () => "data:",
-      }),
+      tag === "video"
+        ? video
+        : element(tag, {
+            muted: false,
+            getContext: () => ({ drawImage() {} }),
+            toDataURL: () => "data:",
+          }),
     onkeydown: null,
   };
   const stream = {
@@ -147,6 +149,7 @@ function loadBar(options = {}) {
   vm.runInNewContext(source, sandbox, { filename: "bar.js" });
   return {
     elements,
+    video,
     sent,
     processors,
     ui: (name, data) => emit(name, data),
@@ -394,4 +397,166 @@ test("a failed screen open is not reused by the next frame request", async () =>
   assert.equal(calls, 2);
   assert.equal(sent[0][3], "Could not start video source");
   assert.equal(sent[1][3], undefined);
+});
+
+function screenStream() {
+  const track = {
+    stops: 0,
+    stop() {
+      this.stops++;
+    },
+  };
+  return { track, getTracks: () => [track], getVideoTracks: () => [track] };
+}
+
+test("a failed video start releases its tracks before a frame retry", async () => {
+  const first = screenStream(),
+    next = screenStream();
+  let opens = 0;
+  const { ui, sent, video } = loadBar({
+    getDisplayMedia: async () => (++opens === 1 ? first : next),
+    async play() {
+      if (this.srcObject === first) throw Error("Playback failed");
+    },
+  });
+  await ui("media", { id: 1, kind: "frame" });
+  assert.equal(sent[0][3], "Playback failed");
+  assert.equal(first.track.stops, 1);
+  assert.equal(video.srcObject, null);
+  await ui("media", { id: 2, kind: "frame" });
+  await ui("cancel");
+  await ui("media", { id: 3, kind: "frame" });
+  assert.equal(opens, 2);
+  assert.equal(video.srcObject, next);
+  assert.equal(next.track.stops, 0);
+  await ui("reset");
+  assert.equal(next.track.stops, 1);
+  assert.equal(first.track.stops, 1);
+});
+
+test("a new frame never joins a cancelled screen open", async () => {
+  for (const reject of [true, false]) {
+    const pending = Promise.withResolvers();
+    const late = screenStream(),
+      next = screenStream();
+    let opens = 0;
+    const { ui, sent, video } = loadBar({
+      getDisplayMedia: () =>
+        ++opens === 1 ? pending.promise : Promise.resolve(next),
+    });
+    const first = ui("media", { id: 1, kind: "frame" });
+    await ui("cancel");
+    const second = ui("media", { id: 2, kind: "frame" });
+    assert.equal(opens, 2);
+    await second;
+    if (reject) pending.reject(Error("Old request denied"));
+    else pending.resolve(late);
+    await first;
+    assert.deepEqual(sent[0], ["result", 2, "data:"]);
+    assert.equal(sent[1][2], null);
+    assert.equal(late.track.stops, reject ? 0 : 1);
+    assert.equal(video.srcObject, next);
+    await ui("media", { id: 3, kind: "frame" });
+    assert.equal(opens, 2);
+    assert.equal(next.track.stops, 0);
+    await ui("reset");
+    assert.equal(next.track.stops, 1);
+  }
+});
+
+test("overlapping requests share one open and Stop releases its late stream", async () => {
+  const pending = Promise.withResolvers();
+  const late = screenStream();
+  let opens = 0;
+  const { ui, sent, video } = loadBar({
+    getDisplayMedia: () => {
+      opens++;
+      return pending.promise;
+    },
+  });
+  const first = ui("media", { id: 1, kind: "frame" });
+  const second = ui("media", { id: 2, kind: "frame" });
+  assert.equal(opens, 1);
+  await ui("reset");
+  pending.resolve(late);
+  await Promise.all([first, second]);
+  assert.equal(late.track.stops, 1);
+  assert.equal(video.srcObject, null);
+  assert.equal(sent.length, 2);
+  assert(
+    sent.every(([, , data, error]) => data === null && error === "Cancelled"),
+  );
+});
+
+test("Stop during playback cannot let an old frame use or close a replacement", async () => {
+  for (const reject of [false, true]) {
+    const playing = Promise.withResolvers();
+    const started = Promise.withResolvers();
+    const old = screenStream(),
+      next = screenStream();
+    let opens = 0;
+    const { ui, sent, video } = loadBar({
+      getDisplayMedia: async () => (++opens === 1 ? old : next),
+      play() {
+        if (this.srcObject === old) {
+          started.resolve();
+          return playing.promise;
+        }
+      },
+    });
+    const first = ui("media", { id: 1, kind: "frame" });
+    await started.promise;
+    assert.equal(video.srcObject, old);
+    await ui("reset");
+    assert.equal(old.track.stops, 1);
+    await ui("media", { id: 2, kind: "frame" });
+    if (reject) playing.reject(Error("Old playback failed"));
+    else playing.resolve();
+    await first;
+    assert.equal(sent[1][2], null);
+    assert.equal(video.srcObject, next);
+    assert.equal(next.track.stops, 0);
+    await ui("reset");
+    assert.equal(next.track.stops, 1);
+  }
+});
+
+test("cancelling a pending voice capture leaves the next command and microphone alone", async () => {
+  const pending = Promise.withResolvers();
+  const opening = Promise.withResolvers();
+  const next = screenStream();
+  let opens = 0;
+  const { ui, submit, sent, elements } = loadBar({
+    invoke: async () => ({ rate: 24000, capture: true }),
+    getDisplayMedia() {
+      opening.resolve();
+      return ++opens === 1 ? pending.promise : Promise.resolve(next);
+    },
+  });
+  const start = submit();
+  await opening.promise;
+  await ui("cancel");
+  const second = ui("media", { id: 2, kind: "frame" });
+  pending.reject(Error("Cancelled"));
+  await Promise.all([start, second]);
+  assert.deepEqual(sent, [["result", 2, "data:"]]);
+  assert.equal(elements.get("go").title, "End voice");
+  await ui("reset");
+  assert.equal(next.track.stops, 1);
+});
+
+test("a current voice startup still stops if the screen cannot play", async () => {
+  const failed = screenStream();
+  const { submit, sent, ui } = loadBar({
+    invoke: async () => ({ rate: 24000, capture: true }),
+    getDisplayMedia: async () => failed,
+    async play() {
+      throw Error("Playback failed");
+    },
+  });
+  await submit();
+  assert.deepEqual(sent, [["stop"]]);
+  assert.equal(failed.track.stops, 1);
+  await ui("reset");
+  assert.equal(failed.track.stops, 1);
 });

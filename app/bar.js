@@ -157,11 +157,15 @@ function release() {
 function releaseDisplay() {
   displayVersion++;
   if (recorder?.state === "recording") recorder.stop();
-  display?.getTracks().forEach((t) => t.stop());
+  opening = null;
+  detachDisplay();
+}
+function detachDisplay() {
+  const current = display;
   display = null;
   video.srcObject = null;
   frameCanvas.width = 0;
-  opening = null;
+  current?.getTracks().forEach((t) => t.stop());
 }
 function reset() {
   release();
@@ -229,7 +233,15 @@ async function startVoice(automatic) {
     .connect(processor)
     .connect(context.destination);
   await context.resume();
-  if (v === version && session.capture) await capture();
+  if (v === version && session.capture) {
+    const current = displayVersion;
+    try {
+      await capture();
+    } catch (error) {
+      // A new command can cancel the initial screen request without ending voice.
+      if (current === displayVersion) throw error;
+    }
+  }
 }
 $("command").onsubmit = async (e) => {
   e.preventDefault();
@@ -275,6 +287,7 @@ document.onkeydown = (e) => {
 };
 function capture() {
   if (opening) return opening;
+  if (display) return;
   const v = displayVersion;
   const attempt = (async () => {
     const s = await navigator.mediaDevices.getDisplayMedia({
@@ -291,11 +304,15 @@ function capture() {
     };
     video.srcObject = s;
     await video.play();
+    if (v !== displayVersion) throw Error("Cancelled");
+    opening = null;
   })();
   opening = attempt;
-  // A failed open must not be reused by later requests.
+  // Playback can fail after a stream was acquired. Only its owner may close it.
   attempt.catch(() => {
-    if (opening === attempt) opening = null;
+    if (opening !== attempt) return;
+    opening = null;
+    detachDisplay();
   });
   return attempt;
 }
@@ -312,7 +329,9 @@ async function media(kind, arg, fresh = false) {
       if (current === displayVersion) releaseDisplay();
     }
   }
+  const current = displayVersion;
   await capture();
+  if (current !== displayVersion || !display) throw Error("Cancelled");
   if (kind === "record") {
     const parts = [];
     const blob = await new Promise((resolve, reject) => {
@@ -395,7 +414,10 @@ sky.on("ui", async (name, data) => {
       release();
       break;
     case "cancel":
-      if (recorder?.state === "recording") recorder.stop();
+      // An open still in progress belongs to the cancelled command. A ready
+      // stream can stay in use by the rest of the voice session.
+      if (opening) releaseDisplay();
+      else if (recorder?.state === "recording") recorder.stop();
       break;
     case "media":
       try {
