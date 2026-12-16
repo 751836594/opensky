@@ -2,6 +2,24 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { language, translate, translateDocument } = require("../app/i18n");
 
+test("takeover messages explain each cause in every translated interface", () => {
+  const reasons = [
+    "Paused · Pointer moved",
+    "Paused · Keyboard input detected",
+    "Paused · Opensky bar has focus",
+    "Paused · Mouse button held",
+    "Paused · Pointer check timed out",
+    "Paused · The pointer moved off target",
+    "Could not read the Windows pointer.",
+  ];
+  for (const locale of ["ko", "zh-Hans", "zh-Hant"]) {
+    const messages = reasons.map((reason) => translate(locale, reason));
+    assert.equal(new Set(messages).size, reasons.length);
+    for (const message of messages)
+      assert(!reasons.includes(message), locale + " " + message);
+  }
+});
+
 test("Korean regional variants select Korean and unsupported UI locales fall back to English", () => {
   for (const locale of ["ko", "ko-KR", "ko_KR", "KO-kp"])
     assert.equal(language(locale), "ko");

@@ -773,6 +773,7 @@ app
           const blur = bar.blur;
           const focus = driver.focus;
           const typing = driver.typing;
+          const mouseDown = driver.mouseDown;
           const cursor = screen.getCursorScreenPoint;
           const transcript = Promise.withResolvers();
           const keys = [];
@@ -781,6 +782,7 @@ app
               ipcMain.emit("audio", {}, Buffer.alloc(640, i < 4 ? 8 : 0));
           };
           try {
+            driver.mouseDown = () => false;
             driver.press = (key) => keys.push(key);
             const ready = async (url) =>
               url.endsWith("/health")
@@ -851,7 +853,7 @@ app
             secondLaunch([], false);
             assert(bar.isFocused());
             await check(
-              '$("answer").textContent==="Paused · You took control"',
+              '$("answer").textContent==="Paused · Opensky bar has focus"',
             );
           } finally {
             bar.blur = blur;
@@ -859,6 +861,7 @@ app
             driver.active = active;
             driver.focus = focus;
             driver.typing = typing;
+            driver.mouseDown = mouseDown;
             screen.getCursorScreenPoint = cursor;
             await run('sky.send("stop")');
             transcript.resolve(Response.json({ text: "" }));
@@ -947,6 +950,7 @@ app
     // on the developer's desktop out of this isolated media check.
     const originalCursor = screen.getCursorScreenPoint;
     const originalTyping = driver.typing;
+    const originalMouseDown = driver.mouseDown;
     const originalWrite = clipboard.write;
     let items;
     const intercept = async (entries) => {
@@ -963,6 +967,7 @@ app
         return { x, y: 1 };
       };
       driver.typing = () => false;
+      if (process.platform === "win32") driver.mouseDown = () => false;
       clipboard.write = intercept;
       assert.equal(clipboard.write, intercept);
       bar.hide();
@@ -978,7 +983,7 @@ app
       offset = 17;
       items = null;
       await send("screenshot");
-      await check('$("answer").textContent==="Paused · You took control"');
+      await check('$("answer").textContent==="Paused · Pointer moved"');
       assert.equal(items, null);
       console.log(
         "Controller drift accepted and deliberate takeover stopped input",
@@ -987,6 +992,7 @@ app
     } finally {
       screen.getCursorScreenPoint = originalCursor;
       driver.typing = originalTyping;
+      if (process.platform === "win32") driver.mouseDown = originalMouseDown;
       clipboard.write = originalWrite;
       bar.showInactive();
     }

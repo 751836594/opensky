@@ -149,13 +149,22 @@ function waitForEnterRelease(held, options) {
 }
 
 // Only during the initial handoff. Later focus changes must still pause work.
-function releaseWindowsBar(bar, driver, previous) {
+function releaseWindowsBar(bar, driver, previous, signal) {
+  const stopped = () => signal?.aborted || bar.isDestroyed?.();
+  if (stopped()) return false;
   bar.blur();
-  if (previous) driver.focus(previous);
+  if (stopped()) return false;
+  if (!previous) return true;
+  driver.focus(previous);
+  if (stopped()) return false;
   if (bar.isFocused() && bar.isVisible()) {
     bar.hide();
+    if (stopped()) return false;
     bar.showInactive();
   }
+  // A retained bar can still display a label. The input guard rejects it.
+  // A different foreground window must never inherit the command.
+  return !stopped() && (bar.isFocused() || driver.active() === previous);
 }
 
 function pauseReason(moved, driver, bar) {

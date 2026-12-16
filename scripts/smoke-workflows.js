@@ -13,6 +13,7 @@ module.exports = async function testReplay({ bar, driver, send, check }) {
     map: Guard.prototype.map,
     send: bar.webContents.send,
     cursor: screen.getCursorScreenPoint,
+    physicalCursor: driver.physicalCursor,
     trusted: systemPreferences.isTrustedAccessibilityClient,
   };
   const scrolls = [];
@@ -26,6 +27,9 @@ module.exports = async function testReplay({ bar, driver, send, check }) {
     // Move during the first scroll's result check. Starting a new action
     // batch for the next scroll would accept the new position as its origin.
     screen.getCursorScreenPoint = () => ({ x: frame >= 2 ? 180 : 100, y: 100 });
+    if (process.platform === "win32")
+      driver.physicalCursor = () =>
+        screen.dipToScreenPoint(screen.getCursorScreenPoint());
     bar.webContents.send = function (channel, event, data) {
       if (channel !== "ui" || event !== "media")
         return original.send.apply(this, arguments);
@@ -43,7 +47,7 @@ module.exports = async function testReplay({ bar, driver, send, check }) {
     await send('save workflow mixed ["label Ready","scroll down"]');
     await check('$("answer").textContent==="Saved mixed"');
     await send("run workflow mixed");
-    await check('$("answer").textContent==="Paused · You took control"');
+    await check('$("answer").textContent==="Paused · Opensky bar has focus"');
     assert.equal(frame, 0);
     assert.deepEqual(scrolls, []);
     bar.isFocused = original.isFocused;
@@ -51,7 +55,7 @@ module.exports = async function testReplay({ bar, driver, send, check }) {
     await send('save workflow twice ["scroll down","scroll down"]');
     await check('$("answer").textContent==="Saved twice"');
     await send("run workflow twice");
-    await check('$("answer").textContent==="Paused · You took control"');
+    await check('$("answer").textContent==="Paused · Pointer moved"');
     assert.deepEqual(scrolls, [600]);
     assert.equal(frame, 2);
     console.log("Pointer takeover stopped workflow replay after one scroll");
@@ -62,6 +66,8 @@ module.exports = async function testReplay({ bar, driver, send, check }) {
     bar.isFocused = original.isFocused;
     Guard.prototype.map = original.map;
     screen.getCursorScreenPoint = original.cursor;
+    if (process.platform === "win32")
+      driver.physicalCursor = original.physicalCursor;
     bar.webContents.send = original.send;
     if (process.platform === "darwin")
       systemPreferences.isTrustedAccessibilityClient = original.trusted;

@@ -8,11 +8,26 @@ const { EventEmitter } = require("node:events");
 // Run the real batch dispatcher and Guard on a desktop with two windows.
 // The screen image is identical when only the keyboard focus changes.
 function desktop(platform) {
-  const state = { focus: "editor", frame: 1, keys: [], approvals: [], x: 500 };
+  const state = {
+    focus: "editor",
+    frame: 1,
+    keys: [],
+    approvals: [],
+    x: 500,
+    moves: [],
+    clicks: [],
+    scrolls: [],
+  };
   const driver = {
     typing: () => false,
-    move() {},
+    move(p) {
+      state.moves.push(p);
+      state.physical = p;
+    },
+    physicalCursor: () => state.physical ?? { x: state.x, y: 500 },
+    scroll: (dy) => state.scrolls.push(dy),
     click() {
+      state.clicks.push(driver.physicalCursor());
       state.focus = "editor";
       state.frame++;
     },
@@ -32,7 +47,7 @@ function desktop(platform) {
       screen: {
         getPrimaryDisplay: () => ({ bounds }),
         getCursorScreenPoint: () => ({ x: state.x, y: 500 }),
-        dipToScreenPoint: (point) => point,
+        dipToScreenPoint: (point) => state.convert?.(point) ?? point,
       },
     },
     "./native": driver,
@@ -57,7 +72,10 @@ function desktop(platform) {
     readFileSync(filename, "utf8") +
       `\nbar = { isDestroyed: () => false, isFocused: () => false, webContents: { send() {} } };
       visibility = { park: () => false };
-      guard.read = async () => String(state.frame);
+      guard.read = async () => {
+        state.onFrame?.();
+        return String(state.frame);
+      };
       guard.delay = async () => {};
       return { act, cancel };`,
     ["require", "process", "state"],
@@ -161,7 +179,47 @@ test("Stop and pointer takeover during a pending focus lookup prevent dispatch",
     if (stop) desk.cancel();
     else desk.x += 100;
     lookup.resolve("editor");
-    await assert.rejects(pending, stop ? /aborted|Cancelled/ : /took control/);
+    await assert.rejects(pending, stop ? /aborted|Cancelled/ : /Pointer moved/);
     assert.deepEqual(desk.keys, []);
   }
+});
+
+test("Windows accepts an exact click at 125% scaling despite logical rounding", async () => {
+  const desk = desktop("win32");
+  desk.convert = ({ x, y }) => ({
+    x: Math.round(1.25 * x),
+    y: Math.round(1.25 * y),
+  });
+  // The logical cursor reads 500 while the precise destination is at 626.
+  await desk.act([{ ...click, x: 501 }]);
+  assert.deepEqual(desk.moves, [{ x: 626, y: 625 }]);
+  assert.deepEqual(desk.clicks, desk.moves);
+});
+
+test("Windows rejects physical drift during the last frame check without recentering", async () => {
+  const desk = desktop("win32");
+  let reads = 0;
+  desk.convert = ({ x, y }) => ({ x: x * 2, y: y * 2 });
+  desk.onFrame = () => {
+    if (++reads === 3) desk.physical = { x: 1001, y: 1000 };
+  };
+  await assert.rejects(desk.act([click]), /off target/);
+  assert.deepEqual(desk.clicks, []);
+  assert.deepEqual(desk.moves, [{ x: 1000, y: 1000 }]);
+});
+
+test("Windows stops on physical drift at the last check before scrolling", async () => {
+  const desk = desktop("win32");
+  let reads = 0;
+  desk.convert = ({ x, y }) => ({ x: x * 2, y: y * 2 });
+  desk.driver.physicalCursor = () => ({
+    x: ++reads > 2 ? 1001 : 1000,
+    y: 1000,
+  });
+  await assert.rejects(
+    desk.act([{ action: "scroll", dy: 600 }], true),
+    /off target/,
+  );
+  assert.deepEqual(desk.moves, []);
+  assert.deepEqual(desk.scrolls, []);
 });

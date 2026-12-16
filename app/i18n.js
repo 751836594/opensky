@@ -9,6 +9,18 @@ const korean = {
     "설정에서 TrustedRouter API 키를 추가하세요.",
   "Try scroll, screenshot, open or label.":
     "scroll, screenshot, open 또는 label을 사용하세요.",
+  "Paused · Pointer moved": "일시 중지 · 포인터가 움직였습니다",
+  "Paused · Keyboard input detected":
+    "일시 중지 · 키보드 입력이 감지되었습니다",
+  "Paused · Opensky bar has focus":
+    "일시 중지 · Opensky 입력창에 포커스가 있습니다",
+  "Paused · Mouse button held": "일시 중지 · 마우스 버튼이 눌려 있습니다",
+  "Paused · Pointer check timed out":
+    "일시 중지 · 포인터 위치 확인 시간이 초과되었습니다",
+  "Paused · The pointer moved off target":
+    "일시 중지 · 포인터가 대상을 벗어났습니다",
+  "Could not read the Windows pointer.":
+    "Windows에서 포인터 위치를 확인할 수 없습니다.",
   "Paused · The target changed. Ask again.":
     "일시 중지 · 대상이 변경되었습니다. 다시 요청하세요.",
   "Wayland · Local commands only": "Wayland · 로컬 명령만 사용",
@@ -405,6 +417,13 @@ const simplifiedChinese = {
     "请在设置中添加 TrustedRouter API 密钥。",
   "Try scroll, screenshot, open or label.":
     "请使用 scroll、screenshot、open 或 label。",
+  "Paused · Pointer moved": "已暂停 · 指针已移动",
+  "Paused · Keyboard input detected": "已暂停 · 检测到键盘输入",
+  "Paused · Opensky bar has focus": "已暂停 · 焦点在 Opensky 输入栏中",
+  "Paused · Mouse button held": "已暂停 · 鼠标按键正被按住",
+  "Paused · Pointer check timed out": "已暂停 · 检查指针位置超时",
+  "Paused · The pointer moved off target": "已暂停 · 指针已移出目标位置",
+  "Could not read the Windows pointer.": "无法读取 Windows 指针位置。",
   "Paused · The target changed. Ask again.":
     "已暂停 · 目标已改变，请重新发出命令。",
   "Wayland · Local commands only": "Wayland · 仅限本地命令",
@@ -882,6 +901,13 @@ const traditionalChinese = {
     "請在設定中新增 TrustedRouter API 金鑰。",
   "Try scroll, screenshot, open or label.":
     "請使用 scroll、screenshot、open 或 label。",
+  "Paused · Pointer moved": "已暫停 · 指標已移動",
+  "Paused · Keyboard input detected": "已暫停 · 偵測到鍵盤輸入",
+  "Paused · Opensky bar has focus": "已暫停 · 焦點在 Opensky 輸入列中",
+  "Paused · Mouse button held": "已暫停 · 滑鼠按鍵正被按住",
+  "Paused · Pointer check timed out": "已暫停 · 檢查指標位置逾時",
+  "Paused · The pointer moved off target": "已暫停 · 指標已移出目標位置",
+  "Could not read the Windows pointer.": "無法讀取 Windows 指標位置。",
   "Paused · The target changed. Ask again.":
     "已暫停 · 目標已變更，請重新發出指令。",
   "Wayland · Local commands only": "Wayland · 僅限本機指令",

@@ -470,8 +470,9 @@ async function testSharing() {
   }
 }
 async function release({ typed = false } = {}) {
+  const { signal } = guard;
   await share();
-  if (!bar || bar.isDestroyed()) return;
+  if (signal.aborted || !bar || bar.isDestroyed()) return;
   if (!bar.isFocused()) {
     if (driver.gnome) await driver.release();
     return;
@@ -486,8 +487,11 @@ async function release({ typed = false } = {}) {
     if (driver.gnome) await driver.release();
     return;
   }
-  if (typed && process.platform === "win32")
-    return releaseWindowsBar(bar, driver, previous);
+  if (typed && process.platform === "win32") {
+    if (!releaseWindowsBar(bar, driver, previous, signal))
+      throw Error(tr("Paused · The target changed. Ask again."));
+    return;
+  }
   bar.blur();
   if (previous) driver.focus?.(previous);
 }
@@ -755,9 +759,7 @@ async function execute(steps, localOnly, resolveStep) {
     const a = s.action;
     if (token !== epoch) throw Error("Cancelled");
     const pointerInput = a.includes("click") || a === "scroll";
-    let observed;
-    if (!["label", "line", "box", "open", "record"].includes(a))
-      observed = await check();
+    if (!["label", "line", "box", "open", "record"].includes(a)) await check();
     status(tr(a.replaceAll("_", " ") + "…"));
     // Approval may move the pointer. Preserve the original destination for
     // model clicks that omitted a position. Explicit built-in commands keep
@@ -873,21 +875,18 @@ async function execute(steps, localOnly, resolveStep) {
         a.includes("click") ||
         (a === "scroll" && process.platform === "win32")
       )
-        observed = await check();
+        await check();
     }
     if (pointerInput) {
       if (visibility.park(last)) {
         await delay(35);
-        observed = await check();
+        await check();
       }
+      let physical;
       if (process.platform === "win32") {
-        await settlePointer(
-          screen.dipToScreenPoint(last),
-          driver.physicalCursor,
-          check,
-          delay,
-        );
-        observed = await check();
+        physical = screen.dipToScreenPoint(last);
+        await settlePointer(physical, driver.physicalCursor, check, delay);
+        const observed = await check();
         alignWindowsPointer(
           last,
           observed,
@@ -897,24 +896,23 @@ async function execute(steps, localOnly, resolveStep) {
           driver.physicalCursor,
         );
       }
+      if (!localOnly && a.includes("click")) await guard.recheck(before, s);
+      await check();
+      // After the final screen check, never move back over a user's input.
+      if (physical) {
+        const actual = driver.physicalCursor();
+        if (actual.x !== physical.x || actual.y !== physical.y)
+          throw Error(tr("Paused · The pointer moved off target"));
+      }
     }
     if (a.includes("click")) {
-      if (!localOnly) {
-        await guard.recheck(before, s);
-        const current = await check();
-        if (process.platform === "win32")
-          alignWindowsPointer(last, current, screen, driver.move, mode);
-      }
       await driver.click(
         last,
         a === "right_click" ? "right" : "left",
         a === "double_click" ? 2 : 1,
       );
     }
-    if (a === "scroll") {
-      await check();
-      await driver.scroll(s.dy);
-    }
+    if (a === "scroll") await driver.scroll(s.dy);
     if (a === "press") {
       await checkKeys();
       // Otherwise our global stop shortcut intercepts Escape before it
@@ -1426,7 +1424,7 @@ ipcMain.on("command", async (event, input) => {
       });
     }
   } catch (e) {
-    if (token === epoch) stop(e.message);
+    if (token === epoch) stop(tr(e.message));
   }
 });
 function windowFor(file, options) {

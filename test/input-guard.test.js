@@ -309,7 +309,11 @@ test("release lingering Windows focus once and honor subsequent manual focus", (
     },
     showInactive: () => calls.push("inactive"),
   };
-  const driver = { focus: (id) => calls.push(id), typing: () => false };
+  const driver = {
+    focus: (id) => calls.push(id),
+    active: () => 42,
+    typing: () => false,
+  };
   releaseWindowsBar(bar, driver, 42);
   assert.deepEqual(calls, ["blur", 42, "hide", "inactive"]);
   assert.equal(pauseReason(false, driver, bar), null);
@@ -338,6 +342,58 @@ test("keyboard and pointer takeovers remain distinct from focus", () => {
   const bar = { isFocused: () => false };
   assert.match(pauseReason(false, { typing: () => true }, bar), /Keyboard/);
   assert.match(pauseReason(true, { typing: () => false }, bar), /Pointer/);
+});
+
+test("a Windows handoff cannot refocus any window other than the intended one", () => {
+  for (const fallback of [false, true]) {
+    let focused = true;
+    const bar = {
+      blur: () => {
+        focused = fallback;
+      },
+      isFocused: () => focused,
+      isVisible: () => true,
+      hide: () => {
+        focused = false;
+      },
+      showInactive() {},
+    };
+    const driver = { focus() {}, active: () => 43 };
+    assert.equal(releaseWindowsBar(bar, driver, 42), false);
+  }
+});
+
+test("Windows never hides the focused bar to guess a missing target", () => {
+  const bar = {
+    blur() {},
+    isFocused: () => true,
+    isVisible: () => true,
+    hide: assert.fail,
+    showInactive: assert.fail,
+  };
+  releaseWindowsBar(bar, {}, null);
+});
+
+test("Stop or window destruction during the Windows handoff prevents redisplay", () => {
+  for (const stop of [true, false]) {
+    const controller = new AbortController();
+    let destroyed = false;
+    const bar = {
+      blur() {},
+      isFocused: () => true,
+      isVisible: () => true,
+      isDestroyed: () => destroyed,
+      hide: () => {
+        if (stop) controller.abort();
+        else destroyed = true;
+      },
+      showInactive: assert.fail,
+    };
+    assert.equal(
+      releaseWindowsBar(bar, { focus() {} }, 42, controller.signal),
+      false,
+    );
+  }
 });
 
 const { settlePointer } = require("../app/input-guard");
