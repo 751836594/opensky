@@ -94,8 +94,10 @@ class WhisperServer {
     );
     this.child = child;
     const controller = new AbortController();
+    let exitError;
     const exited = new Promise((_, reject) => {
       const end = (error) => {
+        exitError ??= error;
         if (this.child === child) this.child = this.url = null;
         reject(error);
         controller.abort();
@@ -113,9 +115,18 @@ class WhisperServer {
       await Promise.race([exited, this.check(url, controller.signal)]);
     } catch (error) {
       controller.abort();
-      child.kill();
+      if (!exitError && !this.closed && error?.name !== "TimeoutError") {
+        // A crash during /inference can drop the socket before Node emits exit.
+        const grace = new AbortController();
+        await Promise.race([
+          exited.catch(() => {}),
+          delay(250, undefined, { signal: grace.signal }).catch(() => {}),
+        ]);
+        grace.abort();
+      }
+      if (!exitError) child.kill();
       if (this.child === child) this.child = null;
-      throw error;
+      throw exitError ?? error;
     }
     if (this.child !== child) throw Error("Whisper stopped.");
     return (this.url = url);

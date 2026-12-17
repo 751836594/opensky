@@ -96,6 +96,28 @@ test("a processor without AVX moves to the compatible build and stays there", as
   assert.equal(launched.at(-1).program, "whisper-server-compat.exe");
 });
 
+test("a crash during the silence probe still falls back when the socket drops before exit", async () => {
+  const { server, launched } = fixture({
+    request: async (url) => {
+      const child = launched.at(-1);
+      if (
+        child.program === "whisper-server.exe" &&
+        url.endsWith("/inference")
+      ) {
+        setImmediate(() => child.emit("exit", 0xc000001d));
+        throw TypeError("fetch failed");
+      }
+      return healthy(url);
+    },
+  });
+  await server.start();
+  assert.deepEqual(
+    launched.map((c) => c.program),
+    ["whisper-server.exe", "whisper-server-compat.exe"],
+  );
+  assert(!launched[0].killed);
+});
+
 test("other failures retry the same build, then give up", async () => {
   const { server, launched } = fixture({
     launched: (child) => setImmediate(() => child.emit("exit", 1)),
