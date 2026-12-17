@@ -362,10 +362,19 @@ test("closed Realtime client ignores ask and audio", async () => {
   });
   client.close();
   await client.ask("Hello");
+  client.send = () => assert.fail("closed audio reached send");
   client.audio(Buffer.from([1, 2, 3, 4]));
   assert.equal(frames, 0);
   assert.equal(cancels, 0);
   assert.equal(armed, 0);
   assert.deepEqual(statuses, []);
   assert.deepEqual(ws.sent, []);
+
+  const open = setup();
+  open.ws.open();
+  open.client.audio(Buffer.from([1, 2, 3, 4]));
+  assert.deepEqual(
+    open.ws.sent.filter((m) => m.type === "input_audio_buffer.append"),
+    [{ type: "input_audio_buffer.append", audio: "AQIDBA==" }],
+  );
 });
